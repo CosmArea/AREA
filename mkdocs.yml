@@ -10,6 +10,8 @@ nav:
   - Workflows:
       - Overview: workflows/index.md
       - File format (.awkfl): workflows/awkfl-format.md
+  - Contributing:
+      - Writing documentation: contributing/documentation.md
 
 theme:
   name: material
@@ -49,7 +51,8 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.highlight
   - pymdownx.inlinehilite
-  # Lets a page include a file, e.g. --8<-- "examples/notify-on-status.awkfl"
+  # Lets a page include a file with --8<-- "path" (relative to docs/).
+  # Write ;--8<-- to show the syntax without including anything.
   - pymdownx.snippets:
       base_path: [docs]
       check_paths: true
