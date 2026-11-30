@@ -173,82 +173,16 @@ Reaction nodes are *always* structured as follows:
 
 ## Example
 
-Below is a functional example of a workflow in the `.awkfl` file format.
+Below is a functional example of a workflow in the `.awkfl` file format
+([download it](../examples/notify-on-status.awkfl)).
+
+The diagram is generated from the file itself when the documentation is built, so it always matches the
+specification and the content of the file.
+
+```awkfl
+--8<-- "examples/notify-on-status.awkfl"
+```
 
 ```json
-{
-    "workflow": {
-        "data": {
-            "welcome_message": "Welcome to AREA!",
-            "max_retries": 3,
-            "notification_enabled": true,
-            "allowed_statuses": [
-                "pending",
-                "approved",
-                "rejected"
-            ]
-        },
-        "secrets": {
-            "api_key": "/api_keys/example",
-            "notification_token": "/services/notifications/token"
-        }
-    },
-    "nodes": [
-        {
-            "id": "start",
-            "next": "fetch_data",
-            "type": "control",
-            "control": "start"
-        },
-        {
-            "id": "fetch_data",
-            "next": "check_status",
-            "type": "reaction",
-            "reaction-type": "http.request",
-            "config": {
-                "method": "GET",
-                "url": "https://api.example.com/status",
-                "headers": {
-                    "Authorization": "Bearer {{$secrets.api_key}}"
-                }
-            }
-        },
-        {
-            "id": "check_status",
-            "type": "control",
-            "control": "if",
-            "condition": "$data.allowed_statuses ~> $contains(status)",
-            "next_true": "process_data",
-            "next_false": "handle_error"
-        },
-        {
-            "id": "process_data",
-            "next": "send_notification",
-            "type": "transform",
-            "transform": "{ \"status\": status, \"message\": $data.welcome_message, \"retries\": $data.max_retries }"
-        },
-        {
-            "id": "send_notification",
-            "next": "success",
-            "type": "reaction",
-            "reaction-type": "notification.send",
-            "config": {
-                "token": "{{$secrets.notification_token}}",
-                "message": "Workflow completed successfully."
-            }
-        },
-        {
-            "id": "success",
-            "type": "control",
-            "control": "end",
-            "success": true
-        },
-        {
-            "id": "handle_error",
-            "type": "control",
-            "control": "end",
-            "success": false
-        }
-    ]
-}
+--8<-- "examples/notify-on-status.awkfl"
 ```
