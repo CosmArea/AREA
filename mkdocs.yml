@@ -7,6 +7,9 @@ edit_uri: edit/main/docs/
 
 nav:
   - Home: index.md
+  - Workflows:
+      - Overview: workflows/index.md
+      - File format (.awkfl): workflows/awkfl-format.md
 
 theme:
   name: material
