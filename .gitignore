@@ -1,0 +1,8 @@
+# Documentation build output
+site/
+.cache/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
