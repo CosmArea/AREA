@@ -49,11 +49,20 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.highlight
   - pymdownx.inlinehilite
+  # Lets a page include a file, e.g. --8<-- "examples/notify-on-status.awkfl"
+  - pymdownx.snippets:
+      base_path: [docs]
+      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+        # ```awkfl blocks are rendered as Mermaid diagrams by
+        # tools/docs/awkfl_mermaid.py (needs PYTHONPATH=tools/docs).
+        - name: awkfl
+          class: mermaid
+          format: !!python/name:awkfl_mermaid.fence_awkfl
 
 plugins:
   - search
