@@ -1,0 +1,37 @@
+# Pull requests
+
+Every change reaches `main` through a pull request. A ruleset on `main` enforces the rules below: GitHub
+refuses to merge a pull request that does not follow them.
+
+## Before opening a pull request
+
+1. Start from an issue: every task has one (see the *Task* issue template).
+2. Branch from `main`, named `<type>/<scope>/<topic>`, e.g. `feat/services/telegram`.
+3. Write commits as `<type>(<scope>): <description>`, e.g. `feat(server): add the Telegram service`.
+   Types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
+
+## Opening it
+
+- Title: same format as a commit.
+- Body: what changes and why, then `Closes #n` to link the issue.
+- Update the documentation when the behaviour changes.
+
+## Merge rules
+
+| Rule | Enforced by |
+| -- | -- |
+| Changes go through a pull request, no direct push to `main` | Ruleset |
+| **1 approval** from another member | Ruleset |
+| **Required checks green** | Ruleset |
+| Review conversations resolved | Ruleset |
+| No force push or deletion of `main` | Ruleset |
+
+Required checks today:
+
+- `docs`: tests the `.awkfl` generator and builds the documentation in strict mode
+  ([Writing documentation](documentation.md)).
+
+When a new CI job must block merges (lint, tests, build of the server and the clients), add its job name
+to the required checks of the `main` ruleset (*Settings → Rules → Rulesets*). A required check must run on
+every pull request: a workflow filtered by `paths` never reports on the other pull requests, which then
+stay blocked.
