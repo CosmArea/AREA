@@ -9,12 +9,8 @@ on:
       - tools/docs/**
       - mkdocs.yml
       - .github/workflows/docs.yml
+  # Every pull request builds the docs: the "docs" check is required to merge into main.
   pull_request:
-    paths:
-      - docs/**
-      - tools/docs/**
-      - mkdocs.yml
-      - .github/workflows/docs.yml
   workflow_dispatch:
 
 permissions:
@@ -28,6 +24,7 @@ concurrency:
 
 jobs:
   build:
+    name: docs
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: tools/docs
