@@ -122,4 +122,4 @@ Workflows are stored internally as AREA Workflow (`.awkfl`) files. This is a cus
 format. Being human-readable lets people import and export workflows, modify them without the web or
 mobile client, and even create workflows automatically.
 
-The exact format of the file is documented in [Workflow file format](awkfl-format.md).
+The exact format of the file is documented in [Workflow file format](awkfl-specification.md).

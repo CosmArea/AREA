@@ -41,7 +41,7 @@ GitHub also renders these blocks, so diagrams can be reviewed in pull requests.
 
 ### Workflow diagrams from `.awkfl` files
 
-A workflow diagram can be generated from an [`.awkfl`](../workflows/awkfl-format.md) file instead of
+A workflow diagram can be generated from an [`.awkfl`](../workflows/awkfl-specification.md) file instead of
 being drawn by hand. Put the file in `docs/examples/` and include it in an `awkfl` code block:
 
 ````markdown

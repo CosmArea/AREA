@@ -1,32 +1,42 @@
-# Workflow file format (`.awkfl`)
+# Workflow file format specification
 
-This page is the technical specification of the `.awkfl` file format, used to define workflows in the
-AREA project. The format is based on JSON, and defines which fields are valid and which are required.
+This page is the technical specification of the
+`.awkfl` file format, used to define workflows
+in the AREA project. The format is based on JSON,
+and defines which fields are valid and which are
+required.
 
 ## General information
 
-A few points may need clarifying before jumping into the specification. You may skip this section and
+A few points may need clarifying before jumping
+into the specification. You may skip this section and
 come back to it if you need the additional context.
 
 ### Node IDs
 
-Node identifiers should be human-readable (e.g. `"send_push_notification"`), but they aren't required to
-be. However, they *must* be unique.
+Node identifiers should be human-readable (e.g.
+`"send_push_notification"`), but they aren't
+required to be. However, they *must* be unique.
 
 ### Node inputs
 
-For every node, the input of the node can be accessed in a JSONata context using the `$input` key.
+For every node, the input of the node can be
+accessed in a JSONata context using the `$input`
+key.
 
 ### Orphan nodes
 
-Orphan nodes are allowed and valid, but not recommended. They are guaranteed to never be executed (which
-makes them functionally useless), while also making the workflow heavier and adding to its processing,
-even if by a negligible amount.
+Orphan nodes are allowed and valid, but not
+recommended. They are guaranteed to never be
+executed (which makes them functionally useless),
+while also making the workflow heavier and adding
+to its processing, even if by a negligible amount.
 
 ## Workflow section
 
-The workflow section of the file contains workflow-wide metadata, such as execution configuration,
-custom variables and secrets.
+The workflow section of the file contains workflow-wide
+metadata, such as execution configuration, custom
+variables and secrets.
 
 ```javascript
 "workflow": {
@@ -37,9 +47,11 @@ custom variables and secrets.
 
 ### Workflow data
 
-The data subsection defines variables shared across a workflow. These variables are immutable at runtime
-to ensure type correctness, and to make sure a variable is defined on all paths, which helps reduce
-runtime errors.
+The data subsection defines variables shared
+across a workflow. These variables are immutable
+at runtime to ensure type correctness, and to
+make sure a variable is defined on all paths,
+which helps reduce runtime errors.
 
 The section is structured as follows:
 
@@ -50,12 +62,14 @@ The section is structured as follows:
 }
 ```
 
-These variables are accessible throughout the workflow wherever JSONata is usable, under the `$data` key
-(e.g. `$data.<variable name 1>`).
+These variables are accessible throughout the
+workflow wherever JSONata is usable, under the
+`$data` key (e.g. `$data.<variable name 1>`).
 
 ### Workflow secrets
 
-The secrets subsection defines the secrets your workflow requires at runtime.
+The secrets subsection defines the secrets your
+workflow requires at runtime.
 
 The section is structured as follows:
 
@@ -66,13 +80,14 @@ The section is structured as follows:
 }
 ```
 
-The stored secrets are accessible throughout the workflow wherever JSONata is usable, under the
+The stored secrets are accessible throughout the
+workflow wherever JSONata is usable, under the
 `$secrets` key (e.g. `$secrets.<secret name 1>`).
 
 !!! note
-    The secret needs to be defined in the platform's Secrets Manager. If the secret at the specified
-    path isn't defined, the workflow won't run. More information in
-    [Secret variables](index.md#secret-variables).
+    The secret needs to be defined in the platform's Secrets Manager.
+    If the secret at the specified path isn't defined, the workflow
+    won't run. More information on this can be found [here](../#secret-variables).
 
 ## Nodes section
 
@@ -94,8 +109,9 @@ Control nodes come in three different flavors, listed below.
 
 #### Start control node
 
-The `start` node starts the execution of the workflow. Every workflow **must have exactly one start
-node**. Furthermore, **no node may have the start node as its next node**.
+The `start` node starts the execution of the workflow.
+Every workflow **must have exactly one start node**.
+Furthermore, **no node may have the start node as its next node**.
 
 ```javascript
 {
@@ -108,9 +124,10 @@ node**. Furthermore, **no node may have the start node as its next node**.
 
 #### End control node
 
-The `end` node ends the execution of a workflow. Every workflow **must have at least one end node**.
-Unlike the `start` node, there may be multiple `end` nodes, which is especially useful for error
-handling.
+The `end` node ends the execution of a workflow.
+Every workflow **must have at least one end node**.
+Unlike the `start` node, there may be multiple `end`
+nodes, which is especially useful for error handling.
 
 ```javascript
 {
@@ -125,9 +142,11 @@ handling.
 
 #### If control node
 
-The `if` node allows for branching (conditional) behaviour. If the `condition` field evaluates to a
-truthy value at runtime, the execution continues down the `next_true` path. If it evaluates to a falsy
-value, the execution continues down the `next_false` path.
+The `if` node allows for branching (conditional)
+behaviour. If the `condition` field evaluates to a
+truthy value at runtime, the execution continues down
+the `next_true` path. If it evaluates to a falsy value,
+the execution continues down the `next_false` path.
 
 ```javascript
 {
@@ -142,7 +161,8 @@ value, the execution continues down the `next_false` path.
 
 ### Transform nodes
 
-Transform nodes are the simplest of the node types. They are *always* structured as follows:
+Transform nodes are the simplest of the node types.
+They are *always* structured as follows:
 
 ```javascript
 {
@@ -168,13 +188,14 @@ Reaction nodes are *always* structured as follows:
 ```
 
 !!! note
-    The `config` field is not specified here, as it varies with the `reaction-type`. This doesn't mean
-    it has no set format: every reaction type has its own.
+    The `config` field is not specified here, as it varies with
+    the `reaction-type`. This doesn't mean it has no set format:
+    every reaction type has its own.
 
 ## Example
 
 Below is a functional example of a workflow in the `.awkfl` file format
-([download it](../examples/notify-on-status.awkfl)).
+([download](../examples/notify-on-status.awkfl)).
 
 The diagram is generated from the file itself when the documentation is built, so it always matches the
 specification and the content of the file.
