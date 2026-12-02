@@ -9,12 +9,10 @@ on:
       - tools/docs/**
       - mkdocs.yml
       - .github/workflows/docs.yml
+  # No paths filter here: "docs" is a required check, so it must report on every pull
+  # request. The "changes" job skips the build when the docs are untouched, and a skipped
+  # job counts as passed.
   pull_request:
-    paths:
-      - docs/**
-      - tools/docs/**
-      - mkdocs.yml
-      - .github/workflows/docs.yml
   workflow_dispatch:
 
 permissions:
@@ -27,7 +25,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - id: filter
+        name: Check whether the documentation changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Pushes to main are already filtered by paths, and manual runs always build.
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' \
+            | grep -qE '^(docs/|tools/docs/|mkdocs\.yml$|\.github/workflows/docs\.yml$)'; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    name: docs
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: tools/docs
