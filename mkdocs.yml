@@ -10,6 +10,8 @@ nav:
   - Workflows:
       - Overview: workflows/index.md
       - Workflow file specification: workflows/awkfl-specification.md
+  - Architecture:
+      - Front-end technology selection: architecture/frontend-selection.md
   - Contributing:
       - Pull requests: contributing/pull-requests.md
       - Writing documentation: contributing/documentation.md
