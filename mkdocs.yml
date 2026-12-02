@@ -12,6 +12,8 @@ nav:
       - Workflow file specification: workflows/awkfl-specification.md
   - Architecture:
       - Front-end technology selection: architecture/frontend-selection.md
+      - Back-end technology selection: architecture/backend-selection.md
+      - Persistence technology selection: architecture/persistence-selection.md
   - Contributing:
       - Pull requests: contributing/pull-requests.md
       - Writing documentation: contributing/documentation.md
