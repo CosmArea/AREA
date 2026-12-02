@@ -81,8 +81,8 @@ to share with.
 ## Evidence
 
 The exploratory code is in
-[`spikes/frontend/`](https://github.com/CosmArea/AREA/tree/main/spikes/frontend). It builds the same
-login screen on both clients and checks each criterion:
+[`docs/spikes/frontend/`](https://github.com/CosmArea/AREA/tree/main/docs/spikes/frontend).
+It builds the same login screen on both clients and checks each criterion:
 
 | Criterion | Check | Result (2 Dec 2026) |
 |---|---|---|
