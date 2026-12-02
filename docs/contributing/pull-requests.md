@@ -29,9 +29,11 @@ refuses to merge a pull request that does not follow them.
 Required checks today:
 
 - `docs`: tests the `.awkfl` generator and builds the documentation in strict mode
-  ([Writing documentation](documentation.md)).
+  ([Writing documentation](documentation.md)). It only runs when the pull request changes the
+  documentation; otherwise it is skipped, which counts as passed.
 
 When a new CI job must block merges (lint, tests, build of the server and the clients), add its job name
-to the required checks of the `main` ruleset (*Settings → Rules → Rulesets*). A required check must run on
-every pull request: a workflow filtered by `paths` never reports on the other pull requests, which then
-stay blocked.
+to the required checks of the `main` ruleset (*Settings → Rules → Rulesets*). A required check must report
+on every pull request: a workflow filtered by `paths` never reports on the other pull requests, which then
+stay blocked. To run a check only for some files, do as the Documentation workflow: a first job lists the
+changed files, and the checked job is skipped when they are not relevant.
