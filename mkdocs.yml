@@ -13,6 +13,7 @@ nav:
   - Architecture:
       - Front-end technology selection: architecture/frontend-selection.md
   - Contributing:
+      - Pull requests: contributing/pull-requests.md
       - Writing documentation: contributing/documentation.md
 
 theme:
