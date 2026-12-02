@@ -11,7 +11,7 @@ The module has two uses:
 * a pymdownx.superfences custom fence, so that an ```awkfl block in the
   documentation is rendered as a diagram (see mkdocs.yml).
 
-The checks follow the specification in docs/workflows/awkfl-format.md.
+The checks follow the specification in docs/workflows/awkfl-specification.md.
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ nav:
   - Home: index.md
   - Workflows:
       - Overview: workflows/index.md
-      - File format (.awkfl): workflows/awkfl-format.md
+      - Workflow file specification: workflows/awkfl-specification.md
   - Architecture:
       - Front-end technology selection: architecture/frontend-selection.md
   - Contributing:

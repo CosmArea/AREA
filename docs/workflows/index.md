@@ -53,31 +53,31 @@ Below is an example workflow, to give a clearer understanding of what a workflow
 yellow notes show the data each node outputs.
 
 ```mermaid
+---
+config:
+  layout: dagre
+---
 flowchart LR
-    subscribe(("User<br/>Subscribe")):::control
-    start("Start transaction"):::reaction
-    attempt{"+1 to<br/>attempt"}:::transform
-    confirm("Confirm transaction"):::reaction
-    check(("If")):::control
-    done(("End")):::control
-    restart("Restart<br/>transaction"):::reaction
+    user_subscribe(("User<br>Subscribe")):::control e1@--> start_transaction["Start Transaction"]:::reaction
+    start_transaction e2@--> add_to_attempt["+1<br>to attempt"]
+    add_to_attempt e3@--> confirm_transaction["Confirm<br>Transaction"]:::reaction
+    confirm_transaction e4@--> if(("If")):::control
+    if e5@-->|failure| restart_transaction["Restart<br>Transaction"]:::reaction
+    restart_transaction e6@--> add_to_attempt
+    if e7@-->|success<br>or<br>3 attempts| flow_end(("End")):::control
 
-    subscribe --> start --> attempt --> confirm --> check
-    check -->|"Success or 3 attempts"| done
-    check -->|"Transaction failed"| restart
-    restart --> attempt
+    add_to_attempt@{ shape: decision }
 
-    subscribeData["user_id: string"]:::data
-    startData["user_id: string<br/>transaction_id: string"]:::data
-    attemptData["user_id: string<br/>transaction_id: string<br/>attempt: number"]:::data
-    subscribe -.- subscribeData
-    start -.- startData
-    attempt -.- attemptData
+    classDef control fill:#FFCDD2
+    classDef reaction fill:#FFF9C4
+    style add_to_attempt fill:#C8E6C9
 
-    classDef control fill:#ffc9c9,stroke:#1e1e1e,color:#1e1e1e
-    classDef transform fill:#b2f2bb,stroke:#1e1e1e,color:#1e1e1e
-    classDef reaction fill:#ffec99,stroke:#1e1e1e,color:#1e1e1e
-    classDef data fill:#ffdf6b,stroke:#ffdf6b,color:#1e1e1e
+    e1@{ step: 1 }
+    e2@{ step: 2 }
+    e3@{ step: 3 }
+    e4@{ step: 4 }
+    e5@{ step: 5 }
+    e6@{ step: 6 }
 ```
 
 ## Workflow data
@@ -122,4 +122,4 @@ Workflows are stored internally as AREA Workflow (`.awkfl`) files. This is a cus
 format. Being human-readable lets people import and export workflows, modify them without the web or
 mobile client, and even create workflows automatically.
 
-The exact format of the file is documented in [Workflow file format](awkfl-format.md).
+The exact format of the file is documented in [Workflow file format](awkfl-specification.md).
