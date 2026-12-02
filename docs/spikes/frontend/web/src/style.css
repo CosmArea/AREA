@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; color: #1a1a1a; background: #fff; margin: 0; }
+main { max-width: 24rem; margin: 2rem auto; padding: 0 1rem; display: flex; flex-direction: column; gap: .5rem; }
+form { display: flex; flex-direction: column; gap: .5rem; }
+input, button { font: inherit; padding: .5rem; }
+button { background: #0b4fa8; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+:focus-visible { outline: 3px solid #ff9f1a; outline-offset: 2px; }
+[role="alert"] { color: #b00020; min-height: 1.5rem; }
