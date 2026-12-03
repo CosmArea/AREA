@@ -1,3 +1,10 @@
+.env
+.vscode
+.claude
+
+#mobile
+artifacts/
+
 # Documentation build output
 site/
 .cache/
@@ -6,3 +13,4 @@ site/
 .venv/
 __pycache__/
 *.pyc
+venv
