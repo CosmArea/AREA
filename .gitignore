@@ -1,6 +1,5 @@
 .env
 .vscode
-.claude
 
 #mobile
 artifacts/
