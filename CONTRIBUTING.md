@@ -1,0 +1,128 @@
+# 🤝 Contributing to AREA
+
+This guide sets out how the team is organised, how work is tracked and the standards every change must
+meet. Our goal is to keep `main` always buildable and deployable while five developers work in parallel.
+
+The detailed rules live in the documentation site:
+[Pull requests](docs/contributing/pull-requests.md) and [Writing documentation](docs/contributing/documentation.md).
+
+---
+
+## 👥 Team and roles
+
+Each area has an owner who reviews its pull requests first and keeps its design consistent. Owners can be
+changed in a team meeting.
+
+| Member | GitHub | Areas and responsibilities | Key role |
+| :--- | :--- | :--- | :--- |
+| **Mathilde** | `8kao` | Web client, workflow builder, accessibility | Project lead, Web owner |
+| **Adrien** | `AdryzR` | Repository, CI and releases, authentication and security, documentation site | CI and Security owner |
+| **Christophe** | `Bard-Gaming` | Workflow engine, OAuth2 and token storage, connectors, encryption | Engine owner |
+| **Omar** | `OmarCodes022` | Hook scheduler, OpenAPI contract, architecture documentation | Core owner |
+| **Sejun** | `Sejnoune` | Database and local authentication, mobile client, Android APK, backups | Mobile and Database owner |
+
+Each member also implements their own Services (Actions and REActions), as listed in the Roadmap.
+
+---
+
+## 📋 Project management (Issues and GitHub Project)
+
+Every task is an issue created from the **Task** template, and is tracked in the *AREA Roadmap* GitHub
+Project. An issue must have:
+
+1. **A tagged title:** `[TAG] Name`, where `TAG` is `CORE`, `SERVICE`, `WEB`, `MOBILE`, `DOCS`, `PROJECT` or a
+   catalogue id (`SEC-AUTH`, `ENG-RETRY`…). Example: `[CORE] C4 - Workflow engine`.
+2. **A summary and acceptance criteria:** observable checks; when they are all ticked, the task is done.
+3. **Labels:**
+   - `area:` core, security, engineering, systems or project;
+   - `priority:` P0 start now, P1 high, P2 medium, P3 after MVP;
+   - `phase:` foundations, before MVP, after MVP;
+   - plus `catalogue feature`, `documentation` or `accessibility` when relevant.
+4. **A schedule:** start date, deadline and milestone (`M1 - Plan`, `M2 - MVP`, `M3 - Final`), the same in
+   the issue and in the Project.
+5. **An owner:** at least one assignee.
+6. **Dependencies:** listed under *Depends on* and set as GitHub *blocked by* links. Large tasks are split
+   into sub-issues.
+7. **A linked pull request (mandatory):** as soon as a pull request touches the issue, it links it with
+   `Closes #n` (the pull request finishes the task) or `Part of #n` (it does only part of it).
+
+The Project statuses are **Backlog → Todo → In progress → In review → Done**.
+
+---
+
+## 🌿 Branch strategy
+
+- All work happens on **short-lived branches** created from `main`.
+- Branch names follow `<type>/<scope>/<topic>`, e.g. `feat/services/telegram` or `fix/web/login-redirect`.
+- A branch reaches `main` only through a pull request, then it is deleted.
+- **Golden rule:** `main` must always build and start with `docker compose up --build`.
+
+---
+
+## ✍️ Commit convention
+
+Commits follow the `<type>(<scope>): <description>` format, in English and in the imperative mood:
+
+```text
+feat(server): add the Telegram service
+fix(mobile): keep the server address after a restart
+```
+
+| Type | Use it for |
+| :--- | :--- |
+| `feat` | A new feature |
+| `fix` | A bug fix |
+| `docs` | Documentation only |
+| `test` | Adding or fixing tests |
+| `refactor` | A code change that neither fixes a bug nor adds a feature |
+| `build` | Dockerfiles, Docker Compose, dependencies |
+| `ci` | GitHub Actions and repository rules |
+| `chore` | Anything else (templates, configuration) |
+
+Common scopes: `server`, `web`, `mobile`, `compose`, `docs`, `github`, or a service name.
+
+---
+
+## 🛠️ Local setup
+
+1. Copy `.env.example` to `.env` and fill in the values. Never commit `.env` or any secret.
+2. Start the whole stack with `docker compose up --build`.
+3. To preview the documentation, follow [Writing documentation](docs/contributing/documentation.md).
+
+---
+
+## 🔍 Code review (pull requests)
+
+Open the pull request with the template GitHub fills in: description, why, linked issues, impacted
+component, how to test manually and the author checklist. A ruleset on `main` enforces:
+
+- **1 approval** from another member. You cannot approve your own pull request.
+- **Required checks green.**
+- **All review conversations resolved.**
+- No direct push, force push or deletion of `main`.
+
+**What the reviewer checks:**
+
+1. **It works:** the stack starts, the change behaves as described and the tests pass.
+2. **Architecture:** responsibilities stay separated (server, web client, mobile client) and the change
+   follows the decisions in the architecture documentation.
+3. **Security:** inputs are validated, no secret, token or stack trace is exposed, and no secret is committed.
+4. **Readability:** the code is clean, well named and understandable without excessive effort.
+5. **Scope:** the pull request links its issues and does what they ask, nothing more.
+
+---
+
+## 🚀 Continuous integration and deployment
+
+Our GitHub Actions pipeline grows with the project:
+
+- **Today:**
+  - `docs`: tests the `.awkfl` diagram generator and builds the documentation in strict mode on every pull
+    request that changes it, then deploys it to GitHub Pages from `main`.
+- **Next steps:**
+  - lint, tests and build of the server, the web client and the mobile client on every pull request;
+  - dependency and secret scanning;
+  - release automation (SYS-RELEASE).
+
+Each new blocking check is added to the required checks of the `main` ruleset, as described in
+[Pull requests](docs/contributing/pull-requests.md).
