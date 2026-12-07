@@ -26,7 +26,7 @@ services:
 
   web:
     build:
-      context: ./frontend/web
+      context: ./website
       dockerfile: Dockerfile
     container_name: area-web
     restart: unless-stopped
