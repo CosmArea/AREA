@@ -1,9 +1,9 @@
 services:
   backend:
     build:
-      context: ./backend
+      context: ./server
       dockerfile: Dockerfile
-    container_name: area-backend
+    container_name: area-server
     restart: unless-stopped
     ports:
       - "8000:8000"
