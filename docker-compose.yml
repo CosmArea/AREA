@@ -39,7 +39,7 @@ services:
       - area
 
   mobile-build:
-    build: ./frontend/mobile
+    build: ./mobile
     volumes:
       - ./artifacts:/artifacts
 
