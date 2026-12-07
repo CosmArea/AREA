@@ -13,7 +13,11 @@ refuses to merge a pull request that does not follow them.
 ## Opening it
 
 - Title: same format as a commit.
-- Body: what changes and why, then `Closes #n` to link the issue.
+- Body: GitHub fills it with the pull request template (`.github/PULL_REQUEST_TEMPLATE.md`). Fill every
+  section and delete the lines that do not apply.
+- Link every issue the pull request touches, so it shows up on the issue and in the Project:
+    - `Closes #n` when the pull request finishes the task: merging it closes the issue;
+    - `Part of #n` when it only does part of the task: the issue stays open.
 - Update the documentation when the behaviour changes.
 
 ## Merge rules
