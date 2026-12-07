@@ -1,9 +1,9 @@
 services:
   backend:
     build:
-      context: ./backend
+      context: ./server
       dockerfile: Dockerfile
-    container_name: area-backend
+    container_name: area-server
     restart: unless-stopped
     ports:
       - "8000:8000"
@@ -26,7 +26,7 @@ services:
 
   web:
     build:
-      context: ./frontend/web
+      context: ./website
       dockerfile: Dockerfile
     container_name: area-web
     restart: unless-stopped
@@ -39,7 +39,7 @@ services:
       - area
 
   mobile-build:
-    build: ./frontend/mobile
+    build: ./mobile
     volumes:
       - ./artifacts:/artifacts
 
