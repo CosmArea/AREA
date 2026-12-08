@@ -91,14 +91,18 @@ class Workflow:
             raise TypeError("nodes must be of type 'list'")
 
         result: dict[str, WorkflowNode] = {}
-        has_encountered_start = True  # TODO: change
+        has_encountered_start = False
 
         for node_data in data:
             node = WorkflowNode.parse(node_data)
             if node.id in result:
                 raise ValueError(f"duplicate node id {node.id !r}")
-            if isinstance(node, ControlWorkflowNode):
-                pass  # TODO: add start check
+
+            if isinstance(node, StartControlWorkflowNode):
+                if has_encountered_start:
+                    raise ValueError("multiple start nodes in workflow")
+                has_encountered_start = True
+
             result[node.id] = node
 
         if not has_encountered_start:
@@ -106,13 +110,17 @@ class Workflow:
 
         return result
 
-
     def execute(self) -> None:
-        pass
+        current = self.start_node
+        while not isinstance(current, EndControlWorkflowNode):
+            next_id = current.next
+            if next_id is None:
+                break
+            current = self._nodes[next_id]
 
     def to_data(self) -> dict[str, Any]:
         return {
-            "workflows": {
+            "workflow": {
                 "data": self._data,
                 "secrets": self._secrets,
             },
@@ -127,11 +135,11 @@ class Workflow:
         with open(path, "wt") as file:
             json.dump(self.to_data(), file, indent=2)
 
-    def _find_start(self) -> ControlWorkflowNode:
+    def _find_start(self) -> StartControlWorkflowNode:
         for node in self._nodes.values():
-            if not isinstance(node, ControlWorkflowNode):
+            if not isinstance(node, StartControlWorkflowNode):
                 continue
-            # TODO: add start check
+            return node
 
         raise RuntimeError("missing start node")
 
