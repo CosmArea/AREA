@@ -97,9 +97,19 @@ Open the pull request with the template GitHub fills in: description, why, linke
 component, how to test manually and the author checklist. A ruleset on `main` enforces:
 
 - **1 approval** from another member. You cannot approve your own pull request.
+- **The last push is approved by someone else:** whoever pushed the last commit, even to someone else's
+  pull request, cannot be the one whose approval allows the merge.
+- **New commits cancel the approvals:** after a push, the pull request must be approved again.
 - **Required checks green.**
 - **All review conversations resolved.**
 - No direct push, force push or deletion of `main`.
+
+**Team rules GitHub cannot enforce:**
+
+- A pull request targets `main`. To build on a pull request that is not merged yet, open yours on top of
+  its branch, but do not merge it there yourself: only the owner of that branch merges it, after reviewing
+  it. Otherwise, wait for the first pull request to be merged and target `main`.
+- Do not push to someone else's pull request without telling them in a comment.
 
 **What the reviewer checks:**
 
