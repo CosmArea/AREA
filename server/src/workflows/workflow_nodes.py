@@ -148,8 +148,6 @@ class IfControlWorkflowNode(ControlWorkflowNode):
     __slots__ = {"_condition", "_next_true", "_next_false"}
 
     def __init__(self, id: str, condition: str, next_true: str, next_false: str) -> None:
-        super().__init__(id, None)  # next is controlled by next_true and next_false
-
         if not isinstance(condition, str):
             raise TypeError("'condition' in IfControlWorkflowNode must be of type 'str'")
         if not isinstance(next_true, str):
@@ -157,6 +155,7 @@ class IfControlWorkflowNode(ControlWorkflowNode):
         if not isinstance(next_false, str):
             raise TypeError("'next_false' in IfControlWorkflowNode must be of type 'str'")
 
+        super().__init__(id, None)  # next is controlled by next_true and next_false
         self._condition: str = condition
         self._next_true: str = next_true
         self._next_false: str = next_false
@@ -193,16 +192,27 @@ class IfControlWorkflowNode(ControlWorkflowNode):
 
 
 class TransformWorkflowNode(WorkflowNode):
-    def __init__(self, id: str, next: str | None = None):
+    __slots__ = {"_transform"}
+
+    def __init__(self, id: str, transform: str, next: str | None = None):
+        if not isinstance(transform, str):
+            raise TypeError("'transform' in TransformWorkflowNode must be of type 'str'")
+
         super().__init__(id, next)
+        self._transform: str = transform
+
+    @property
+    def transform(self) -> str:
+        return self._transform
 
     @classmethod
     def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
-        return cls(node_id, node_next)
+        return cls(node_id, data["transform"], node_next)
 
     def to_data(self) -> dict[str, Any]:
         return super().to_data() | {
             "type": "transform",
+            "transform": self._transform,
         }
 
 
