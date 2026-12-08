@@ -26,9 +26,12 @@ refuses to merge a pull request that does not follow them.
 | -- | -- |
 | Changes go through a pull request, no direct push to `main` | Ruleset |
 | **1 approval** from another member | Ruleset |
+| The **last push is approved by someone other than its author**, even on someone else's pull request | Ruleset |
+| **New commits cancel the approvals**: the pull request must be approved again | Ruleset |
 | **Required checks green** | Ruleset |
 | Review conversations resolved | Ruleset |
 | No force push or deletion of `main` | Ruleset |
+| A pull request targets `main`; one stacked on another branch is merged there only by that branch's owner | Team rule |
 
 Required checks today:
 
