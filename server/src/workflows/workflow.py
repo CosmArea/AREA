@@ -10,6 +10,7 @@ import json
 
 from .errors import ParseError
 from .workflow_nodes import *
+from .executor import *
 
 
 __all__ = ["Workflow"]
@@ -50,6 +51,61 @@ class Workflow:
     @property
     def start_node(self) -> ControlWorkflowNode:
         return self._find_start()
+
+    def execute(
+            self,
+            /, *,
+            node_limit: int = 1024,
+            executor: NodeExecutor | None = None,
+    ) -> Any:
+        """
+        Executes the workflow and returns the
+        data returned by the node that was last
+        executed.
+
+        If the limit isn't exceeded, this data
+        will always come from an End Control
+        node, though this shouldn't be taken
+        for granted: if the limit is reached,
+        the current held data is returned as-is.
+        """
+        executor = executor if executor is not None else NodeLogger()
+
+        current_node = self.start_node
+        current_data = ""  # TODO: replace by fetching from start node
+
+        for visits in range(node_limit):
+            current_data, next_id = executor(current_data, current_node)
+            if next_id is None:
+                break
+            current_node = self._nodes[next_id]
+
+        return current_data
+
+    def to_data(self) -> dict[str, Any]:
+        return {
+            "workflow": {
+                "data": self._data,
+                "secrets": self._secrets,
+            },
+            "nodes": [
+                node.to_data()
+                for node in
+                self._nodes.values()
+            ]
+        }
+
+    def to_file(self, path: str) -> None:
+        with open(path, "wt") as file:
+            json.dump(self.to_data(), file, indent=2)
+
+    def _find_start(self) -> StartControlWorkflowNode:
+        for node in self._nodes.values():
+            if not isinstance(node, StartControlWorkflowNode):
+                continue
+            return node
+
+        raise RuntimeError("missing start node")
 
     @classmethod
     def _from_data_unsafe(cls, data: dict[str, Any]) -> Self:
@@ -109,39 +165,6 @@ class Workflow:
             raise ValueError("no start control node in workflow")
 
         return result
-
-    def execute(self) -> None:
-        current = self.start_node
-        while not isinstance(current, EndControlWorkflowNode):
-            next_id = current.next
-            if next_id is None:
-                break
-            current = self._nodes[next_id]
-
-    def to_data(self) -> dict[str, Any]:
-        return {
-            "workflow": {
-                "data": self._data,
-                "secrets": self._secrets,
-            },
-            "nodes": [
-                node.to_data()
-                for node in
-                self._nodes.values()
-            ]
-        }
-
-    def to_file(self, path: str) -> None:
-        with open(path, "wt") as file:
-            json.dump(self.to_data(), file, indent=2)
-
-    def _find_start(self) -> StartControlWorkflowNode:
-        for node in self._nodes.values():
-            if not isinstance(node, StartControlWorkflowNode):
-                continue
-            return node
-
-        raise RuntimeError("missing start node")
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}()"
