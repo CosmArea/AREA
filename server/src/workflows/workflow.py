@@ -1,0 +1,139 @@
+##
+## EPITECH PROJECT, 2026
+## CosmArea - workflows module
+## File description:
+## workflow_data file
+##
+
+from typing import Any, TextIO, Self
+import json
+
+from .errors import ParseError
+from .workflow_nodes import *
+
+
+__all__ = ["Workflow"]
+
+
+class Workflow:
+    __slots__ = {"_data", "_secrets", "_nodes"}
+
+    def __init__(self) -> None:
+        self._data: dict[str, Any] = {}
+        self._secrets: dict[str, str] = {}
+        self._nodes: dict[str, WorkflowNode] = {}
+
+    @classmethod
+    def from_file(cls, file: TextIO) -> Self:
+        data = json.load(file)
+        return cls.from_data(data)
+
+    @classmethod
+    def from_data(cls, data: dict[str, Any]) -> Self:
+        try:
+            return cls._from_data_unsafe(data)
+        except Exception as err:
+            raise ParseError(err, "failed to parse workflow")
+
+    @property
+    def data(self) -> dict[str, Any]:
+        return self._data
+
+    @property
+    def secrets(self) -> dict[str, str]:
+        return self._secrets
+
+    @property
+    def nodes(self) -> dict[str, WorkflowNode]:
+        return self._nodes
+
+    @property
+    def start_node(self) -> ControlWorkflowNode:
+        return self._find_start()
+
+    @classmethod
+    def _from_data_unsafe(cls, data: dict[str, Any]) -> Self:
+        workflow = cls()
+
+        workflow._data = data["workflow"].get("data", {})
+        workflow._secrets = data["workflow"].get("secrets", {})
+
+        cls._validate_data(workflow._data)
+        cls._validate_secrets(workflow._secrets)
+
+        workflow._nodes = cls._parse_nodes(data["nodes"])
+
+        return workflow
+
+    @classmethod
+    def _validate_data(cls, data: dict[str, Any]) -> None:
+        if not isinstance(data, dict):
+            raise TypeError("workflow.data section must be of type 'dict'")
+
+        for key in data.keys():
+            if not isinstance(key, str):
+                raise TypeError("key in workflow.data must be of type 'str'")
+
+    @classmethod
+    def _validate_secrets(cls, data: dict[str, str]) -> None:
+        if not isinstance(data, dict):
+            raise TypeError("workflow.secrets section must be of type 'dict'")
+
+        for key, value in data.items():
+            if not isinstance(key, str):
+                raise TypeError("key in workflow.secrets must be of type 'str'")
+            if not isinstance(value, str):
+                raise TypeError("workflow.secrets.<key> must be of type 'str'")
+
+    @classmethod
+    def _parse_nodes(cls, data: list[dict]) -> dict[str, WorkflowNode]:
+        if not isinstance(data, list):
+            raise TypeError("nodes must be of type 'list'")
+
+        result: dict[str, WorkflowNode] = {}
+        has_encountered_start = True  # TODO: change
+
+        for node_data in data:
+            node = WorkflowNode.parse(node_data)
+            if node.id in result:
+                raise ValueError(f"duplicate node id {node.id !r}")
+            if isinstance(node, ControlWorkflowNode):
+                pass  # TODO: add start check
+            result[node.id] = node
+
+        if not has_encountered_start:
+            raise ValueError("no start control node in workflow")
+
+        return result
+
+
+    def execute(self) -> None:
+        pass
+
+    def to_data(self) -> dict[str, Any]:
+        return {
+            "workflows": {
+                "data": self._data,
+                "secrets": self._secrets,
+            },
+            "nodes": [
+                node.to_data()
+                for node in
+                self._nodes.values()
+            ]
+        }
+
+    def to_file(self, path: str) -> None:
+        with open(path, "wt") as file:
+            json.dump(self.to_data(), file, indent=2)
+
+    def _find_start(self) -> ControlWorkflowNode:
+        for node in self._nodes.values():
+            if not isinstance(node, ControlWorkflowNode):
+                continue
+            # TODO: add start check
+
+        raise RuntimeError("missing start node")
+
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}()"
