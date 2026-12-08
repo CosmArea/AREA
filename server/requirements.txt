@@ -4,6 +4,7 @@ uvicorn[standard]==0.55.0
 pydantic==2.14.4
 SQLAlchemy[asyncio]==2.1.9
 asyncpg==0.32.0
+jsonata-python==0.7.2
 
 # transitive dependencies, pinned so every build installs the same set
 annotated-doc==0.0.7
