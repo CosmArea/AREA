@@ -55,6 +55,7 @@ class Workflow:
     def execute(
             self,
             /, *,
+            input_data: Any,  # FIXME: remove
             node_limit: int = 1024,
             executor: NodeExecutor | None = None,
     ) -> Any:
@@ -69,10 +70,10 @@ class Workflow:
         for granted: if the limit is reached,
         the current held data is returned as-is.
         """
-        executor = executor if executor is not None else NodeLogger()
+        executor = executor if executor is not None else NodeRunner()
 
         current_node = self.start_node
-        current_data = ""  # TODO: replace by fetching from start node
+        current_data = input_data  # TODO: replace by fetching from start node
 
         for visits in range(node_limit):
             current_data, next_id = executor(current_data, current_node)
@@ -163,6 +164,14 @@ class Workflow:
 
         if not has_encountered_start:
             raise ValueError("no start control node in workflow")
+
+        # make sure every next is valid
+        for current_node in result.values():
+            if current_node.next is None:
+                continue
+
+            if not any(current_node.next == node.id for node in result.values()):
+                raise ValueError(f"node '{current_node.id}' has unknown next with id '{current_node.next}'")
 
         return result
 
