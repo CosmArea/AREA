@@ -37,7 +37,7 @@ Project. An issue must have:
    - `area:` core, security, engineering, systems or project;
    - `priority:` P0 start now, P1 high, P2 medium, P3 after MVP;
    - `phase:` foundations, before MVP, after MVP;
-   - plus `catalogue feature`, `documentation` or `accessibility` when relevant.
+   - plus `catalogue feature`, `documentation`, `accessibility` or `ci` (CI, delivery and repository automation) when relevant.
 4. **A schedule:** start date, deadline and milestone (`M1 - Plan`, `M2 - MVP`, `M3 - Final`), the same in
    the issue and in the Project.
 5. **An owner:** at least one assignee.
