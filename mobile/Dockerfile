@@ -1,4 +1,13 @@
+# The image exists only for linux/amd64: docker-compose.yml forces that platform, so Macs with
+# Apple Silicon build it under emulation.
 FROM reactnativecommunity/react-native-android:v22.0
+
+# Android architectures to build. arm64-v8a covers every recent phone; add x86_64 to install the
+# APK on an x86_64 emulator. Each architecture compiles the native libraries once more.
+ARG ANDROID_ABIS=arm64-v8a
+# Parallel Gradle workers. More workers build faster but need more memory, especially under
+# emulation, where four architectures on twelve workers ran out of 12 GB.
+ARG GRADLE_WORKERS=4
 
 WORKDIR /app
 ENV CI=1
@@ -8,6 +17,8 @@ RUN npm ci
 
 COPY . .
 RUN npx expo prebuild --platform android --clean
-RUN cd android && ./gradlew assembleRelease --no-daemon
+RUN cd android && ./gradlew assembleRelease --no-daemon \
+    --max-workers="${GRADLE_WORKERS}" \
+    -PreactNativeArchitectures="${ANDROID_ABIS}"
 
 CMD ["sh", "-c", "cp android/app/build/outputs/apk/release/app-release.apk /artifacts/area.apk"]
