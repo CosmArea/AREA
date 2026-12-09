@@ -54,6 +54,11 @@ The Project statuses are **Backlog → Todo → In progress → In review → Do
 
 - All work happens on **short-lived branches** created from `main`.
 - Branch names follow `<type>/<scope>/<topic>`, e.g. `feat/services/telegram` or `fix/web/login-redirect`.
+  A branch starts with one of three types only:
+    - `feat/`: new code, including tests, refactoring, build, CI and tooling;
+    - `fix/`: a bug fix;
+    - `docs/`: documentation only, including issue and pull request templates.
+- Commits keep the full list of types (see below): a `feat/` branch can contain `test`, `ci` or `chore` commits.
 - A branch reaches `main` only through a pull request, then it is deleted.
 - **Golden rule:** `main` must always build and start with `docker compose up --build`.
 
