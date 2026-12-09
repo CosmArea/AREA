@@ -51,14 +51,12 @@ To install the APK on a device or emulator connected with USB debugging:
 adb install artifacts/area.apk
 ```
 
-The APK is built for `arm64-v8a`, which covers every recent Android phone. For an x86_64 emulator,
-add that architecture (`.env` or command line); each architecture makes the build longer:
+The APK is built for `arm64-v8a` (phones, emulators on Apple Silicon) and `x86_64` (emulators on
+x86_64 machines, e.g. Android Studio on Linux). To build faster, keep only the architecture you test on
+with `ANDROID_ABIS` in your `.env`, and raise `GRADLE_WORKERS` on a native Linux build: `.env.example`
+gives the values for each setup.
 
-```bash
-ANDROID_ABIS=arm64-v8a,x86_64 docker compose up --build mobile-build
-```
-
-If the build runs out of memory, lower the parallel Gradle workers with `GRADLE_WORKERS=2`.
+If the build runs out of memory, lower the parallel Gradle workers, e.g. `GRADLE_WORKERS=2`.
 
 ### Useful commands
 

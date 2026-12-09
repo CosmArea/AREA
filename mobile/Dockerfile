@@ -2,9 +2,9 @@
 # Apple Silicon build it under emulation.
 FROM reactnativecommunity/react-native-android:v22.0
 
-# Android architectures to build. arm64-v8a covers every recent phone; add x86_64 to install the
-# APK on an x86_64 emulator. Each architecture compiles the native libraries once more.
-ARG ANDROID_ABIS=arm64-v8a
+# Android architectures to build: arm64-v8a for phones and emulators on Apple Silicon, x86_64 for
+# emulators on x86_64 machines. Each architecture compiles the native libraries once more.
+ARG ANDROID_ABIS=arm64-v8a,x86_64
 # Parallel Gradle workers. More workers build faster but need more memory, especially under
 # emulation, where four architectures on twelve workers ran out of 12 GB.
 ARG GRADLE_WORKERS=4
