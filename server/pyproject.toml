@@ -1,0 +1,37 @@
+# Tool configuration for the server. Dependencies stay in requirements.txt (runtime) and
+# requirements-dev.txt (lint and type checks), so the Docker image installs only the runtime.
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "N",        # naming
+    "UP",       # newer syntax
+    "B",        # likely bugs
+    "S",        # security (bandit)
+    "ASYNC",    # async pitfalls
+    "SIM",      # simplifications
+]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is the normal way to check results in pytest
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["pydantic.mypy"]
+# The code lives in the src/ namespace package, run from server/: `mypy src`
+explicit_package_bases = true
+mypy_path = "."
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
