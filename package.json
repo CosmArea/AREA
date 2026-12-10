@@ -1,0 +1,24 @@
+{
+  "name": "area",
+  "private": true,
+  "description": "Shared lint and format tools for website/ and mobile/. Each client keeps its own dependencies.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint website mobile",
+    "lint:fix": "eslint website mobile --fix",
+    "format": "prettier --write website mobile",
+    "format:check": "prettier --check website mobile"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

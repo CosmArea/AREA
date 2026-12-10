@@ -93,6 +93,9 @@ Common scopes: `server`, `web`, `mobile`, `compose`, `docs`, `github`, or a serv
 1. Copy `.env.example` to `.env` and fill in the values. Never commit `.env` or any secret.
 2. Start the whole stack with `docker compose up --build`.
 3. To preview the documentation, follow [Writing documentation](docs/contributing/documentation.md).
+4. Install the lint tools and, with VS Code, the recommended extensions: see *Lint and format* in the
+   [README](README.md). The CI runs the same checks (Ruff and mypy for the server, ESLint, Prettier and
+   `tsc` for the clients), and a failure blocks the merge.
 
 ---
 

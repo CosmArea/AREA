@@ -1,0 +1,4 @@
+# Lint, format and type checks (not installed in the Docker image)
+-r requirements.txt
+ruff==0.17.6
+mypy==2.4.1
