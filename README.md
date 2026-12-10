@@ -109,3 +109,4 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md): roles, issues, branches, commits and 
 The technical documentation is published at <https://cosmarea.github.io/AREA/>. Its sources are in
 [`docs/`](docs/), and [Writing documentation](docs/contributing/documentation.md) explains how to edit
 and preview it.
+
