@@ -43,12 +43,15 @@ sums up every other job of that workflow and fails if one of them failed or was 
 | -- | -- | -- |
 | `lint-server` | Ruff (lint and format) and strict mypy | `server/` |
 | `lint-website`, `lint-mobile` | ESLint, Prettier and `tsc` | that client, or the shared lint configuration |
+| `test-server` | pytest, against a PostgreSQL service | `server/` |
+| `test-website`, `test-mobile` | Vitest / Jest (`jest-expo`) | that client |
+| `build` | `docker compose build`, starts the stack, checks `/health` and the web client page; builds the APK only when `mobile/` changes | `server/`, `website/`, `mobile/`, `docker-compose.yml`, `.env.example` |
 | `docs` | tests the `.awkfl` generator and builds the documentation in strict mode ([Writing documentation](documentation.md)) | `docs/`, `tools/docs/`, `mkdocs.yml` |
 
 A job a pull request does not need is skipped, which counts as passed. Every job runs when
 `.github/workflows/ci.yml` changes, and on each push to `main`.
 
-**Adding a check** (tests, build...): add its job to `ci.yml` and list it in the `needs` of `ci-ok`. The
+**Adding a check** (dependency scan...): add its job to `ci.yml` and list it in the `needs` of `ci-ok`. The
 ruleset does not change. A job missing from that list does not block merges. Do not filter the CI
 workflow by `paths`: `ci-ok` would not report on the other pull requests, which would stay blocked.
 To run a job only for some files, add a pattern to the `changes` job and an `if` on the job.

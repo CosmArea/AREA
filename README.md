@@ -84,7 +84,7 @@ Server, from `server/` (Python 3.14):
 
 ```bash
 pip install -r requirements-dev.txt
-ruff check . && ruff format --check . && mypy src
+ruff check . && ruff format --check . && mypy src tests
 ```
 
 Fix what can be fixed automatically with `ruff check --fix .` and `ruff format .`.
@@ -99,6 +99,31 @@ cd mobile && npm install && npm run typecheck
 ```
 
 Fix what can be fixed automatically with `npm run lint:fix` and `npm run format` at the root.
+
+## Tests
+
+The CI runs the tests of the parts a pull request changes, then checks that the stack builds and
+answers (`docker compose up`, `/health`, web client page). The Android APK is built in CI only when
+`mobile/` changes; the build artifact `area-apk` of the run holds it for 7 days.
+
+| Part | Runner | Tests in |
+| -- | -- | -- |
+| `server/` | pytest | `server/tests/` |
+| `website/` | Vitest + Testing Library | `website/src/**/*.test.tsx` |
+| `mobile/` | Jest (`jest-expo`) + Testing Library | `mobile/src/__tests__/` (not in `src/app/`, where every file is a route) |
+
+Server, from `server/`: the tests use a real PostgreSQL, configured by the `PG_*` variables.
+
+```bash
+docker compose up -d postgres
+set -a && . ../.env && set +a && PG_HOST=localhost pytest
+```
+
+Clients, from `website/` or `mobile/`:
+
+```bash
+npm test
+```
 
 ## Contributing
 

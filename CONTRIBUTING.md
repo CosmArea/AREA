@@ -96,6 +96,8 @@ Common scopes: `server`, `web`, `mobile`, `compose`, `docs`, `github`, or a serv
 4. Install the lint tools and, with VS Code, the recommended extensions: see *Lint and format* in the
    [README](README.md). The CI runs the same checks (Ruff and mypy for the server, ESLint, Prettier and
    `tsc` for the clients), and a failure blocks the merge.
+5. Run the tests before pushing: see *Tests* in the [README](README.md). Each feature comes with its
+   tests, which the CI runs on every pull request.
 
 ---
 
@@ -137,12 +139,12 @@ Our GitHub Actions pipeline grows with the project:
 
 - **Today:**
   - **CI** (`ci.yml`), on every pull request and push to `main`: lint of the server (Ruff, mypy) and of
-    the clients (ESLint, Prettier, `tsc`), and the documentation build. Only the parts a pull request
-    changes are checked. The `ci-ok` job sums them up: it is the only check the `main` ruleset requires.
+    the clients (ESLint, Prettier, `tsc`), tests (pytest, Vitest, Jest), build and start of the stack
+    with Docker Compose (and the APK when `mobile/` changes), and the documentation build. Only the
+    parts a pull request changes are checked. The `ci-ok` job sums them up: it is the only check the `main` ruleset requires.
   - **Documentation** (`docs.yml`): deploys the documentation to GitHub Pages when it changes on `main`.
   - **Epitech Mirror** (`mirror.yml`): pushes the repository to the Epitech delivery repository.
 - **Next steps:**
-  - tests and build of the server, the web client and the mobile client;
   - dependency and secret scanning;
   - release automation (SYS-RELEASE).
 
