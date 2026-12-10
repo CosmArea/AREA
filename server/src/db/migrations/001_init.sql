@@ -1,11 +1,13 @@
 CREATE TABLE users (
-  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email              TEXT NOT NULL UNIQUE,
-  password_hash      TEXT NOT NULL,
-  confirmation_token TEXT UNIQUE,
-  confirmed_at       TIMESTAMPTZ,
-  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+  id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email                   TEXT NOT NULL,
+  password_hash           TEXT NOT NULL,
+  confirmation_token_hash TEXT UNIQUE,
+  confirmed_at            TIMESTAMPTZ,
+  created_at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE UNIQUE INDEX users_email_lower_idx ON users (lower(email));
 
 CREATE TABLE services (
   id   SERIAL PRIMARY KEY,
@@ -38,12 +40,16 @@ CREATE TABLE workflows (
   created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX workflows_user_id_idx ON workflows (user_id);
+
 CREATE TABLE runs (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   workflow_id UUID NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
-  status      TEXT NOT NULL CHECK (status IN ('pending','success','failed')),
+  status      TEXT NOT NULL CHECK (status IN ('pending', 'running', 'success', 'failed')),
   payload     JSONB,
   error       TEXT,
   started_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   finished_at TIMESTAMPTZ
 );
+
+CREATE INDEX runs_workflow_id_idx ON runs (workflow_id);
