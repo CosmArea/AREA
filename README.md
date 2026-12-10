@@ -30,6 +30,8 @@ Prerequisites: Docker with Docker Compose v2.
    ```
 
    The first build takes several minutes, because the Android APK is compiled inside a container.
+   Give Docker at least **12 GB of memory** (*Docker Desktop → Settings → Resources*). On a Mac with
+   Apple Silicon, the APK is built under amd64 emulation, which is slower (about 15 minutes).
 
 ### What you get
 
@@ -48,6 +50,13 @@ To install the APK on a device or emulator connected with USB debugging:
 ```bash
 adb install artifacts/area.apk
 ```
+
+The APK is built for `arm64-v8a` (phones, emulators on Apple Silicon) and `x86_64` (emulators on
+x86_64 machines, e.g. Android Studio on Linux). To build faster, keep only the architecture you test on
+with `ANDROID_ABIS` in your `.env`, and raise `GRADLE_WORKERS` on a native Linux build: `.env.example`
+gives the values for each setup.
+
+If the build runs out of memory, lower the parallel Gradle workers, e.g. `GRADLE_WORKERS=2`.
 
 ### Useful commands
 
