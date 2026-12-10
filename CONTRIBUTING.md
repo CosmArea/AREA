@@ -108,7 +108,8 @@ component, how to test manually and the author checklist. A ruleset on `main` en
 - **The last push is approved by someone else:** whoever pushed the last commit, even to someone else's
   pull request, cannot be the one whose approval allows the merge.
 - **New commits cancel the approvals:** after a push, the pull request must be approved again.
-- **Required checks green.**
+- **`ci-ok` green:** it sums up every CI check and fails if one of them failed or was cancelled.
+- **Up to date with `main`:** update the branch when `main` moves; the CI runs again.
 - **All review conversations resolved.**
 - No direct push, force push or deletion of `main`.
 
@@ -135,12 +136,15 @@ component, how to test manually and the author checklist. A ruleset on `main` en
 Our GitHub Actions pipeline grows with the project:
 
 - **Today:**
-  - `docs`: tests the `.awkfl` diagram generator and builds the documentation in strict mode on every pull
-    request that changes it, then deploys it to GitHub Pages from `main`.
+  - **CI** (`ci.yml`), on every pull request and push to `main`: lint of the server (Ruff, mypy) and of
+    the clients (ESLint, Prettier, `tsc`), and the documentation build. Only the parts a pull request
+    changes are checked. The `ci-ok` job sums them up: it is the only check the `main` ruleset requires.
+  - **Documentation** (`docs.yml`): deploys the documentation to GitHub Pages when it changes on `main`.
+  - **Epitech Mirror** (`mirror.yml`): pushes the repository to the Epitech delivery repository.
 - **Next steps:**
-  - lint, tests and build of the server, the web client and the mobile client on every pull request;
+  - tests and build of the server, the web client and the mobile client;
   - dependency and secret scanning;
   - release automation (SYS-RELEASE).
 
-Each new blocking check is added to the required checks of the `main` ruleset, as described in
+A new check is a job in `ci.yml` listed in the `needs` of `ci-ok`, as described in
 [Pull requests](docs/contributing/pull-requests.md).

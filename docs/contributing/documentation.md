@@ -66,7 +66,7 @@ python3 tools/docs/awkfl_mermaid.py --check docs/examples/*.awkfl
 
 ## Publication
 
-The `Documentation` GitHub Actions workflow runs on every pull request that changes the documentation:
-it tests the generator, checks the example workflows and builds the site in strict mode, so a broken
-link or an invalid workflow blocks the pull request. Once merged into `main`, the site is published to
-GitHub Pages automatically.
+The `docs` job of the CI workflow runs on every pull request that changes the documentation: it tests
+the generator, checks the example workflows and builds the site in strict mode, so a broken link or an
+invalid workflow blocks the pull request. Once merged into `main`, the `Documentation` workflow publishes
+the site to GitHub Pages.

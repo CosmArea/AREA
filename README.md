@@ -2,6 +2,7 @@
 
 Automation platform inspired by IFTTT and Zapier: an application server, a web client and a mobile client.
 
+[![CI](https://github.com/CosmArea/AREA/actions/workflows/ci.yml/badge.svg)](https://github.com/CosmArea/AREA/actions/workflows/ci.yml)
 [![Documentation](https://github.com/CosmArea/AREA/actions/workflows/docs.yml/badge.svg)](https://github.com/CosmArea/AREA/actions/workflows/docs.yml)
 
 ## Repository layout
