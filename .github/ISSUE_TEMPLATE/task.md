@@ -9,7 +9,7 @@ assignees: []
 <!--
 Title: [TAG] Name. TAG is CORE, SERVICE, WEB, MOBILE, DOCS, PROJECT or a catalogue id
 (SEC-AUTH, ENG-RETRY...). Common-base tasks keep their code: [CORE] C4 - Workflow engine.
-Labels: area, priority and phase (plus "catalogue feature", "documentation" or "accessibility").
+Labels: area, priority and phase (plus "catalogue feature", "documentation", "accessibility" or "ci").
 Then add the issue to the AREA Roadmap project with the same dates, and list it in the Linear Roadmap.
 -->
 
