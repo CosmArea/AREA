@@ -33,8 +33,12 @@ class ExecutionContext:
         self._output = None
 
     @classmethod
-    def create(cls) -> tuple[Self, ContextCycler]:
+    def create(cls, input_data: Any) -> tuple[Self, ContextCycler]:
         context = cls()
+
+        context._input = input_data
+        context._output = context.input
+
         return context, context._cycle
 
     @property
@@ -53,5 +57,10 @@ class ExecutionContext:
         self._output = output
 
     def _cycle(self) -> None:
+        """
+        Note: Don't set the output to None;
+        Not setting the output should be the
+        same as passing the input back to the
+        output.
+        """
         self._input = self._output
-        self._output = None
