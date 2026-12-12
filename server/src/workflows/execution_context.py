@@ -53,6 +53,14 @@ class ExecutionContext:
     def input(self) -> Any:
         return self._input
 
+    @property
+    def jsonata_data(self) -> Any:
+        return {
+            "input": self._input,
+            "secrets": self._secrets,
+            "variables": self._variables,
+        }
+
     def set_output(self, output: Any) -> None:
         self._output = output
 
