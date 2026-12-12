@@ -21,7 +21,7 @@ required to be. However, they *must* be unique.
 ### Node inputs
 
 For every node, the input of the node can be
-accessed in a JSONata context using the `$input`
+accessed in a JSONata context using the `input`
 key.
 
 ### Orphan nodes
@@ -64,7 +64,7 @@ The section is structured as follows:
 
 These variables are accessible throughout the
 workflow wherever JSONata is usable, under the
-`$data` key (e.g. `$data.<variable name 1>`).
+`variables` key (e.g. `variables.<variable name 1>`).
 
 ### Workflow secrets
 
@@ -82,7 +82,7 @@ The section is structured as follows:
 
 The stored secrets are accessible throughout the
 workflow wherever JSONata is usable, under the
-`$secrets` key (e.g. `$secrets.<secret name 1>`).
+`secrets` key (e.g. `secrets.<secret name 1>`).
 
 !!! note
     The secret needs to be defined in the platform's Secrets Manager.
