@@ -7,10 +7,10 @@
 
 from typing import Any, TextIO, Self
 import json
-
-from .errors import ParseError
-from .nodes import *
+from .execution_context import *
+from .errors import *
 from .executor import *
+from .nodes import *
 
 
 __all__ = ["Workflow"]
@@ -56,7 +56,7 @@ class Workflow:
             self,
             /, *,
             input_data: Any,  # FIXME: remove
-            node_limit: int = 1024,
+            execution_limit: int = 1024,
             executor: NodeExecutor | None = None,
     ) -> Any:
         """
@@ -70,18 +70,20 @@ class Workflow:
         for granted: if the limit is reached,
         the current held data is returned as-is.
         """
+
         executor = executor if executor is not None else NodeRunner()
-
+        ctx, update_ctx = ExecutionContext.create(input_data)
         current_node = self.start_node
-        current_data = input_data  # TODO: replace by fetching from start node
 
-        for visits in range(node_limit):
-            current_data, next_id = executor(current_data, current_node)
+        for visits in range(execution_limit):
+            next_id = executor(current_node, ctx)
+            update_ctx()
+
             if next_id is None:
                 break
             current_node = self._nodes[next_id]
 
-        return current_data
+        return ctx.input
 
     def to_data(self) -> dict[str, Any]:
         return {
