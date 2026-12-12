@@ -8,6 +8,7 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
+from ..execution_context import *
 from ..nodes import *
 
 
@@ -24,7 +25,7 @@ class NodeExecutor(ABC):
     Node executors are responsible for
     running logic for specified nodes.
     """
-    def __call__(self, input: Any, node: WorkflowNode) -> tuple[Any, NodeNext]:
+    def __call__(self, node: WorkflowNode, ctx: ExecutionContext) -> NodeNext:
         type_lookup = {
             IfControlWorkflowNode:    self.execute_if_control_node,
             StartControlWorkflowNode: self.execute_start_control_node,
@@ -33,26 +34,26 @@ class NodeExecutor(ABC):
             ReactionWorkflowNode:     self.execute_reaction_node,
         }
 
-        return type_lookup[node.__class__](input, node)  # NOQA
+        return type_lookup[node.__class__](node, ctx)  # NOQA
 
     @abstractmethod
-    def execute_start_control_node(self, input: Any, node: StartControlWorkflowNode) -> tuple[Any, NodeNext]:
+    def execute_start_control_node(self, node: StartControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
         pass
 
     @abstractmethod
-    def execute_end_control_node(self, input: Any, node: EndControlWorkflowNode) -> tuple[Any, NodeNext]:
+    def execute_end_control_node(self, node: EndControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
         pass
 
     @abstractmethod
-    def execute_if_control_node(self, input: Any, node: IfControlWorkflowNode) -> tuple[Any, NodeNext]:
+    def execute_if_control_node(self, node: IfControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
         pass
 
     @abstractmethod
-    def execute_transform_node(self, input: Any, node: TransformWorkflowNode) -> tuple[Any, NodeNext]:
+    def execute_transform_node(self, node: TransformWorkflowNode, ctx: ExecutionContext) -> NodeNext:
         pass
 
     @abstractmethod
-    def execute_reaction_node(self, input: Any, node: ReactionWorkflowNode) -> tuple[Any, NodeNext]:
+    def execute_reaction_node(self, node: ReactionWorkflowNode, ctx: ExecutionContext) -> NodeNext:
         pass
 
     def __repr__(self) -> str:
