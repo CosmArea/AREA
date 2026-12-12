@@ -6,7 +6,9 @@ refuses to merge a pull request that does not follow them.
 ## Before opening a pull request
 
 1. Start from an issue: every task has one (see the *Task* issue template).
-2. Branch from `main`, named `<type>/<scope>/<topic>`, e.g. `feat/services/telegram`.
+2. Branch from `main`, named `<type>/<scope>/<topic>`, e.g. `feat/services/telegram`. A branch starts with
+   `feat/` (new code, including tests, refactoring, build, CI and tooling), `fix/` (a bug fix) or `docs/`
+   (documentation only, including templates).
 3. Write commits as `<type>(<scope>): <description>`, e.g. `feat(server): add the Telegram service`.
    Types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
 
@@ -26,9 +28,12 @@ refuses to merge a pull request that does not follow them.
 | -- | -- |
 | Changes go through a pull request, no direct push to `main` | Ruleset |
 | **1 approval** from another member | Ruleset |
+| The **last push is approved by someone other than its author**, even on someone else's pull request | Ruleset |
+| **New commits cancel the approvals**: the pull request must be approved again | Ruleset |
 | **Required checks green** | Ruleset |
 | Review conversations resolved | Ruleset |
 | No force push or deletion of `main` | Ruleset |
+| A pull request targets `main`; one stacked on another branch is merged there only by that branch's owner | Team rule |
 
 Required checks today:
 

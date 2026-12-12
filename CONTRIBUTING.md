@@ -37,7 +37,7 @@ Project. An issue must have:
    - `area:` core, security, engineering, systems or project;
    - `priority:` P0 start now, P1 high, P2 medium, P3 after MVP;
    - `phase:` foundations, before MVP, after MVP;
-   - plus `catalogue feature`, `documentation` or `accessibility` when relevant.
+   - plus `catalogue feature`, `documentation`, `accessibility` or `ci` (CI, delivery and repository automation) when relevant.
 4. **A schedule:** start date, deadline and milestone (`M1 - Plan`, `M2 - MVP`, `M3 - Final`), the same in
    the issue and in the Project.
 5. **An owner:** at least one assignee.
@@ -54,6 +54,11 @@ The Project statuses are **Backlog → Todo → In progress → In review → Do
 
 - All work happens on **short-lived branches** created from `main`.
 - Branch names follow `<type>/<scope>/<topic>`, e.g. `feat/services/telegram` or `fix/web/login-redirect`.
+  A branch starts with one of three types only:
+    - `feat/`: new code, including tests, refactoring, build, CI and tooling;
+    - `fix/`: a bug fix;
+    - `docs/`: documentation only, including issue and pull request templates.
+- Commits keep the full list of types (see below): a `feat/` branch can contain `test`, `ci` or `chore` commits.
 - A branch reaches `main` only through a pull request, then it is deleted.
 - **Golden rule:** `main` must always build and start with `docker compose up --build`.
 
@@ -88,6 +93,9 @@ Common scopes: `server`, `web`, `mobile`, `compose`, `docs`, `github`, or a serv
 1. Copy `.env.example` to `.env` and fill in the values. Never commit `.env` or any secret.
 2. Start the whole stack with `docker compose up --build`.
 3. To preview the documentation, follow [Writing documentation](docs/contributing/documentation.md).
+4. Install the lint tools and, with VS Code, the recommended extensions: see *Lint and format* in the
+   [README](README.md). The CI runs the same checks (Ruff and mypy for the server, ESLint, Prettier and
+   `tsc` for the clients), and a failure blocks the merge.
 
 ---
 
@@ -97,9 +105,19 @@ Open the pull request with the template GitHub fills in: description, why, linke
 component, how to test manually and the author checklist. A ruleset on `main` enforces:
 
 - **1 approval** from another member. You cannot approve your own pull request.
+- **The last push is approved by someone else:** whoever pushed the last commit, even to someone else's
+  pull request, cannot be the one whose approval allows the merge.
+- **New commits cancel the approvals:** after a push, the pull request must be approved again.
 - **Required checks green.**
 - **All review conversations resolved.**
 - No direct push, force push or deletion of `main`.
+
+**Team rules GitHub cannot enforce:**
+
+- A pull request targets `main`. To build on a pull request that is not merged yet, open yours on top of
+  its branch, but do not merge it there yourself: only the owner of that branch merges it, after reviewing
+  it. Otherwise, wait for the first pull request to be merged and target `main`.
+- Do not push to someone else's pull request without telling them in a comment.
 
 **What the reviewer checks:**
 
