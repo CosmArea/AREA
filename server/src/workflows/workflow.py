@@ -9,7 +9,7 @@ from typing import Any, TextIO, Self
 import json
 
 from .errors import ParseError
-from .workflow_nodes import *
+from .nodes import *
 from .executor import *
 
 

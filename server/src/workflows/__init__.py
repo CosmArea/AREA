@@ -5,5 +5,5 @@
 ## __init__ file
 ##
 
+from .errors import *
 from .workflow import *
-from .workflow_nodes import *
