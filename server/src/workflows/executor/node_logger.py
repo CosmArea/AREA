@@ -7,7 +7,7 @@
 
 from typing import Any
 
-from ..workflow_nodes import *
+from ..nodes import *
 from .node_executor import NodeExecutor, NodeNext
 
 

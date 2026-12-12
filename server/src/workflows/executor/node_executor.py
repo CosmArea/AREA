@@ -8,7 +8,7 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
-from ..workflow_nodes import *
+from ..nodes import *
 
 
 __all__ = ["NodeExecutor", "NodeNext"]
