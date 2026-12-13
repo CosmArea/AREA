@@ -6,6 +6,7 @@
 ##
 
 from typing import Any, TextIO, Self
+import asyncio
 import json
 from .execution_context import *
 from .errors import *
@@ -84,6 +85,14 @@ class Workflow:
             current_node = self._nodes[next_id]
 
         return ctx.input
+
+    async def execute_async(self, *args, **kwargs) -> None:
+        """
+        Asynchronous execute() equivalent.
+        See documentation for execute() for
+        more information.
+        """
+        return await asyncio.to_thread(self.execute(*args, **kwargs))
 
     def to_data(self) -> dict[str, Any]:
         """
