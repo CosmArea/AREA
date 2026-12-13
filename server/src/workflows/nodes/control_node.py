@@ -35,14 +35,18 @@ class StartControlWorkflowNode(ControlWorkflowNode):
     def __init__(self, id: str, event_type: str, next: str | None = None, config: dict[str, Any] | None = None) -> None:
         config: dict[str, Any] = config if config is not None else {}
 
-        if not isinstance(config, dict):
-            raise TypeError(f"'config' in {self.__class__.__name__} must be of type 'dict' (got {type(config).__name__})")
         if not isinstance(event_type, str):
             raise TypeError(f"'event_type' in {self.__class__.__name__} must be of type 'str' (got {type(event_type).__name__})")
+        if not isinstance(config, dict):
+            raise TypeError(f"'config' in {self.__class__.__name__} must be of type 'dict' (got {type(config).__name__})")
 
         super().__init__(id, next)
-        self._config = config
         self._event_type = event_type
+        self._config = config
+
+    @property
+    def event_type(self) -> str:
+        return self._event_type
 
     @property
     def config(self) -> dict[str, Any]:
