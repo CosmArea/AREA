@@ -33,11 +33,11 @@ class ReactionWorkflowNode(WorkflowNode):
 
     @property
     def config(self) -> dict[str, Any]:
-        return self.config
+        return self._config
 
     @classmethod
     def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
-        return cls(node_id, data["reaction-type"], data["config"], node_next)
+        return cls(node_id, data["reaction-type"], data.get("config"), node_next)
 
     def to_data(self) -> dict[str, Any]:
         return super().to_data() | {

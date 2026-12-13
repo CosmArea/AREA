@@ -9,6 +9,7 @@ import jsonata
 
 from ..nodes import *
 from ..event import *
+from ..reaction import *
 from ..execution_context import *
 from .node_executor import NodeExecutor, NodeNext
 
@@ -37,4 +38,6 @@ class NodeRunner(NodeExecutor):
         return node.next
 
     def execute_reaction_node(self, node: ReactionWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+        reaction = WORKFLOW_REACTIONS[node.reaction_type]
+        ctx.set_output(reaction.execute(ctx.input, node.config))
         return node.next
