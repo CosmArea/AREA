@@ -185,7 +185,7 @@ Reaction nodes are *always* structured as follows:
     "next": "string",           // (required) ID of the next node
     "type": "reaction",         // node type
     "reaction-type": "string",  // unique identifier for the reaction type
-    "config": {},               // reaction-type-specific config data
+    "config": {},               // (optional) reaction-type-specific config data
 }
 ```
 
