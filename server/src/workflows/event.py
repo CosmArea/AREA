@@ -6,7 +6,10 @@
 ##
 
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, Self
+
+
+__all__ = ["WorkflowEvent", "WORKFLOW_EVENTS"]
 
 
 class WorkflowEvent(ABC):
@@ -23,7 +26,7 @@ class WorkflowEvent(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def fetch_content(self) -> Any | None:
+    def fetch_content(self, config: Any | None = None) -> Any | None:
         """
         Retrieves the content of the
         last triggered event (if any).
@@ -33,3 +36,13 @@ class WorkflowEvent(ABC):
         event was triggered).
         """
         raise NotImplementedError
+
+    def copy(self) -> Self:
+        """
+        Copies the current instance
+        as a new, independent instance.
+        """
+        return self.__class__()
+
+
+WORKFLOW_EVENTS: dict[str, WorkflowEvent] = {}
