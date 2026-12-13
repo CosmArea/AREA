@@ -30,16 +30,19 @@ class ControlWorkflowNode(WorkflowNode):
 
 
 class StartControlWorkflowNode(ControlWorkflowNode):
-    __slots__ = {"_config"}
+    __slots__ = {"_config", "_event_type"}
 
-    def __init__(self, id: str, next: str | None = None, config: dict[str, Any] | None = None) -> None:
+    def __init__(self, id: str, event_type: str, next: str | None = None, config: dict[str, Any] | None = None) -> None:
         config: dict[str, Any] = config if config is not None else {}
 
         if not isinstance(config, dict):
             raise TypeError(f"'config' in {self.__class__.__name__} must be of type 'dict' (got {type(config).__name__})")
+        if not isinstance(event_type, str):
+            raise TypeError(f"'event_type' in {self.__class__.__name__} must be of type 'str' (got {type(event_type).__name__})")
 
         super().__init__(id, next)
         self._config = config
+        self._event_type = event_type
 
     @property
     def config(self) -> dict[str, Any]:
@@ -47,11 +50,12 @@ class StartControlWorkflowNode(ControlWorkflowNode):
 
     @classmethod
     def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
-        return cls(node_id, node_next, data.get("config"))
+        return cls(node_id, data["event-type"], node_next, data.get("config"))
 
     def to_data(self) -> dict[str, Any]:
         return super().to_data() | {
             "control": "start",
+            "event-type": self._event_type,
             "config": self._config,
         }
 
