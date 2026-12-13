@@ -2,7 +2,7 @@
 ## EPITECH PROJECT, 2026
 ## CosmArea - workflows module
 ## File description:
-## event file
+## event interface
 ##
 
 from abc import ABC, abstractmethod
