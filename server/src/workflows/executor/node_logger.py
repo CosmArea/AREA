@@ -16,16 +16,18 @@ __all__ = ["NodeLogger"]
 
 
 class NodeLogger(NodeExecutor):
-    __slots__ = {"_if_branch_to_follow", "_execution_count"}
+    __slots__ = {"_if_branch_to_follow", "_execution_count", "_indent"}
     if_default_branch = True
 
-    def __init__(self) -> None:
+    def __init__(self, indent: str = "    ") -> None:
         self._visit_queue: dict[str, Any] = {}
         self._execution_count: dict[str, int] = {}
+        self._indent = indent
 
     def execute_start_control_node(self, node: StartControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
         self._update_execution_count(node)
-        self._log_node(ctx.input, node)
+        print(f"{node !r}; type: {node.event_type !r}")
+        ctx.set_output("")
         return node.next
 
     def execute_end_control_node(self, node: EndControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
@@ -48,7 +50,7 @@ class NodeLogger(NodeExecutor):
         branch_to_follow = bool(self._execution_count[node.id] % 2) == self.if_default_branch
 
         self._log_node(ctx.input, node, extra_message=f"branch: {str(branch_to_follow).lower()}")
-        ctx.set_output(f"    {ctx.input}")
+        ctx.set_output(f"{self._indent}{ctx.input}")
         return node.next_true if branch_to_follow is True else node.next_false
 
     def execute_transform_node(self, node: TransformWorkflowNode, ctx: ExecutionContext) -> NodeNext:
