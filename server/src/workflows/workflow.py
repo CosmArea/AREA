@@ -86,6 +86,11 @@ class Workflow:
         return ctx.input
 
     def to_data(self) -> dict[str, Any]:
+        """
+        Creates a JSON-compatible python
+        object that represents the workflow
+        fully.
+        """
         return {
             "workflow": {
                 "data": self._data,
@@ -99,6 +104,12 @@ class Workflow:
         }
 
     def to_file(self, path: str) -> None:
+        """
+        Saves the workflow to the file
+        specified by the given path.
+        The file will be overwritten,
+        if possible.
+        """
         with open(path, "wt") as file:
             json.dump(self.to_data(), file, indent=2)
 
