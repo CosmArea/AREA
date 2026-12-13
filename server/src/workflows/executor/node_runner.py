@@ -5,10 +5,10 @@
 ## NodeRunner class
 ##
 
-from typing import Any
 import jsonata
 
 from ..nodes import *
+from ..event import *
 from ..execution_context import *
 from .node_executor import NodeExecutor, NodeNext
 
@@ -18,6 +18,8 @@ __all__ = ["NodeRunner"]
 
 class NodeRunner(NodeExecutor):
     def execute_start_control_node(self, node: StartControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+        event = WORKFLOW_EVENTS[node.event_type]
+        ctx.set_output(event.fetch_content(node.config))
         return node.next
 
     def execute_end_control_node(self, node: EndControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:

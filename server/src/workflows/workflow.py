@@ -10,6 +10,7 @@ import asyncio
 import json
 from .execution_context import *
 from .errors import *
+from .event import *
 from .executor import *
 from .nodes import *
 
@@ -18,12 +19,13 @@ __all__ = ["Workflow"]
 
 
 class Workflow:
-    __slots__ = {"_data", "_secrets", "_nodes"}
+    __slots__ = {"_data", "_secrets", "_nodes", "_event"}
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._secrets: dict[str, str] = {}
         self._nodes: dict[str, WorkflowNode] = {}
+        self._event: WorkflowEvent | None = None
 
     @classmethod
     def from_file(cls, file: TextIO) -> Self:
@@ -50,15 +52,35 @@ class Workflow:
         return self._nodes
 
     @property
-    def start_node(self) -> ControlWorkflowNode:
+    def start_node(self) -> StartControlWorkflowNode:
         return self._find_start()
 
+    @property
+    def event(self) -> WorkflowEvent:
+        if self._event is None:
+            start = self._find_start()
+            if start is None:
+                raise RuntimeError("cannot retrieve event when no start node exists")
+            self._event = WORKFLOW_EVENTS[start.event_type].copy()
+        return self._event  # NOQA
+
+    def poll_start(self) -> Self | None:
+        """
+        Determines if the workflow should be
+        executed at the current time or not.
+        If the workflow should be executed,
+        this function returns self. Otherwise,
+        None is returned.
+        """
+        start_node = self._find_start()
+        event = WORKFLOW_EVENTS[start_node.event_type]
+        return self if event.poll(start_node.config) else None
+
     def execute(
-            self,
-            /, *,
-            input_data: Any,  # FIXME: remove
-            execution_limit: int = 1024,
-            executor: NodeExecutor | None = None,
+        self,
+        /, *,
+        execution_limit: int = 1024,
+        executor: NodeExecutor | None = None,
     ) -> Any:
         """
         Executes the workflow and returns the
@@ -71,9 +93,9 @@ class Workflow:
         for granted: if the limit is reached,
         the current held data is returned as-is.
         """
-
         executor = executor if executor is not None else NodeRunner()
-        ctx, update_ctx = ExecutionContext.create(input_data)
+
+        ctx, update_ctx = ExecutionContext.create()
         current_node = self.start_node
 
         for visits in range(execution_limit):
@@ -86,13 +108,21 @@ class Workflow:
 
         return ctx.input
 
+    async def poll_start_async(self, *args, **kwargs) -> Self | None:
+        """
+        Asynchronous poll_start() equivalent.
+        See documentation for poll_start() for
+        more information.
+        """
+        return await asyncio.to_thread(self.poll_start, *args, **kwargs)
+
     async def execute_async(self, *args, **kwargs) -> None:
         """
         Asynchronous execute() equivalent.
         See documentation for execute() for
         more information.
         """
-        return await asyncio.to_thread(self.execute(*args, **kwargs))
+        return await asyncio.to_thread(self.execute, *args, **kwargs)
 
     def to_data(self) -> dict[str, Any]:
         """
