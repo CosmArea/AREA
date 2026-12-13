@@ -119,6 +119,7 @@ Furthermore, **no node may have the start node as its next node**.
     "next": "string",    // (required) ID of the next node
     "type": "control",   // node type
     "control": "start",  // control node type
+    "event-type": "string",    // unique identifier for the event trigger
     "config": {},        // (optional) parameters for the start node
 }
 ```
