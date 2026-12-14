@@ -10,6 +10,8 @@ nav:
   - Workflows:
       - Overview: workflows/index.md
       - Workflow file specification: workflows/awkfl-specification.md
+  - Services:
+      - Telegram: services/telegram.md
   - Architecture:
       - Front-end technology selection: architecture/frontend-selection.md
       - Back-end technology selection: architecture/backend-selection.md
