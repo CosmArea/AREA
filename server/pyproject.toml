@@ -1,5 +1,5 @@
 # Tool configuration for the server. Dependencies stay in requirements.txt (runtime) and
-# requirements-dev.txt (lint and type checks), so the Docker image installs only the runtime.
+# requirements-dev.txt (lint, type checks and tests), so the Docker image installs only the runtime.
 
 [tool.ruff]
 target-version = "py314"
@@ -22,6 +22,12 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # assert is the normal way to check results in pytest
 "tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+# Run from server/: `pytest`. The /health test needs PostgreSQL, see tests/conftest.py.
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
 
 [tool.mypy]
 python_version = "3.14"
