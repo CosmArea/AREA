@@ -38,7 +38,7 @@ class Workflow:
         try:
             return cls._from_data_unsafe(data)
         except Exception as err:
-            raise ParseError(err, "failed to parse workflow")
+            raise ParseError(err, "failed to parse workflow") from None
 
     @property
     def data(self) -> dict[str, Any]:

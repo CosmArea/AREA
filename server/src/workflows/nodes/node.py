@@ -53,7 +53,7 @@ class WorkflowNode(ABC):
         try:
             return cls._parse_unsafe(data)
         except Exception as base_err:
-            raise ParseError(base_err, "failed to parse workflow node")
+            raise ParseError(base_err, "failed to parse workflow node") from None
 
     @classmethod
     def _parse_unsafe(cls, data: dict) -> WorkflowNode:
