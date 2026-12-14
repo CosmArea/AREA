@@ -36,9 +36,11 @@ class StartControlWorkflowNode(ControlWorkflowNode):
         config: dict[str, Any] = config if config is not None else {}
 
         if not isinstance(event_type, str):
-            raise TypeError(f"'event_type' in {self.__class__.__name__} must be of type 'str' (got {type(event_type).__name__})")
+            raise TypeError(f"'event_type' in {self.__class__.__name__} must be "
+                            f"of type 'str' (got {type(event_type).__name__})")
         if not isinstance(config, dict):
-            raise TypeError(f"'config' in {self.__class__.__name__} must be of type 'dict' (got {type(config).__name__})")
+            raise TypeError(f"'config' in {self.__class__.__name__} must be "
+                            f"of type 'dict' (got {type(config).__name__})")
 
         super().__init__(id, next)
         self._event_type = event_type
