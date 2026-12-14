@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import security
@@ -13,6 +14,9 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 logger = logging.getLogger(__name__)
 
 Session = Annotated[AsyncSession, Depends(get_session)]
+
+# Checked against when the email is unknown, so a login takes the same time either way.
+DUMMY_PASSWORD_HASH = security.hash_password(security.new_confirmation_token())
 
 
 class Credentials(BaseModel):
@@ -31,26 +35,25 @@ class TokenResponse(BaseModel):
 
 @router.post("/register", status_code=201, responses={409: {"description": "Email already used"}})
 async def register(body: Credentials, session: Session) -> dict[str, str]:
-    existing = await session.execute(
-        text("SELECT id FROM users WHERE lower(email) = lower(:email)"),
-        {"email": body.email},
-    )
-    if existing.first():
-        raise HTTPException(409, "Email already used")
-
     token = security.new_confirmation_token()
-    await session.execute(
-        text(
-            "INSERT INTO users (email, password_hash, confirmation_token_hash) "
-            "VALUES (:email, :password_hash, :token_hash)"
-        ),
-        {
-            "email": body.email,
-            "password_hash": security.hash_password(body.password),
-            "token_hash": security.hash_token(token),
-        },
-    )
-    await session.commit()
+    # The unique index on lower(email) is the only check: a SELECT before the INSERT would let
+    # two requests with the same email both pass it.
+    try:
+        await session.execute(
+            text(
+                "INSERT INTO users (email, password_hash, confirmation_token_hash) "
+                "VALUES (:email, :password_hash, :token_hash)"
+            ),
+            {
+                "email": body.email,
+                "password_hash": security.hash_password(body.password),
+                "token_hash": security.hash_token(token),
+            },
+        )
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(409, "Email already used") from None
 
     # No email sending yet: the confirmation token is written to the server logs.
     logger.warning("Confirmation token for %s: %s", body.email, token)
@@ -88,7 +91,10 @@ async def login(body: Credentials, session: Session) -> TokenResponse:
         {"email": body.email},
     )
     user = result.first()
-    if user is None or not security.check_password(user.password_hash, body.password):
+    # Argon2 runs even for an unknown email, so the response time does not tell which emails
+    # have an account.
+    password_hash = user.password_hash if user else DUMMY_PASSWORD_HASH
+    if not security.check_password(password_hash, body.password) or user is None:
         raise HTTPException(401, "Wrong email or password")
     if user.confirmed_at is None:
         raise HTTPException(403, "Account not confirmed")
