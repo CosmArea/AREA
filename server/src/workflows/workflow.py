@@ -19,13 +19,14 @@ __all__ = ["Workflow"]
 
 
 class Workflow:
-    __slots__ = {"_data", "_secrets", "_nodes", "_event"}
+    __slots__ = {"_data", "_secrets", "_nodes", "_event", "_start_node"}
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._secrets: dict[str, str] = {}
         self._nodes: dict[str, WorkflowNode] = {}
         self._event: WorkflowEvent | None = None
+        self._start_node: StartControlWorkflowNode | None = None
 
     @classmethod
     def from_file(cls, file: TextIO) -> Self:
@@ -53,15 +54,14 @@ class Workflow:
 
     @property
     def start_node(self) -> StartControlWorkflowNode:
-        return self._find_start()
+        if self._start_node is None:
+            self._start_node = self._find_start()
+        return self._start_node  # NOQA
 
     @property
     def event(self) -> WorkflowEvent:
         if self._event is None:
-            start = self._find_start()
-            if start is None:
-                raise RuntimeError("cannot retrieve event when no start node exists")
-            self._event = WORKFLOW_EVENTS[start.event_type].copy()
+            self._event = WORKFLOW_EVENTS[self.start_node.event_type].copy()
         return self._event  # NOQA
 
     def poll_start(self) -> Self | None:
@@ -72,9 +72,7 @@ class Workflow:
         this function returns self. Otherwise,
         None is returned.
         """
-        start_node = self._find_start()
-        event = WORKFLOW_EVENTS[start_node.event_type]
-        return self if event.poll(start_node.config) else None
+        return self if self.event.poll(self.start_node.config) else None
 
     def execute(
         self,
