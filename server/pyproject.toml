@@ -18,6 +18,16 @@ select = [
     "ASYNC",    # async pitfalls
     "SIM",      # simplifications
 ]
+ignore = [
+    # Star imports: Ruff reads one file at a time and cannot follow the imported module's
+    # __all__. mypy (strict) resolves them and reports any name that is really undefined.
+    "F403", "F405",
+]
+
+[tool.ruff.lint.pycodestyle]
+# The formatter wraps code at line-length (100). E501 only flags what it cannot wrap,
+# such as a long string, once it goes past 120.
+max-line-length = 120
 
 [tool.ruff.lint.per-file-ignores]
 # assert is the normal way to check results in pytest
