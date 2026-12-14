@@ -7,13 +7,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routes import health
 from src.db import session
+from src.services import telegram
 
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    poller = telegram.start_poller()
     yield
+    if poller is not None:
+        await poller.stop()
     await session.engine.dispose()
 
 
