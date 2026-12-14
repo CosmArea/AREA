@@ -6,7 +6,9 @@ refuses to merge a pull request that does not follow them.
 ## Before opening a pull request
 
 1. Start from an issue: every task has one (see the *Task* issue template).
-2. Branch from `main`, named `<type>/<scope>/<topic>`, e.g. `feat/services/telegram`.
+2. Branch from `main`, named `<type>/<scope>/<topic>`, e.g. `feat/services/telegram`. A branch starts with
+   `feat/` (new code, including tests, refactoring, build, CI and tooling), `fix/` (a bug fix) or `docs/`
+   (documentation only, including templates).
 3. Write commits as `<type>(<scope>): <description>`, e.g. `feat(server): add the Telegram service`.
    Types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
 

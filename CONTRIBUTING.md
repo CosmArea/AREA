@@ -37,7 +37,7 @@ Project. An issue must have:
    - `area:` core, security, engineering, systems or project;
    - `priority:` P0 start now, P1 high, P2 medium, P3 after MVP;
    - `phase:` foundations, before MVP, after MVP;
-   - plus `catalogue feature`, `documentation` or `accessibility` when relevant.
+   - plus `catalogue feature`, `documentation`, `accessibility` or `ci` (CI, delivery and repository automation) when relevant.
 4. **A schedule:** start date, deadline and milestone (`M1 - Plan`, `M2 - MVP`, `M3 - Final`), the same in
    the issue and in the Project.
 5. **An owner:** at least one assignee.
@@ -54,6 +54,11 @@ The Project statuses are **Backlog → Todo → In progress → In review → Do
 
 - All work happens on **short-lived branches** created from `main`.
 - Branch names follow `<type>/<scope>/<topic>`, e.g. `feat/services/telegram` or `fix/web/login-redirect`.
+  A branch starts with one of three types only:
+    - `feat/`: new code, including tests, refactoring, build, CI and tooling;
+    - `fix/`: a bug fix;
+    - `docs/`: documentation only, including issue and pull request templates.
+- Commits keep the full list of types (see below): a `feat/` branch can contain `test`, `ci` or `chore` commits.
 - A branch reaches `main` only through a pull request, then it is deleted.
 - **Golden rule:** `main` must always build and start with `docker compose up --build`.
 
@@ -88,6 +93,9 @@ Common scopes: `server`, `web`, `mobile`, `compose`, `docs`, `github`, or a serv
 1. Copy `.env.example` to `.env` and fill in the values. Never commit `.env` or any secret.
 2. Start the whole stack with `docker compose up --build`.
 3. To preview the documentation, follow [Writing documentation](docs/contributing/documentation.md).
+4. Install the lint tools and, with VS Code, the recommended extensions: see *Lint and format* in the
+   [README](README.md). The CI runs the same checks (Ruff and mypy for the server, ESLint, Prettier and
+   `tsc` for the clients), and a failure blocks the merge.
 
 ---
 

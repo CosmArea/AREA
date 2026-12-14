@@ -1,8 +1,8 @@
 import os
+from collections.abc import AsyncIterator
 
 from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-
 
 url = URL.create(
     "postgresql+asyncpg",
@@ -17,6 +17,6 @@ engine = create_async_engine(url, pool_size=5, connect_args={"ssl": "disable"})
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 
-async def get_session():
+async def get_session() -> AsyncIterator[AsyncSession]:
     async with SessionLocal() as session:
         yield session

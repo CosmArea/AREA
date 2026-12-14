@@ -30,6 +30,8 @@ Prerequisites: Docker with Docker Compose v2.
    ```
 
    The first build takes several minutes, because the Android APK is compiled inside a container.
+   Give Docker at least **12 GB of memory** (*Docker Desktop → Settings → Resources*). On a Mac with
+   Apple Silicon, the APK is built under amd64 emulation, which is slower (about 15 minutes).
 
 ### What you get
 
@@ -49,6 +51,13 @@ To install the APK on a device or emulator connected with USB debugging:
 adb install artifacts/area.apk
 ```
 
+The APK is built for `arm64-v8a` (phones, emulators on Apple Silicon) and `x86_64` (emulators on
+x86_64 machines, e.g. Android Studio on Linux). To build faster, keep only the architecture you test on
+with `ANDROID_ABIS` in your `.env`, and raise `GRADLE_WORKERS` on a native Linux build: `.env.example`
+gives the values for each setup.
+
+If the build runs out of memory, lower the parallel Gradle workers, e.g. `GRADLE_WORKERS=2`.
+
 ### Useful commands
 
 | Command | Effect |
@@ -58,6 +67,37 @@ adb install artifacts/area.apk
 | `docker compose up --build web` | Rebuild and restart only one service and its dependencies |
 | `docker compose down` | Stop the stack and keep the data |
 | `docker compose down -v` | Stop the stack and delete the database volume |
+
+## Lint and format
+
+The CI checks every pull request with these tools, only for the parts it changes. Run them before
+pushing; with VS Code, open the repository and install the recommended extensions to get the same
+checks on save (`.vscode/`).
+
+| Part | Lint | Format | Types |
+| -- | -- | -- | -- |
+| `server/` | Ruff | Ruff | mypy (strict) |
+| `website/`, `mobile/` | ESLint (shared `eslint.config.js`) | Prettier (shared `.prettierrc.json`) | `tsc` |
+
+Server, from `server/` (Python 3.14):
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check . && mypy src
+```
+
+Fix what can be fixed automatically with `ruff check --fix .` and `ruff format .`.
+
+Clients: install the shared tools once at the root, and the client itself (Node 24):
+
+```bash
+npm install
+npm run lint && npm run format:check
+cd website && npm install && npm run typecheck
+cd mobile && npm install && npm run typecheck
+```
+
+Fix what can be fixed automatically with `npm run lint:fix` and `npm run format` at the root.
 
 ## Contributing
 

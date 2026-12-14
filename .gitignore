@@ -1,5 +1,8 @@
 .env
-.vscode
+# Shared editor settings are versioned, personal ones are not
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 
 #mobile
 artifacts/
@@ -13,3 +16,5 @@ site/
 __pycache__/
 *.pyc
 venv
+# Shared lint tools (root package.json)
+node_modules/
