@@ -15,7 +15,13 @@ __all__ = ["ReactionWorkflowNode"]
 class ReactionWorkflowNode(WorkflowNode):
     __slots__ = {"_reaction_type", "_config"}
 
-    def __init__(self, id: str, reaction_type: str, config: dict[str, Any] | None = None, next: str | None = None):
+    def __init__(
+        self,
+        id: str,
+        reaction_type: str,
+        config: dict[str, Any] | None = None,
+        next: str | None = None,
+    ):
         config = config if config is not None else {}
 
         if not isinstance(reaction_type, str):

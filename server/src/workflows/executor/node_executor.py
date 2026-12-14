@@ -23,31 +23,40 @@ class NodeExecutor(ABC):
     Node executors are responsible for
     running logic for specified nodes.
     """
+
     def __call__(self, node: WorkflowNode, ctx: ExecutionContext) -> NodeNext:
         type_lookup = {
-            IfControlWorkflowNode:    self.execute_if_control_node,
+            IfControlWorkflowNode: self.execute_if_control_node,
             StartControlWorkflowNode: self.execute_start_control_node,
-            EndControlWorkflowNode:   self.execute_end_control_node,
-            TransformWorkflowNode:    self.execute_transform_node,
-            ReactionWorkflowNode:     self.execute_reaction_node,
+            EndControlWorkflowNode: self.execute_end_control_node,
+            TransformWorkflowNode: self.execute_transform_node,
+            ReactionWorkflowNode: self.execute_reaction_node,
         }
 
         return type_lookup[node.__class__](node, ctx)  # NOQA
 
     @abstractmethod
-    def execute_start_control_node(self, node: StartControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_start_control_node(
+        self, node: StartControlWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         pass
 
     @abstractmethod
-    def execute_end_control_node(self, node: EndControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_end_control_node(
+        self, node: EndControlWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         pass
 
     @abstractmethod
-    def execute_if_control_node(self, node: IfControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_if_control_node(
+        self, node: IfControlWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         pass
 
     @abstractmethod
-    def execute_transform_node(self, node: TransformWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_transform_node(
+        self, node: TransformWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         pass
 
     @abstractmethod

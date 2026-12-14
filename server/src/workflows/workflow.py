@@ -76,7 +76,8 @@ class Workflow:
 
     def execute(
         self,
-        /, *,
+        /,
+        *,
         execution_limit: int = 1024,
         executor: NodeExecutor | None = None,
     ) -> Any:
@@ -133,11 +134,7 @@ class Workflow:
                 "data": self._data,
                 "secrets": self._secrets,
             },
-            "nodes": [
-                node.to_data()
-                for node in
-                self._nodes.values()
-            ]
+            "nodes": [node.to_data() for node in self._nodes.values()],
         }
 
     def to_file(self, path: str) -> None:
@@ -203,7 +200,7 @@ class Workflow:
         for node_data in data:
             node = WorkflowNode.parse(node_data)
             if node.id in result:
-                raise ValueError(f"duplicate node id {node.id !r}")
+                raise ValueError(f"duplicate node id {node.id!r}")
 
             if isinstance(node, StartControlWorkflowNode):
                 if has_encountered_start:
@@ -221,7 +218,9 @@ class Workflow:
                 continue
 
             if not any(current_node.next == node.id for node in result.values()):
-                raise ValueError(f"node '{current_node.id}' has unknown next with id '{current_node.next}'")
+                raise ValueError(
+                    f"node '{current_node.id}' has unknown next with id '{current_node.next}'"
+                )
 
         return result
 

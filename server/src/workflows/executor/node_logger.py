@@ -23,13 +23,17 @@ class NodeLogger(NodeExecutor):
         self._execution_count: dict[str, int] = {}
         self._indent = indent
 
-    def execute_start_control_node(self, node: StartControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_start_control_node(
+        self, node: StartControlWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         self._update_execution_count(node)
-        print(f"{node !r}; type: {node.event_type !r}")
+        print(f"{node!r}; type: {node.event_type!r}")
         ctx.set_output("")
         return node.next
 
-    def execute_end_control_node(self, node: EndControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_end_control_node(
+        self, node: EndControlWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         self._update_execution_count(node)
         self._log_node(ctx.input, node)
 
@@ -40,7 +44,9 @@ class NodeLogger(NodeExecutor):
         ctx.set_output(output)
         return next_node
 
-    def execute_if_control_node(self, node: IfControlWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_if_control_node(
+        self, node: IfControlWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         self._update_execution_count(node)
 
         if self._execution_count[node.id] == 1:
@@ -52,7 +58,9 @@ class NodeLogger(NodeExecutor):
         ctx.set_output(f"{self._indent}{ctx.input}")
         return node.next_true if branch_to_follow is True else node.next_false
 
-    def execute_transform_node(self, node: TransformWorkflowNode, ctx: ExecutionContext) -> NodeNext:
+    def execute_transform_node(
+        self, node: TransformWorkflowNode, ctx: ExecutionContext
+    ) -> NodeNext:
         self._update_execution_count(node)
         self._log_node(ctx.input, node)
         return node.next
@@ -68,4 +76,4 @@ class NodeLogger(NodeExecutor):
 
     def _log_node(self, input: str, node: WorkflowNode, /, *, extra_message: str = "") -> None:
         extra_message = f"; {extra_message}" if extra_message else extra_message
-        print(f"{input} - {node !r}{extra_message}")
+        print(f"{input} - {node!r}{extra_message}")

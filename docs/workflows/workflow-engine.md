@@ -18,20 +18,20 @@ the workflow engine.
 
 ```python
 def main() -> None:
-  # load workflow
-  with open("workflow.awkfl", "rt") as file:
-    workflow = Workflow.from_file(file)
+    # load workflow
+    with open("workflow.awkfl", "rt") as file:
+        workflow = Workflow.from_file(file)
 
-  # optional: you can dynamically create workflows and save them to files
-  workflow.to_file("workflow.out.awkfl")
+    # optional: you can dynamically create workflows and save them to files
+    workflow.to_file("workflow.out.awkfl")
 
-  # run engine loop:
-  while True:
-    time.sleep(0.1)  # limit a bit so CPU doesn't explode
+    # run engine loop:
+    while True:
+        time.sleep(0.1)  # limit a bit so CPU doesn't explode
 
-    # only execute workflow when it should
-    if workflow.poll_start() is not None:
-      workflow.execute()
+        # only execute workflow when it should
+        if workflow.poll_start() is not None:
+            workflow.execute()
 ```
 
 ## Extending the engine
@@ -51,20 +51,21 @@ code block:
 ```python
 # Define your custom event
 class CustomEvent(WorkflowEvent):
-  # Events may carry internal state
-  def __init__(self) -> None:
-    self._poll_count = 0
+    # Events may carry internal state
+    def __init__(self) -> None:
+        self._poll_count = 0
 
-  def poll(self, config: Any | None = None) -> bool:
-    self._poll_count += 1  # internal state data only in poll()
-    return self._poll_count % 10 == 0  # run event every 10th poll
+    def poll(self, config: Any | None = None) -> bool:
+        self._poll_count += 1  # internal state data only in poll()
+        return self._poll_count % 10 == 0  # run event every 10th poll
 
-  def fetch_content(self, config: Any | None = None) -> Any | None:
-    return {
-      "name": "John Doe",
-      "date": "12th of November, 2026",
-      "signature": config.get("signature", "1234"),
-    }
+    def fetch_content(self, config: Any | None = None) -> Any | None:
+        return {
+            "name": "John Doe",
+            "date": "12th of November, 2026",
+            "signature": config.get("signature", "1234"),
+        }
+
 
 # Register custom event in engine
 WORKFLOW_EVENTS["custom-event"] = CustomEvent()
@@ -92,11 +93,12 @@ to a single function call:
 ```python
 # Define your custom reaction
 class CustomReaction(WorkflowReaction):
-  # will be called every time the reaction
-  # gets executed in a workflow:
-  def execute(self, data: Any | None, config: Any | None = None) -> Any | None:
-    print(data)
-    return data
+    # will be called every time the reaction
+    # gets executed in a workflow:
+    def execute(self, data: Any | None, config: Any | None = None) -> Any | None:
+        print(data)
+        return data
+
 
 # Register custom reaction in engine
 WORKFLOW_REACTIONS["custom-reaction"] = CustomReaction()
