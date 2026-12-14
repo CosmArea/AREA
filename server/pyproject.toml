@@ -23,6 +23,12 @@ select = [
 # assert is the normal way to check results in pytest
 "tests/**" = ["S101"]
 
+[tool.pytest.ini_options]
+# Run from server/: `pytest`
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+
 [tool.mypy]
 python_version = "3.14"
 strict = true
