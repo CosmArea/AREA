@@ -5,6 +5,12 @@ specifies how the backend's workflow engine
 works, how one may use it, and how one
 may extend or add custom behaviour to it.
 
+!!! note
+    The workflow engine module (located
+    [here](server/src/workflows)) should
+    always remain generic / devoid of project-
+    specific content.
+
 ## Using the engine
 
 Below is a very simplified way of using
