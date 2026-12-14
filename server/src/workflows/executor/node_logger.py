@@ -11,7 +11,6 @@ from ..execution_context import ExecutionContext
 from ..nodes import *
 from .node_executor import NodeExecutor, NodeNext
 
-
 __all__ = ["NodeLogger"]
 
 

@@ -7,12 +7,11 @@
 
 import jsonata
 
-from ..nodes import *
 from ..event import *
-from ..reaction import *
 from ..execution_context import *
+from ..nodes import *
+from ..reaction import *
 from .node_executor import NodeExecutor, NodeNext
-
 
 __all__ = ["NodeRunner"]
 

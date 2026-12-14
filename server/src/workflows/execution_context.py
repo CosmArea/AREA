@@ -5,9 +5,9 @@
 ## context class
 ##
 
-from typing import Any, Mapping, Self, Callable
+from collections.abc import Callable, Mapping
 from types import MappingProxyType
-
+from typing import Any, Self
 
 __all__ = ["ExecutionContext"]
 

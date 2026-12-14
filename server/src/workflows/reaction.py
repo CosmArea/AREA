@@ -8,7 +8,6 @@
 from abc import ABC, abstractmethod
 from typing import Any, Self
 
-
 __all__ = ["WorkflowReaction", "WORKFLOW_REACTIONS"]
 
 

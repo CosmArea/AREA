@@ -5,15 +5,15 @@
 ## workflow_data file
 ##
 
-from typing import Any, TextIO, Self
 import asyncio
 import json
-from .execution_context import *
+from typing import Any, Self, TextIO
+
 from .errors import *
 from .event import *
+from .execution_context import *
 from .executor import *
 from .nodes import *
-
 
 __all__ = ["Workflow"]
 
@@ -96,7 +96,7 @@ class Workflow:
         ctx, update_ctx = ExecutionContext.create()
         current_node = self.start_node
 
-        for visits in range(execution_limit):
+        for _ in range(execution_limit):
             next_id = executor(current_node, ctx)
             update_ctx()
 
@@ -147,7 +147,7 @@ class Workflow:
         The file will be overwritten,
         if possible.
         """
-        with open(path, "wt") as file:
+        with open(path, "w") as file:
             json.dump(self.to_data(), file, indent=2)
 
     def _find_start(self) -> StartControlWorkflowNode:
@@ -177,7 +177,7 @@ class Workflow:
         if not isinstance(data, dict):
             raise TypeError("workflow.data section must be of type 'dict'")
 
-        for key in data.keys():
+        for key in data:
             if not isinstance(key, str):
                 raise TypeError("key in workflow.data must be of type 'str'")
 

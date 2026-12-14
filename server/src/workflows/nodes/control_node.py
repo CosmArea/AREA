@@ -5,10 +5,10 @@
 ## control_node file
 ##
 
-from typing import Any, Self, Literal
 from abc import abstractclassmethod
-from .node import WorkflowNode
+from typing import Any, Literal, Self
 
+from .node import WorkflowNode
 
 __all__ = [
     "ControlWorkflowNode",

@@ -6,9 +6,9 @@
 ##
 
 from abc import ABC, abstractclassmethod, abstractmethod
-from typing import Literal, Self, Any
-from ..errors import *
+from typing import Any, Literal, Self
 
+from ..errors import *
 
 __all__ = ["WorkflowNode", "WorkflowNodeType"]
 
@@ -66,8 +66,8 @@ class WorkflowNode(ABC):
             raise TypeError("Node next must be str")
 
         from .control_node import ControlWorkflowNode
-        from .transform_node import TransformWorkflowNode
         from .reaction_node import ReactionWorkflowNode
+        from .transform_node import TransformWorkflowNode
 
         workflow_node_types: dict[WorkflowNodeType, type[WorkflowNode]] = {
             "control": ControlWorkflowNode,

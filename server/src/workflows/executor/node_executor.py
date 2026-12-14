@@ -6,11 +6,9 @@
 ##
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from ..execution_context import *
 from ..nodes import *
-
 
 __all__ = ["NodeExecutor", "NodeNext"]
 

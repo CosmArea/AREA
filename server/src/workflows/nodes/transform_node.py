@@ -6,8 +6,8 @@
 ##
 
 from typing import Any, Self
-from .node import WorkflowNode
 
+from .node import WorkflowNode
 
 __all__ = ["TransformWorkflowNode"]
 
