@@ -12,7 +12,7 @@ from typing import Any
 __all__ = ["WorkflowReaction", "WORKFLOW_REACTIONS"]
 
 
-class WorkflowReaction[T: type[BaseModel] | None = None](ABC):
+class WorkflowReaction[T: BaseModel | None = None](ABC):
     def __init__(self) -> None:
         """
         Note: the constructor for all
@@ -40,7 +40,7 @@ class WorkflowReaction[T: type[BaseModel] | None = None](ABC):
 
     @classmethod
     @abstractmethod
-    def config_type(cls) -> T:
+    def config_type(cls) -> type[T]:
         """
         Returns a pydantic model that describes
         the expected config format. If the event
@@ -51,4 +51,4 @@ class WorkflowReaction[T: type[BaseModel] | None = None](ABC):
         raise NotImplementedError
 
 
-WORKFLOW_REACTIONS: dict[str, type[WorkflowReaction]] = {}
+WORKFLOW_REACTIONS: dict[str, type[WorkflowReaction[Any]]] = {}
