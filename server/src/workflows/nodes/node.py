@@ -6,7 +6,7 @@
 ##
 
 from abc import ABC, abstractmethod
-from typing import Any, Literal, Self
+from typing import Any, Literal
 
 from ..errors import *
 
@@ -33,7 +33,7 @@ class WorkflowNode(ABC):
 
     @classmethod
     @abstractmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> WorkflowNode:
         raise TypeError(f"{cls.__name__} doesn't support instantiation")
 
     @abstractmethod

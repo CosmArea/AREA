@@ -5,7 +5,7 @@
 ## reaction_node file
 ##
 
-from typing import Any, Self
+from typing import Any
 
 from .node import WorkflowNode
 
@@ -42,7 +42,7 @@ class ReactionWorkflowNode(WorkflowNode):
         return self._config
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> WorkflowNode:
         return cls(node_id, data["reaction-type"], data.get("config"), node_next)
 
     def to_data(self) -> dict[str, Any]:

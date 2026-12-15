@@ -22,7 +22,7 @@ type ControlWorkflowNodeType = Literal["start", "end", "if"]
 
 class ControlWorkflowNode(WorkflowNode):
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> WorkflowNode:
         control_type = CONTROL_WORKFLOW_NODE_TYPES[data["control"]]
         return control_type.from_data(node_id, node_next, data)  # NOQA
 
