@@ -6,12 +6,24 @@
 ##
 
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from pydantic import BaseModel
+from typing import Any
 
 __all__ = ["WorkflowReaction", "WORKFLOW_REACTIONS"]
 
 
 class WorkflowReaction(ABC):
+    @classmethod
+    def config_type(cls) -> type[BaseModel] | None:
+        """
+        Returns a pydantic model that describes
+        the expected config format. If the event
+        requires no configuration (in other words:
+        if the config is ignored), `None` should be
+        returned instead.
+        """
+        return None
+
     @abstractmethod
     def execute(self, data: Any | None, config: Any | None = None) -> Any | None:
         """
@@ -21,12 +33,5 @@ class WorkflowReaction(ABC):
         """
         raise NotImplementedError
 
-    def copy(self) -> Self:
-        """
-        Copies the current instance
-        as a new, independent instance.
-        """
-        return self.__class__()
 
-
-WORKFLOW_REACTIONS: dict[str, WorkflowReaction] = {}
+WORKFLOW_REACTIONS: dict[str, type[WorkflowReaction]] = {}

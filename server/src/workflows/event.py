@@ -6,12 +6,25 @@
 ##
 
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from pydantic import BaseModel
+from typing import Any
+
 
 __all__ = ["WorkflowEvent", "WORKFLOW_EVENTS"]
 
 
 class WorkflowEvent(ABC):
+    @classmethod
+    def config_type(cls) -> type[BaseModel] | None:
+        """
+        Returns a pydantic model that describes
+        the expected config format. If the event
+        requires no configuration (in other words:
+        if the config is ignored), `None` should be
+        returned instead.
+        """
+        return None
+
     @abstractmethod
     def poll(self, config: Any | None = None) -> bool:
         """
@@ -36,12 +49,5 @@ class WorkflowEvent(ABC):
         """
         raise NotImplementedError
 
-    def copy(self) -> Self:
-        """
-        Copies the current instance
-        as a new, independent instance.
-        """
-        return self.__class__()
 
-
-WORKFLOW_EVENTS: dict[str, WorkflowEvent] = {}
+WORKFLOW_EVENTS: dict[str, type[WorkflowEvent]] = {}
