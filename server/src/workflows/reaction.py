@@ -12,24 +12,41 @@ from typing import Any
 __all__ = ["WorkflowReaction", "WORKFLOW_REACTIONS"]
 
 
-class WorkflowReaction(ABC):
+class WorkflowReaction[T: type[BaseModel] | None = None](ABC):
+    def __init__(self) -> None:
+        """
+        Note: the constructor for all
+        workflow reactions *must* be
+        able to take no arguments.
+        """
+        pass
+
+    @abstractmethod
+    def set_config(self, config: T) -> None:
+        """
+        Sets the config of self to the
+        specified one.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def execute(self, data: Any | None) -> Any | None:
+        """
+        Executes the reaction with the
+        specified data and returns its
+        result.
+        """
+        raise NotImplementedError
+
     @classmethod
-    def config_type(cls) -> type[BaseModel] | None:
+    @abstractmethod
+    def config_type(cls) -> T:
         """
         Returns a pydantic model that describes
         the expected config format. If the event
         requires no configuration (in other words:
         if the config is ignored), `None` should be
         returned instead.
-        """
-        return None
-
-    @abstractmethod
-    def execute(self, data: Any | None, config: Any | None = None) -> Any | None:
-        """
-        Executes the reaction with the
-        specified data and returns its
-        result.
         """
         raise NotImplementedError
 
