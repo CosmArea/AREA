@@ -6,6 +6,7 @@
 ##
 
 from abc import ABC, abstractmethod
+from typing import Any
 
 from ..execution_context import *
 from ..nodes import *
@@ -25,7 +26,7 @@ class NodeExecutor(ABC):
     """
 
     def __call__(self, node: WorkflowNode, ctx: ExecutionContext) -> NodeNext:
-        type_lookup = {
+        type_lookup: dict[Any, Any] = {
             IfControlWorkflowNode: self.execute_if_control_node,
             StartControlWorkflowNode: self.execute_start_control_node,
             EndControlWorkflowNode: self.execute_end_control_node,
@@ -33,7 +34,7 @@ class NodeExecutor(ABC):
             ReactionWorkflowNode: self.execute_reaction_node,
         }
 
-        return type_lookup[node.__class__](node, ctx)  # NOQA
+        return type_lookup[node.__class__](node, ctx)
 
     @abstractmethod
     def execute_start_control_node(

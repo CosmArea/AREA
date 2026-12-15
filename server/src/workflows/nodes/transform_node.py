@@ -27,7 +27,7 @@ class TransformWorkflowNode(WorkflowNode):
         return self._transform
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         return cls(node_id, data["transform"], node_next)
 
     def to_data(self) -> dict[str, Any]:

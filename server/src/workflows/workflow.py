@@ -95,7 +95,7 @@ class Workflow:
         executor = executor if executor is not None else NodeRunner()
 
         ctx, update_ctx = ExecutionContext.create()
-        current_node = self.start_node
+        current_node: WorkflowNode = self.start_node
 
         for _ in range(execution_limit):
             next_id = executor(current_node, ctx)
@@ -107,7 +107,7 @@ class Workflow:
 
         return ctx.input
 
-    async def poll_start_async(self, *args, **kwargs) -> Self | None:
+    async def poll_start_async(self, *args: Any, **kwargs: Any) -> Self | None:
         """
         Asynchronous poll_start() equivalent.
         See documentation for poll_start() for
@@ -115,7 +115,7 @@ class Workflow:
         """
         return await asyncio.to_thread(self.poll_start, *args, **kwargs)
 
-    async def execute_async(self, *args, **kwargs) -> None:
+    async def execute_async(self, *args: Any, **kwargs: Any) -> None:
         """
         Asynchronous execute() equivalent.
         See documentation for execute() for
@@ -190,7 +190,7 @@ class Workflow:
                 raise TypeError("workflow.secrets.<key> must be of type 'str'")
 
     @classmethod
-    def _parse_nodes(cls, data: list[dict]) -> dict[str, WorkflowNode]:
+    def _parse_nodes(cls, data: list[dict[str, Any]]) -> dict[str, WorkflowNode]:
         if not isinstance(data, list):
             raise TypeError("nodes must be of type 'list'")
 

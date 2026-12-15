@@ -27,8 +27,8 @@ class ExecutionContext:
     __slots__ = {"_variables", "_secrets", "_input", "_output"}
 
     def __init__(self) -> None:
-        self._variables = {}
-        self._secrets = {}
+        self._variables: dict[str, Any] = {}
+        self._secrets: dict[str, Any] = {}
         self._input = None
         self._output = None
 
@@ -50,7 +50,7 @@ class ExecutionContext:
         return self._input
 
     @property
-    def jsonata_data(self) -> Any:
+    def jsonata_data(self) -> dict[str, Any]:
         return {
             "input": self._input,
             "secrets": self._secrets,

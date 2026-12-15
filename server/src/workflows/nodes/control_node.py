@@ -5,7 +5,6 @@
 ## control_node file
 ##
 
-from abc import abstractclassmethod
 from typing import Any, Literal, Self
 
 from .node import WorkflowNode
@@ -22,8 +21,8 @@ type ControlWorkflowNodeType = Literal["start", "end", "if"]
 
 
 class ControlWorkflowNode(WorkflowNode):
-    @abstractclassmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    @classmethod
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         control_type = CONTROL_WORKFLOW_NODE_TYPES[data["control"]]
         return control_type.from_data(node_id, node_next, data)  # NOQA
 
@@ -41,7 +40,7 @@ class StartControlWorkflowNode(ControlWorkflowNode):
         next: str | None = None,
         config: dict[str, Any] | None = None,
     ) -> None:
-        config: dict[str, Any] = config if config is not None else {}
+        config = config if config is not None else {}
 
         if not isinstance(event_type, str):
             raise TypeError(
@@ -67,7 +66,7 @@ class StartControlWorkflowNode(ControlWorkflowNode):
         return self._config
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         return cls(node_id, data["event-type"], node_next, data.get("config"))
 
     def to_data(self) -> dict[str, Any]:
@@ -90,7 +89,7 @@ class EndControlWorkflowNode(ControlWorkflowNode):
         return self._success
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         success = data.get("success")
         success = success if success is not None else True  # do the check here since the user
         # may set success to None / null
@@ -140,7 +139,7 @@ class IfControlWorkflowNode(ControlWorkflowNode):
         return self._next_false
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         # ignore node_next
         return cls(node_id, data["condition"], data["next_true"], data["next_false"])
 

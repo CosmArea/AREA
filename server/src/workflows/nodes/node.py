@@ -5,7 +5,7 @@
 ## Node base class
 ##
 
-from abc import ABC, abstractclassmethod, abstractmethod
+from abc import ABC, abstractmethod
 from typing import Any, Literal, Self
 
 from ..errors import *
@@ -31,8 +31,9 @@ class WorkflowNode(ABC):
     def next(self) -> str | None:
         return self._next
 
-    @abstractclassmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    @classmethod
+    @abstractmethod
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         raise TypeError(f"{cls.__name__} doesn't support instantiation")
 
     @abstractmethod
@@ -43,7 +44,7 @@ class WorkflowNode(ABC):
         }
 
     @classmethod
-    def parse(cls, data: dict) -> WorkflowNode:
+    def parse(cls, data: dict[str, Any]) -> WorkflowNode:
         """
         Parses a node object into the appropriate
         workflow type. If the node doesn't match
@@ -56,7 +57,7 @@ class WorkflowNode(ABC):
             raise ParseError(base_err, "failed to parse workflow node") from None
 
     @classmethod
-    def _parse_unsafe(cls, data: dict) -> WorkflowNode:
+    def _parse_unsafe(cls, data: dict[str, Any]) -> WorkflowNode:
         node_id = data["id"]
         if not isinstance(node_id, str):
             raise TypeError("Node ID must be str")
