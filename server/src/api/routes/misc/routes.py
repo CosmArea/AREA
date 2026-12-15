@@ -8,6 +8,8 @@
 from sqlalchemy import text
 
 from src.db.session import engine
+from src.workflows.event import WORKFLOW_EVENTS
+from src.workflows.reaction import WORKFLOW_REACTIONS
 from .responses import *
 from .requests import *
 from .router import *
@@ -27,6 +29,6 @@ async def health() -> HealthResponse:
 @router.get("/about.json")
 async def about() -> AboutResponse:
     return AboutResponse(**{
-        "events": [],
-        "reactions": [],
+        "events": [{"name": name} for name, event in WORKFLOW_EVENTS],
+        "reactions": [{"name": name} for name, reaction in WORKFLOW_REACTIONS],
     })
