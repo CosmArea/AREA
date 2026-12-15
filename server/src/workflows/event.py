@@ -13,20 +13,17 @@ from typing import Any
 __all__ = ["WorkflowEvent", "WORKFLOW_EVENTS"]
 
 
-class WorkflowEvent(ABC):
-    @classmethod
-    def config_type(cls) -> type[BaseModel] | None:
+class WorkflowEvent[T: BaseModel | None = None](ABC):
+    def __init__(self) -> None:
         """
-        Returns a pydantic model that describes
-        the expected config format. If the event
-        requires no configuration (in other words:
-        if the config is ignored), `None` should be
-        returned instead.
+        Note: the constructor for all
+        workflow reactions *must* be
+        able to take no arguments.
         """
-        return None
+        pass
 
     @abstractmethod
-    def poll(self, config: Any | None = None) -> bool:
+    def poll(self) -> bool:
         """
         Polls the event to determine if
         a workflow should be triggered
@@ -49,5 +46,27 @@ class WorkflowEvent(ABC):
         """
         raise NotImplementedError
 
+    @abstractmethod
+    def set_config(self, config: T) -> None:
+        """
+        Sets the config of self to the
+        specified one. This method is
+        guaranteed to be called before
+        `poll` and `fetch_content`.
+        """
+        raise NotImplementedError
 
-WORKFLOW_EVENTS: dict[str, type[WorkflowEvent]] = {}
+    @classmethod
+    @abstractmethod
+    def config_type(cls) -> type[BaseModel] | None:
+        """
+        Returns a pydantic model that describes
+        the expected config format. If the event
+        requires no configuration (in other words:
+        if the config is ignored), `None` should be
+        returned instead.
+        """
+        return None
+
+
+WORKFLOW_EVENTS: dict[str, type[WorkflowEvent[Any]]] = {}

@@ -22,19 +22,19 @@ class WorkflowReaction[T: BaseModel | None = None](ABC):
         pass
 
     @abstractmethod
-    def set_config(self, config: T) -> None:
-        """
-        Sets the config of self to the
-        specified one.
-        """
-        raise NotImplementedError
-
-    @abstractmethod
     def execute(self, data: Any | None) -> Any | None:
         """
         Executes the reaction with the
         specified data and returns its
         result.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def set_config(self, config: T) -> None:
+        """
+        Sets the config of self to the
+        specified one.
         """
         raise NotImplementedError
 
