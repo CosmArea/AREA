@@ -20,7 +20,11 @@
             "id": "start",
             "next": "fetch_data",
             "type": "control",
-            "control": "start"
+            "control": "start",
+            "event-type": "builtin.time.interval_elapsed",
+            "config": {
+              "interval_sec": 86400.0
+            }
         },
         {
             "id": "fetch_data",

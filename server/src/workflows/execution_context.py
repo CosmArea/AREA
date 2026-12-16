@@ -33,8 +33,12 @@ class ExecutionContext:
         self._output = None
 
     @classmethod
-    def create(cls) -> tuple[Self, ContextCycler]:
+    def create(cls, start_data: Any = None) -> tuple[Self, ContextCycler]:
         context = cls()
+
+        context._input = start_data
+        context._output = context._input
+
         return context, context._cycle
 
     @property
