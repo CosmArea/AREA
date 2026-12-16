@@ -12,17 +12,7 @@ from src.workflows.reaction import *
 __all__ = ["LogsNewMessageReaction"]
 
 
-class LogsNewMessageReaction(WorkflowReaction[None]):
-    def __init__(self) -> None:
-        pass
-
+class LogsNewMessageReaction(WorkflowReaction):
     def execute(self, data: Any | None) -> Any | None:
         print(data)
-        return None
-
-    def set_config(self, config: None) -> None:
-        return
-
-    @classmethod
-    def config_type(cls):
-        return None
+        return data

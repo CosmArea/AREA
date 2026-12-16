@@ -14,14 +14,13 @@ __all__ = ["WorkflowEvent", "WORKFLOW_EVENTS"]
 
 
 class WorkflowEvent[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
-    @abstractmethod
     def __init__(self) -> None:
         """
         Note: the constructor for all
         workflow reactions *must* be
         able to take no arguments.
         """
-        pass
+        return
 
     @abstractmethod
     def poll(self) -> bool:
@@ -47,7 +46,6 @@ class WorkflowEvent[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def set_config(self, config: T) -> None:
         """
         Sets the config of self to the
@@ -55,7 +53,7 @@ class WorkflowEvent[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
         guaranteed to be called before
         `poll` and `fetch_content`.
         """
-        raise NotImplementedError
+        return
 
     @classmethod
     def config_type(cls) -> type[T]:
