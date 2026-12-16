@@ -1,10 +1,34 @@
-# Tool configuration for the server. Dependencies stay in requirements.txt (runtime) and
-# requirements-dev.txt (lint, type checks and tests), so the Docker image installs only the runtime.
+[build-system]
+requires = [
+  "hatchling >= 1.26",
+  "hatch-requirements-txt >= 0.4"
+]
+build-backend = "hatchling.build"
+
+[project]
+name = "area-server"
+version = "0.1.0"
+requires-python = ">= 3.14"
+description = "Server Backend for the AREA project"
+dynamic = ["dependencies"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/area_server"]
+
+[tool.hatch.metadata.hooks.requirements_txt]
+files = ["requirements.txt"]
+
+
+###################################################
+##                                               ##
+##            Development Tool Config            ##
+##                                               ##
+###################################################
 
 [tool.ruff]
 target-version = "py314"
 line-length = 100
-src = ["."]
+src = ["src"]
 
 [tool.ruff.lint]
 select = [
@@ -26,16 +50,15 @@ select = [
 [tool.pytest.ini_options]
 # Run from server/: `pytest`. The /health test needs PostgreSQL, see tests/conftest.py.
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src"]
 addopts = "-ra --strict-markers"
 
 [tool.mypy]
 python_version = "3.14"
 strict = true
 plugins = ["pydantic.mypy"]
-# The code lives in the src/ namespace package, run from server/: `mypy src`
 explicit_package_bases = true
-mypy_path = "."
+mypy_path = "src"
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
