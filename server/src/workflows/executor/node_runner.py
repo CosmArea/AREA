@@ -20,8 +20,8 @@ class NodeRunner(NodeExecutor):
     def execute_start_control_node(
         self, node: StartControlWorkflowNode, ctx: ExecutionContext
     ) -> NodeNext:
-        event = WORKFLOW_EVENTS[node.event_type]
-        ctx.set_output(event.fetch_content(node.config))
+        event: WorkflowEvent = ctx.input
+        ctx.set_output(event.fetch_content())
         return node.next
 
     def execute_end_control_node(
@@ -45,6 +45,17 @@ class NodeRunner(NodeExecutor):
         return node.next
 
     def execute_reaction_node(self, node: ReactionWorkflowNode, ctx: ExecutionContext) -> NodeNext:
-        reaction = WORKFLOW_REACTIONS[node.reaction_type]
-        ctx.set_output(reaction.execute(ctx.input, node.config))
+        reaction = WORKFLOW_REACTIONS[node.reaction_type]()
+
+        reaction_config_model = reaction.config_type()
+        reaction_config = (
+            reaction_config_model(**node.config)
+            if reaction_config_model is not None
+            else node.config
+        )
+        reaction.set_config(reaction_config)
+
+        output = reaction.execute(ctx.input)
+        ctx.set_output(output)
+
         return node.next

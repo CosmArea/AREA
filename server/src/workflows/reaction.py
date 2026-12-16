@@ -6,13 +6,15 @@
 ##
 
 from abc import ABC, abstractmethod
-from pydantic import BaseModel
 from typing import Any
+
+from pydantic import BaseModel
 
 __all__ = ["WorkflowReaction", "WORKFLOW_REACTIONS"]
 
 
 class WorkflowReaction[T: BaseModel | None = None](ABC):
+    @abstractmethod
     def __init__(self) -> None:
         """
         Note: the constructor for all

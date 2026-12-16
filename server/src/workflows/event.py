@@ -6,14 +6,15 @@
 ##
 
 from abc import ABC, abstractmethod
-from pydantic import BaseModel
 from typing import Any
 
+from pydantic import BaseModel
 
 __all__ = ["WorkflowEvent", "WORKFLOW_EVENTS"]
 
 
 class WorkflowEvent[T: BaseModel | None = None](ABC):
+    @abstractmethod
     def __init__(self) -> None:
         """
         Note: the constructor for all
@@ -35,7 +36,7 @@ class WorkflowEvent[T: BaseModel | None = None](ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def fetch_content(self, config: Any | None = None) -> Any | None:
+    def fetch_content(self) -> Any | None:
         """
         Retrieves the content of the
         last triggered event (if any).
@@ -58,7 +59,7 @@ class WorkflowEvent[T: BaseModel | None = None](ABC):
 
     @classmethod
     @abstractmethod
-    def config_type(cls) -> type[BaseModel] | None:
+    def config_type(cls) -> type[T]:
         """
         Returns a pydantic model that describes
         the expected config format. If the event
@@ -66,7 +67,7 @@ class WorkflowEvent[T: BaseModel | None = None](ABC):
         if the config is ignored), `None` should be
         returned instead.
         """
-        return None
+        raise NotImplementedError
 
 
 WORKFLOW_EVENTS: dict[str, type[WorkflowEvent[Any]]] = {}
