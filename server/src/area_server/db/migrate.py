@@ -10,7 +10,7 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from src.db.session import engine
+from ..db.session import engine
 
 MIGRATIONS = Path(__file__).parent / "migrations"
 

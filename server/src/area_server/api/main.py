@@ -5,8 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.routes import auth, health
-from src.db import session
+from ..api.routes import auth, health
+from ..db import session
 
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 

@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from sqlalchemy import text
 
-from src.db.session import engine
+from ...db.session import engine
 
 router = APIRouter()
 
