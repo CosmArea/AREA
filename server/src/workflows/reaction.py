@@ -13,7 +13,7 @@ from pydantic import BaseModel
 __all__ = ["WorkflowReaction", "WORKFLOW_REACTIONS"]
 
 
-class WorkflowReaction[T: BaseModel | None = None](ABC):
+class WorkflowReaction[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
     @abstractmethod
     def __init__(self) -> None:
         """
@@ -41,16 +41,14 @@ class WorkflowReaction[T: BaseModel | None = None](ABC):
         raise NotImplementedError
 
     @classmethod
-    @abstractmethod
     def config_type(cls) -> type[T]:
         """
         Returns a pydantic model that describes
-        the expected config format. If the event
-        requires no configuration (in other words:
-        if the config is ignored), `None` should be
-        returned instead.
+        the expected config format. If the config
+        is in no particular format, overriding this
+        method is not necessary.
         """
-        raise NotImplementedError
+        return dict  # type: ignore[return-value]
 
 
 WORKFLOW_REACTIONS: dict[str, type[WorkflowReaction[Any]]] = {}
