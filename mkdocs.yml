@@ -13,6 +13,7 @@ nav:
   - Architecture:
       - Core architecture: architecture/index.md
       - Persistence model: architecture/persistence.md
+      - Workflow execution: architecture/workflow-execution.md
       - Front-end technology selection: architecture/frontend-selection.md
       - Back-end technology selection: architecture/backend-selection.md
       - Persistence technology selection: architecture/persistence-selection.md
