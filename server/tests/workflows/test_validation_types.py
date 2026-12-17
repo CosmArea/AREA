@@ -11,3 +11,9 @@ def test_unknown_event_type_is_refused() -> None:
 def test_unknown_reaction_type_is_refused() -> None:
     data = workflow(start("r1"), {**log("r1"), "reaction-type": "nope.reaction"}, end())
     assert refused(data) == "node 'r1' uses unknown reaction type 'nope.reaction'"
+
+
+def test_invalid_event_config_is_refused() -> None:
+    message = refused(workflow(start(interval_sec="soon"), end()))
+    assert message.startswith("node 'start' has an invalid config:")
+    assert "interval_sec" in message
