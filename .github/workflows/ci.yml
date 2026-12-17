@@ -158,6 +158,8 @@ jobs:
       PG_USER: postgres
       PG_PASSWORD: ci-only-password
       PG_DATABASE: postgres
+      # The server refuses to start without it (src/security.py). Test-only value, not a secret.
+      JWT_SECRET: ci-only-jwt-secret-at-least-32-bytes-long
     defaults:
       run:
         working-directory: server
