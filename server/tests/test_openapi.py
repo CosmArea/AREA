@@ -1,0 +1,23 @@
+import pytest
+from httpx import AsyncClient, Request, Response
+
+from tests.openapi_check import SpecMismatchError, check_response
+
+pytestmark = pytest.mark.anyio
+
+MVP_ERRORS = {
+    ("post", "/auth/register"): {"201", "409", "422"},
+    ("post", "/auth/confirm"): {"200", "400", "422"},
+    ("post", "/auth/login"): {"200", "401", "403", "422"},
+    ("get", "/health"): {"200"},
+}
+
+
+async def test_description_and_browsable_page_are_served(client: AsyncClient) -> None:
+    spec = await client.get("/openapi.json")
+    page = await client.get("/docs")
+
+    assert spec.status_code == 200
+    assert spec.json()["info"]["title"] == "AREA"
+    assert page.status_code == 200
+    assert "swagger" in page.text.lower()
