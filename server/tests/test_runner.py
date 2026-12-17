@@ -1,0 +1,111 @@
+"""The runner polls enabled workflows from the database, runs those that fire and records each run."""
+
+import asyncio
+import time
+import uuid
+from collections.abc import AsyncIterator
+from typing import Any
+
+import pytest
+from sqlalchemy import bindparam, text
+from sqlalchemy.dialects.postgresql import JSONB
+
+from src.db import session
+from src.db.migrate import apply_migrations
+from src.runner import Runner
+from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
+
+pytestmark = pytest.mark.anyio
+
+FAST = 0.01  # seconds between two fires of the test trigger
+
+
+class Fail(WorkflowReaction):
+    def execute(self, data: Any | None) -> Any | None:
+        raise RuntimeError("partner API answered 503")
+
+
+class Slow(WorkflowReaction):
+    def execute(self, data: Any | None) -> Any | None:
+        time.sleep(0.3)
+        return data
+
+
+def awkfl(reaction: str = "builtin.logs.new_message", interval: float = FAST) -> dict[str, Any]:
+    return {
+        "workflow": {},
+        "nodes": [
+            {
+                "id": "start",
+                "type": "control",
+                "control": "start",
+                "event-type": "builtin.time.interval_elapsed",
+                "config": {"interval_sec": interval},
+                "next": "react",
+            },
+            {"id": "react", "type": "reaction", "reaction-type": reaction, "next": "end"},
+            {"id": "end", "type": "control", "control": "end"},
+        ],
+    }
+
+
+@pytest.fixture(autouse=True)
+async def empty_db(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[None]:
+    import src.api.main  # noqa: F401 (registers the builtin events and reactions)
+
+    monkeypatch.setitem(WORKFLOW_REACTIONS, "test.fail", Fail)
+    monkeypatch.setitem(WORKFLOW_REACTIONS, "test.slow", Slow)
+    async with session.engine.begin() as conn:
+        await apply_migrations(conn)
+        await conn.execute(text("TRUNCATE users CASCADE"))
+    yield
+    await session.engine.dispose()
+
+
+async def save(definition: dict[str, Any], enabled: bool = True) -> uuid.UUID:
+    async with session.engine.begin() as conn:
+        user = (
+            await conn.execute(
+                text(
+                    "INSERT INTO users (email, password_hash) "
+                    "VALUES (gen_random_uuid() || '@example.com', 'x') RETURNING id"
+                )
+            )
+        ).scalar_one()
+        workflow_id: uuid.UUID = (
+            await conn.execute(
+                text(
+                    "INSERT INTO workflows (user_id, name, enabled, definition) "
+                    "VALUES (:user, 'w', :enabled, :definition) RETURNING id"
+                ).bindparams(bindparam("definition", type_=JSONB)),
+                {"user": user, "enabled": enabled, "definition": definition},
+            )
+        ).scalar_one()
+    return workflow_id
+
+
+async def runs(workflow_id: uuid.UUID) -> list[Any]:
+    async with session.engine.connect() as conn:
+        result = await conn.execute(
+            text("SELECT status, payload, error FROM runs WHERE workflow_id = :id"),
+            {"id": workflow_id},
+        )
+        return list(result)
+
+
+async def ticks(runner: Runner, count: int = 2) -> None:
+    """Ticks with a pause longer than the trigger interval, then waits for the runs."""
+    for _ in range(count):
+        await runner.tick()
+        await asyncio.sleep(FAST * 2)
+    await runner.drain()
+
+
+async def test_a_workflow_that_fires_is_run_and_recorded() -> None:
+    workflow_id = await save(awkfl())
+    await ticks(Runner(tick_seconds=0, run_timeout_seconds=5))
+
+    [run] = await runs(workflow_id)
+    assert run.status == "success"
+    assert run.payload["interval_sec"] == FAST
+    assert run.error is None
