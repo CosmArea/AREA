@@ -68,7 +68,8 @@ JWT signing secret, the web client's origin for CORS, and the runner settings (`
 
 ```mermaid
 sequenceDiagram
-    participant S as Hook scheduler
+    participant S as Runner
+
     participant W as Workflow (engine)
     participant E as Trigger event (e.g. Timer)
     participant R as Reaction (e.g. Discord)
