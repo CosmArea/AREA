@@ -49,3 +49,9 @@ def test_missed_ticks_fire_once_not_in_a_burst(fake_clock: FakeClock) -> None:
 def test_rejects_invalid_config(config: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         EveryIntervalConfig.model_validate(config)
+
+
+def test_load_registers_both_actions() -> None:
+    events: dict[str, type] = {}
+    load(events, {})
+    assert set(events) == {"timer.every_interval", "timer.daily_at"}
