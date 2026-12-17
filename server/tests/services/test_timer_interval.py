@@ -31,3 +31,13 @@ def test_fires_once_per_interval(fake_clock: FakeClock) -> None:
     assert not event.poll()
     fake_clock.advance(minutes=5)
     assert event.poll()
+
+
+def test_missed_ticks_fire_once_not_in_a_burst(fake_clock: FakeClock) -> None:
+    event = make(1, "hours")
+    fake_clock.advance(hours=5, minutes=30)
+    assert event.poll()
+    event.fetch_content()
+    assert not event.poll()
+    fake_clock.advance(minutes=30)
+    assert event.poll()
