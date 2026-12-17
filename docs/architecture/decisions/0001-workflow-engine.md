@@ -30,3 +30,15 @@ The shape of the first database schema (`workflows` with `action_*` and `reactio
 - Simplest to store, query and display.
 - Fails the subject: no chain of reactions, no condition, and adding columns for "reaction 2, 3, 4"
   would make 4 a structural limit.
+
+### B. A graph of typed nodes in a JSON document, run by our own engine (chosen)
+
+A workflow is one `.awkfl` JSON document: `start`, `if` and `end` control nodes, `transform` nodes and
+`reaction` nodes, linked by `next` (`next_true` and `next_false` for `if`). Conditions and transforms
+are JSONata expressions over the previous node's output. Events and reactions are Python classes in
+registries, each with a Pydantic config model.
+
+- Matches the subject's model directly: any number of reactions, one condition, branches as links.
+- One document is easy to validate, store as JSONB, export as a template and render as a diagram (the
+  docs already draw `.awkfl` files as Mermaid).
+- We write and maintain the engine and its validation ourselves.
