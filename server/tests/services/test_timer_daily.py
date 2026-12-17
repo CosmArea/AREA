@@ -60,3 +60,12 @@ def test_ignores_an_offset_in_the_time(fake_clock: FakeClock) -> None:
     event = make("09:30+05:00")
     fake_clock.advance(hours=1, minutes=30)
     assert event.poll()
+
+
+@pytest.mark.parametrize(
+    "config",
+    [{"time": "25:00"}, {"time": "noon"}, {"time": "09:00", "timezone": "Mars/Base"}, {}],
+)
+def test_rejects_invalid_config(config: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        DailyAtConfig.model_validate(config)
