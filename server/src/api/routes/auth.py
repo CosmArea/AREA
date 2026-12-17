@@ -80,8 +80,8 @@ async def confirm(body: ConfirmBody, session: Session) -> Message:
 @router.post(
     "/login",
     responses={
-        401: {"description": "Wrong email or password"},
-        403: {"description": "Account not confirmed"},
+        401: error("Wrong email or password"),
+        403: error("Account not confirmed"),
     },
 )
 async def login(body: Credentials, session: Session) -> TokenResponse:
