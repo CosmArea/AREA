@@ -46,14 +46,21 @@ class ValidateTest(unittest.TestCase):
                 self.assertEqual(am.validate(workflow), [])
 
     def test_orphan_nodes_are_allowed(self):
-        orphan = {"id": "orphan", "next": "end", "type": "transform", "transform": "$input"}
+        orphan = {
+            "id": "orphan",
+            "next": "end",
+            "type": "transform",
+            "transform": "$input",
+        }
         self.assertEqual(am.validate(with_nodes(orphan)), [])
 
     def test_missing_nodes(self):
         self.assertIn('"nodes" must be a non-empty list', am.validate({}))
 
     def test_duplicate_ids(self):
-        errors = am.validate(with_nodes({"id": "end", "type": "control", "control": "end"}))
+        errors = am.validate(
+            with_nodes({"id": "end", "type": "control", "control": "end"})
+        )
         self.assertIn('node "end": the id is used more than once', errors)
 
     def test_exactly_one_start(self):
@@ -73,7 +80,8 @@ class ValidateTest(unittest.TestCase):
         workflow = copy.deepcopy(MINIMAL)
         workflow["nodes"][1]["next"] = "missing"
         self.assertIn(
-            'node "notify": "next" points to unknown node "missing"', am.validate(workflow)
+            'node "notify": "next" points to unknown node "missing"',
+            am.validate(workflow),
         )
 
     def test_if_needs_both_branches_and_a_condition(self):
@@ -85,16 +93,22 @@ class ValidateTest(unittest.TestCase):
     def test_end_cannot_have_next(self):
         workflow = copy.deepcopy(MINIMAL)
         workflow["nodes"][2]["next"] = "notify"
-        self.assertIn('node "end": an end node cannot have a "next" node', am.validate(workflow))
+        self.assertIn(
+            'node "end": an end node cannot have a "next" node', am.validate(workflow)
+        )
 
     def test_unknown_type(self):
         errors = am.validate(with_nodes({"id": "x", "next": "end", "type": "trigger"}))
-        self.assertIn('node "x": "type" must be one of control, transform, reaction', errors)
+        self.assertIn(
+            'node "x": "type" must be one of control, transform, reaction', errors
+        )
 
     def test_reaction_needs_a_type(self):
         workflow = copy.deepcopy(MINIMAL)
         del workflow["nodes"][1]["reaction-type"]
-        self.assertIn('node "notify": "reaction-type" is required', am.validate(workflow))
+        self.assertIn(
+            'node "notify": "reaction-type" is required', am.validate(workflow)
+        )
 
     def test_secrets_must_be_paths(self):
         workflow = dict(copy.deepcopy(MINIMAL), workflow={"secrets": {"token": 42}})
