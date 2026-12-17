@@ -30,3 +30,7 @@ def configured[T: WorkflowEvent[Any] | WorkflowReaction[Any]](
     except (ValidationError, TypeError, ValueError) as err:
         raise WorkflowValidationError(f"node '{node_id}' has an invalid config: {err}") from None
     return instance
+
+
+def load_event(start: StartControlWorkflowNode) -> WorkflowEvent[Any]:
+    return configured(start.id, "event", WORKFLOW_EVENTS, start.event_type, start.config)
