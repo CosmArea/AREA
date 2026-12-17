@@ -17,7 +17,8 @@ The bot token is part of every Bot API URL, so the server never logs those URLs.
 
 ## Action: Message received
 
-Type `telegram-message-received`. Starts the workflow when the chat sends a message to the bot.
+Type `telegram.message_received`. Starts the workflow when the chat sends a message to the bot.
+
 
 | Config key | Required | Meaning |
 | --- | --- | --- |
