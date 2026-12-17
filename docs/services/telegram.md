@@ -28,6 +28,10 @@ Type `telegram.message_received`. Starts the workflow when the chat sends a mess
 Published keys: `text`, `chat_id`, `message_id`, `date`. The text is passed on as data, never
 evaluated.
 
+Each workflow gets its own subscription to its chat when it is loaded. When the workflow is saved
+again, disabled or deleted, the old subscription is dropped with it.
+
+
 ## REAction: Send message
 
 Type `telegram.send_message`. Sends plain text (no Markdown or HTML) to a chat.
