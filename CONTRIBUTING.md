@@ -19,7 +19,7 @@ changed in a team meeting.
 | **Adrien** | `AdryzR` | Repository, CI and releases, OAuth2 and external login, authentication hardening, README and documentation site | CI and Security owner |
 | **Christophe** | `Bard-Gaming` | Workflow engine, hook scheduler, extensible connectors, secrets and encryption, templates, observability | Engine owner |
 | **Omar** | `OmarCodes022` | Workflow engine (with Christophe), OpenAPI contract and conformance tests, core architecture documentation | API and Architecture owner |
-| **Sejun** | `Sejnoune` | Database and local authentication, mobile client, Android APK, backups | Mobile and Database owner |
+| **Sejun** | `Sejnoune` | Database and local authentication, event deduplication, mobile client and Android APK, backups, retries | Mobile and Database owner |
 
 Each member also implements their own Services (Actions and REActions), as listed in the Roadmap.
 
