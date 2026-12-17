@@ -30,7 +30,8 @@ evaluated.
 
 ## REAction: Send message
 
-Type `telegram-send-message`. Sends plain text (no Markdown or HTML) to a chat.
+Type `telegram.send_message`. Sends plain text (no Markdown or HTML) to a chat.
+
 
 | Config key | Required | Meaning |
 | --- | --- | --- |
