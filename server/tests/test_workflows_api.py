@@ -107,3 +107,13 @@ async def test_replace_disables_and_revalidates(client: AsyncClient, alice: dict
     broken = {"name": "C", "definition": awkfl(next_after_start="ghost")}
     assert (await client.put(url, json=broken, headers=alice)).status_code == 400
     assert (await client.get(url, headers=alice)).json()["name"] == "B"
+
+
+async def test_delete(client: AsyncClient, alice: dict[str, str]) -> None:
+    saved = (
+        await client.post("/workflows", json={"name": "A", "definition": awkfl()}, headers=alice)
+    ).json()
+    url = f"/workflows/{saved['id']}"
+    assert (await client.delete(url, headers=alice)).status_code == 204
+    assert (await client.get(url, headers=alice)).status_code == 404
+    assert (await client.delete(url, headers=alice)).status_code == 404
