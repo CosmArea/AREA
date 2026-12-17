@@ -52,6 +52,15 @@ class DailyAtEvent(WorkflowEvent[DailyAtConfig]):
         local = clock.now().astimezone(self.zone)
         return local.date() != self.last_fired and local.time() >= self.at
 
+    def fetch_content(self) -> dict[str, Any]:
+        local = clock.now().astimezone(self.zone)
+        self.last_fired = local.date()
+        return {
+            "fired_at": local.isoformat(),
+            "date": local.date().isoformat(),
+            "time": self.at.strftime("%H:%M"),
+            "timezone": str(self.zone),
+        }
 
     @classmethod
     def config_type(cls) -> type[DailyAtConfig]:
