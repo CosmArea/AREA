@@ -54,3 +54,15 @@ def test_loop_is_refused() -> None:
 def test_merging_branches_are_refused() -> None:
     message = refused(workflow(start("if"), cond("if", "end", "end"), end()))
     assert "'end' is reached more than once" in message
+
+
+def test_two_conditions_are_refused() -> None:
+    data = workflow(
+        start("if1"),
+        cond("if1", "if2", "no1"),
+        cond("if2", "yes", "no2"),
+        end("yes"),
+        end("no1"),
+        end("no2"),
+    )
+    assert refused(data) == "a workflow holds at most one condition, found 2: if1, if2"
