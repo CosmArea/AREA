@@ -165,3 +165,12 @@ async def test_unconfirmed_user_is_refused(client: AsyncClient) -> None:
         ).scalar_one()
     headers = {"Authorization": f"Bearer {security.create_access_token(user_id)}"}
     assert (await client.get("/workflows", headers=headers)).status_code == 401
+
+
+async def test_a_timer_workflow_can_be_saved(client: AsyncClient, alice: dict[str, str]) -> None:
+    definition = awkfl()
+    definition["nodes"][0] |= {"event-type": "timer.daily_at", "config": {"time": "09:30"}}
+    response = await client.post(
+        "/workflows", json={"name": "Morning", "definition": definition}, headers=alice
+    )
+    assert response.status_code == 201
