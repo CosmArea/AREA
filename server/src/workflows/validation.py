@@ -34,3 +34,21 @@ def check_links(nodes: Mapping[str, WorkflowNode]) -> None:
                 )
             if isinstance(nodes[target], StartControlWorkflowNode):
                 raise WorkflowValidationError(f"node '{node.id}' points to the start node")
+
+
+def reachable(nodes: Mapping[str, WorkflowNode], start: str) -> list[WorkflowNode]:
+    """
+    Walks the nodes run from the start node. Reaching a node twice means
+    two branches merge or the workflow loops, both refused.
+    """
+    seen: list[WorkflowNode] = []
+    pending = [start]
+    while pending:
+        node = nodes[pending.pop()]
+        if node in seen:
+            raise WorkflowValidationError(
+                f"node '{node.id}' is reached more than once (loop or merging branches)"
+            )
+        seen.append(node)
+        pending.extend(links(node))
+    return seen
