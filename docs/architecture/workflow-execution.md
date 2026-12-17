@@ -91,7 +91,10 @@ once and applied everywhere, as the subject requires.
 |---|---|---|
 | Invalid `.awkfl` (unknown node, bad config, broken `next`, loop, two conditions) | Refused at save: `400 Invalid workflow: <reason>` naming the node | Done ([#117](https://github.com/CosmArea/AREA/pull/117), [#121](https://github.com/CosmArea/AREA/pull/121)); show it next to the node in the builder |
 
-| Reaction raises (API down, token expired) | The exception stops the run | Mark the run `failed` with the error; retries with backoff are ENG-RETRY ([#19](https://github.com/CosmArea/AREA/issues/19)) |
+| Reaction raises (API down, token expired) | The run is recorded `failed` with `ErrorType: message`; the next event runs again | Retries with backoff are ENG-RETRY ([#19](https://github.com/CosmArea/AREA/issues/19)) |
+| Run longer than `RUNNER_RUN_TIMEOUT_SECONDS` | Recorded `failed` with `timed out after N seconds` | Keep; the thread cannot be killed, so long reactions must bound their own calls |
+| Trigger due while the workflow still runs | Not polled until the run ends | Keep: never two runs of one workflow at once |
+
 | JSONata expression reads a missing key | JSONata returns nothing (`undefined`) | Treat as `null`; an `if` on a missing value takes the false branch |
 | Run ends on `end` with `success: false` | Returns normally | Record the run as `failed` (the branch was an expected failure) |
 | More than 1024 nodes executed | Stops and returns the current data | Record as `failed` with a "node limit" error |
