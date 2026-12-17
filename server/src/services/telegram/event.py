@@ -14,6 +14,8 @@ import queue
 import threading
 from typing import Any
 
+from pydantic import BaseModel
+
 from src.services.telegram.broker import Broker, Message
 from src.services.telegram.broker import broker as default_broker
 from src.workflows.event import WorkflowEvent
@@ -31,6 +33,11 @@ def matches(text: str, filter_: str) -> bool:
         # "/cmd@AreaBot" is how Telegram writes a command aimed at one bot in a group.
         return command.split("@", 1)[0].lower() == filter_.lower()
     return filter_.lower() in text.lower()
+
+
+class MessageReceivedConfig(BaseModel):
+    chat_id: int
+    filter: str = ""
 
 
 def parse_config(config: Any | None) -> Key:
