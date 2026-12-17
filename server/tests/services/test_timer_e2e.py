@@ -54,3 +54,10 @@ def test_daily_workflow_runs_once_a_day_through_every_node(fake_clock: FakeClock
         {"message": "Good morning, it is 09:30 on 2026-12-21"},
         {"message": "Good morning, it is 09:30 on 2026-12-22"},
     ]
+
+
+def test_interval_workflow_runs_once_per_interval(fake_clock: FakeClock) -> None:
+    workflow = load("timer_interval.awkfl")
+    run_for(workflow, fake_clock, minutes=60)
+    assert [data["fired_at"][11:16] for data in RECORDED] == ["08:15", "08:30", "08:45", "09:00"]
+    assert all(data["interval_seconds"] == 900 for data in RECORDED)
