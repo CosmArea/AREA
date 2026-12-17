@@ -5,10 +5,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src import services
 from src.api.routes import auth, health
 from src.db import session
 
 FRONTEND_URL = os.getenv("FRONTEND_URL")
+
+# The engine checks event and reaction types against these registries when a workflow is saved.
+services.load_all()
 
 
 @asynccontextmanager
