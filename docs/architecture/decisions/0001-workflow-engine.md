@@ -68,3 +68,19 @@ JSONata is the expression language for conditions and transforms instead of a te
 `{{ trigger.subject }}`, because a transform must reshape data (build an object, format a string,
 pick a list item), which templates only do with ad hoc filters. JSONata is a query language over JSON
 data: it reads the node input, the workflow variables and secrets, has no I/O and cannot reach Python.
+
+## Consequences
+
+Accepted:
+
+- **We own the engine.** Its correctness is ours to prove: validation at load (PR #117), tests per rule,
+  and documented failure semantics.
+- **JSONata is user-written expressions.** It is data-only and side-effect free, which is how we read
+  "never evaluates user code", but an expression can still be expensive. Evaluation needs a time limit,
+  to add with the async runner.
+- **Unknown keys are not yet checked.** Refusing references to keys an earlier node does not publish
+  means parsing the JSONata expressions and every node declaring its published keys. Planned in #7.
+- **The schema must change.** The `workflows` table must store the `.awkfl` document (JSONB) instead
+  of one action and one reaction.
+- **Each node type is a class in a registry**, which is the base for extensible connectors (ENG-EXT)
+  and for `about.json`, generated from the registries.
