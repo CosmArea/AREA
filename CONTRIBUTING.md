@@ -18,7 +18,7 @@ changed in a team meeting.
 | **Mathilde** | `8kao` | Web client and workflow builder, service discovery, accessibility, asynchronous execution, health checks | Project lead, Web owner |
 | **Adrien** | `AdryzR` | Repository, CI and releases, OAuth2 and external login, authentication hardening, README and documentation site | CI and Security owner |
 | **Christophe** | `Bard-Gaming` | Workflow engine, hook scheduler, extensible connectors, secrets and encryption, templates, observability | Engine owner |
-| **Omar** | `OmarCodes022` | Hook scheduler, OpenAPI contract, architecture documentation | Core owner |
+| **Omar** | `OmarCodes022` | Workflow engine (with Christophe), OpenAPI contract and conformance tests, core architecture documentation | API and Architecture owner |
 | **Sejun** | `Sejnoune` | Database and local authentication, mobile client, Android APK, backups | Mobile and Database owner |
 
 Each member also implements their own Services (Actions and REActions), as listed in the Roadmap.
