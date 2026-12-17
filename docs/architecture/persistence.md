@@ -42,14 +42,11 @@ erDiagram
         uuid id PK
         uuid user_id FK
         text name
-        int action_service_id FK
-        text action_type
-        jsonb action_params
-        int reaction_service_id FK
-        text reaction_type
-        jsonb reaction_params
+        jsonb definition "the .awkfl document"
         boolean enabled
+        timestamptz updated_at
     }
+
     runs {
         uuid id PK
         uuid workflow_id FK
