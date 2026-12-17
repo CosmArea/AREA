@@ -107,7 +107,9 @@ No client needs to be open: the runner works inside the server process. The engi
 | Database schema and migration runner | Merged |
 | Local accounts: register, confirm, login | Merged |
 | OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
-| Workflow engine | In review ([#112](https://github.com/CosmArea/AREA/pull/112)) |
+| Workflow engine | Merged ([#112](https://github.com/CosmArea/AREA/pull/112)) |
+| Workflow validation when loaded | In review ([#117](https://github.com/CosmArea/AREA/pull/117)) |
+
 | Timer service | In review ([#114](https://github.com/CosmArea/AREA/pull/114)) |
 | Hook scheduler, service discovery, OAuth2 subscriptions | Planned for the MVP |
 | Web and mobile clients beyond the templates | Planned for the MVP |
