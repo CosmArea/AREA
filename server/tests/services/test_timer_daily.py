@@ -45,3 +45,12 @@ def test_time_already_passed_at_setup_waits_for_tomorrow(fake_clock: FakeClock) 
     assert not event.poll()
     fake_clock.advance(hours=23)
     assert event.poll()
+
+
+def test_uses_the_configured_timezone(fake_clock: FakeClock) -> None:
+    # 08:00 UTC is 09:00 in Paris (winter)
+    event = make("09:15", "Europe/Paris")
+    assert not event.poll()
+    fake_clock.advance(minutes=15)
+    assert event.poll()
+    assert event.fetch_content()["fired_at"] == "2026-12-21T09:15:00+01:00"
