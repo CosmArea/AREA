@@ -74,7 +74,7 @@ async def confirm(body: ConfirmBody, session: Session) -> Message:
         raise HTTPException(400, "Invalid token")
 
     await session.commit()
-    return {"detail": "Account confirmed"}
+    return Message(detail="Account confirmed")
 
 
 @router.post(
