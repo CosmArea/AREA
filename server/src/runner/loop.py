@@ -90,3 +90,12 @@ class Runner:
     async def drain(self) -> None:
         """Waits for the runs in progress."""
         await asyncio.gather(*self.running.values(), return_exceptions=True)
+
+    async def forever(self) -> None:
+        log.info("runner started, tick every %g seconds", self.tick_seconds)
+        while True:
+            try:
+                await self.tick()
+            except Exception:
+                log.exception("runner tick failed")
+            await asyncio.sleep(self.tick_seconds)
