@@ -15,6 +15,7 @@ from .event import *
 from .execution_context import *
 from .executor import *
 from .nodes import *
+from .validation import *
 
 __all__ = ["Workflow"]
 
@@ -216,16 +217,7 @@ class Workflow:
         if start_node is None:
             raise ValueError("missing start control node in workflow")
 
-        # make sure every next is valid
-        for current_node in result.values():
-            if current_node.next is None:
-                continue
-
-            if not any(current_node.next == node.id for node in result.values()):
-                raise ValueError(
-                    f"node '{current_node.id}' has unknown next with id '{current_node.next}'"
-                )
-
+        validate_graph(result, start_node)
         return start_node, result
 
     @classmethod
