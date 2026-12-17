@@ -1,3 +1,4 @@
+import gc
 from typing import Any
 
 import pytest
@@ -76,3 +77,13 @@ def test_matches(text: str, filter_: str, expected: bool) -> None:
 def test_chat_id_is_required() -> None:
     with pytest.raises(ValidationError, match="chat_id"):
         MessageReceivedConfig.model_validate({})
+
+
+def test_a_dropped_event_stops_listening() -> None:
+    broker = Broker()
+    event = listening(broker, 7)
+    assert broker.publish(msg(1, 7, "hello")) is True
+
+    del event
+    gc.collect()
+    assert broker.publish(msg(2, 7, "hello again")) is False
