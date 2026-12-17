@@ -6,7 +6,9 @@
 
 This page explains how a workflow runs on the server. The node types and the file format are in the
 Workflows section; how to add an event or a reaction type is in the engine guide
-(`docs/workflows/workflow-engine.md`, in [#112](https://github.com/CosmArea/AREA/pull/112)).
+(`docs/workflows/workflow-engine.md`). The runner has its own page in the Workflows section
+([#122](https://github.com/CosmArea/AREA/pull/122)).
+
 
 ## Building blocks
 
