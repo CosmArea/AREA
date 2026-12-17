@@ -47,6 +47,21 @@ class Runner:
         for gone in self.loaded.keys() - {row.id for row in rows}:
             del self.loaded[gone]
 
+    async def tick(self) -> None:
+        """Polls every loaded workflow that is not already running, and starts those due."""
+        await self.sync()
+        for workflow_id, loaded in self.loaded.items():
+            if loaded.workflow is None or workflow_id in self.running:
+                continue
+            try:
+                due = await loaded.workflow.poll_start_async()
+            except Exception:
+                log.exception("polling workflow %s failed", workflow_id)
+                continue
+            if due is not None:
+                task = asyncio.create_task(self.run(workflow_id, loaded.workflow))
+                self.running[workflow_id] = task
+                task.add_done_callback(self.forget(workflow_id))
 
     def forget(self, workflow_id: uuid.UUID) -> Callable[[asyncio.Task[None]], None]:
         def done(_: asyncio.Task[None]) -> None:
