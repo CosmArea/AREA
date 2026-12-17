@@ -80,3 +80,13 @@ async def test_save_then_list_and_read(client: AsyncClient, alice: dict[str, str
 
     read = await client.get(f"/workflows/{saved['id']}", headers=alice)
     assert read.json() == saved
+
+
+async def test_invalid_workflow_is_refused_and_not_saved(
+    client: AsyncClient, alice: dict[str, str]
+) -> None:
+    body = {"name": "Broken", "definition": awkfl(next_after_start="ghost")}
+    response = await client.post("/workflows", json=body, headers=alice)
+    assert response.status_code == 400
+    assert response.json()["detail"].startswith("Invalid workflow:")
+    assert (await client.get("/workflows", headers=alice)).json() == []
