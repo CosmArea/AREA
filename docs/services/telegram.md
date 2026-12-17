@@ -9,8 +9,10 @@ The Telegram service talks to users through the AREA bot. It uses a bot token, n
    rest of the server still starts.
 
 The backend then runs one worker that receives the bot's messages with `getUpdates` long polling.
-It saves its position (the `telegram_state` table), so a restart neither replays nor loses
-messages. Messages from chats that no workflow listens to are ignored, and only their ids are
+It saves its position (the `telegram_state` table), so a restart never replays a message. Delivery
+is at most once: the position is saved once a batch is handed to the workflows, so messages still
+waiting in memory for a workflow's next poll are lost if the server stops in between.
+ Messages from chats that no workflow listens to are ignored, and only their ids are
 logged, never their text.
 
 The bot token is part of every Bot API URL, so the server never logs those URLs.
