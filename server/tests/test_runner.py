@@ -145,3 +145,19 @@ async def test_disabled_and_broken_workflows_are_skipped_others_still_run() -> N
     assert await runs(broken) == []
     assert [run.status for run in await runs(healthy)] == ["success"]
     assert runner.loaded[broken].workflow is None
+
+
+async def test_the_trigger_keeps_its_state_until_the_workflow_is_saved_again() -> None:
+    workflow_id = await save(awkfl(interval=3600))
+    runner = Runner(tick_seconds=0, run_timeout_seconds=5)
+    await runner.tick()
+    first = runner.loaded[workflow_id].workflow
+    await runner.tick()
+    assert runner.loaded[workflow_id].workflow is first
+
+    async with session.engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE workflows SET updated_at = now() WHERE id = :id"), {"id": workflow_id}
+        )
+    await runner.tick()
+    assert runner.loaded[workflow_id].workflow is not first
