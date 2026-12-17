@@ -30,3 +30,11 @@ def test_fires_at_the_time_then_not_again_that_day(fake_clock: FakeClock) -> Non
     }
     fake_clock.advance(hours=10)
     assert not event.poll()
+
+
+def test_fires_again_the_next_day(fake_clock: FakeClock) -> None:
+    event = make("09:30")
+    fake_clock.advance(hours=2)
+    event.fetch_content()
+    fake_clock.advance(days=1)
+    assert event.poll()
