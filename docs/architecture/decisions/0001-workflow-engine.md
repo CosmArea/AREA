@@ -58,3 +58,13 @@ registries, each with a Pydantic config model.
 - The most powerful for users.
 - The subject forbids evaluating user code, and running it safely would need a sandbox we cannot build
   in time. It also cannot be checked structurally at save or edited by a visual builder.
+
+## Decision
+
+Option B. The graph is the only workflow model: the database stores the `.awkfl` document, the web
+builder produces it, and the engine loads it, validates it, polls its trigger and runs it node by node.
+
+JSONata is the expression language for conditions and transforms instead of a template syntax such as
+`{{ trigger.subject }}`, because a transform must reshape data (build an object, format a string,
+pick a list item), which templates only do with ad hoc filters. JSONata is a query language over JSON
+data: it reads the node input, the workflow variables and secrets, has no I/O and cannot reach Python.
