@@ -210,6 +210,10 @@ fault (for example `node 'if' has unknown next with id 'ghost'`).
 | The `event-type` and every `reaction-type` are registered | a typo in a reaction type |
 | Every `config` matches the model of its event or reaction type | `"interval_sec": -5` for the builtin interval event |
 
+Since a node is reached at most once and every non-`end` node has a next node,
+every branch ends on an `end` node. Orphan nodes are not run, so they are only
+checked for their links.
+
 ## Example
 
 Below is a functional example of a workflow in the `.awkfl` file format
