@@ -49,3 +49,18 @@ def check(definition: dict[str, Any]) -> None:
 
 def with_definition(sql: str) -> Any:
     return text(sql).bindparams(bindparam("definition", type_=JSONB))
+
+
+@router.post("", status_code=201, responses=UNAUTHORIZED | INVALID)
+async def create_workflow(body: WorkflowIn, user: CurrentUser, session: Session) -> WorkflowOut:
+    check(body.definition)
+    result = await session.execute(
+        with_definition(
+            "INSERT INTO workflows (user_id, name, enabled, definition) "
+            "VALUES (:user, :name, :enabled, :definition) "
+            "RETURNING id, name, enabled, created_at, updated_at, definition"
+        ),
+        {"user": user, **body.model_dump()},
+    )
+    await session.commit()
+    return WorkflowOut.model_validate(result.one()._asdict())
