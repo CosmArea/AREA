@@ -53,9 +53,10 @@ def text_to_send(data: Any | None, text: str | None) -> str:
 
 
 class SendMessage(WorkflowReaction[SendMessageConfig]):
-    def __init__(self, client_factory: Callable[[], TelegramClient | None] = shared_client) -> None:
+    def __init__(self, client_factory: Callable[[], TelegramClient | None] | None = None) -> None:
         super().__init__()
-        self._client_factory = client_factory
+        # Looked up when built, not when defined, so a test can replace the shared client.
+        self._client_factory = client_factory or shared_client
         self._config: SendMessageConfig | None = None
 
     def set_config(self, config: SendMessageConfig) -> None:
