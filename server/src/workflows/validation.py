@@ -20,3 +20,17 @@ def links(node: WorkflowNode) -> Iterator[str]:
         yield node.next_false
     elif node.next is not None:
         yield node.next
+
+
+def check_links(nodes: Mapping[str, WorkflowNode]) -> None:
+    for node in nodes.values():
+        needs_next = not isinstance(node, (EndControlWorkflowNode, IfControlWorkflowNode))
+        if needs_next and node.next is None:
+            raise WorkflowValidationError(f"node '{node.id}' has no next node")
+        for target in links(node):
+            if target not in nodes:
+                raise WorkflowValidationError(
+                    f"node '{node.id}' has unknown next with id '{target}'"
+                )
+            if isinstance(nodes[target], StartControlWorkflowNode):
+                raise WorkflowValidationError(f"node '{node.id}' points to the start node")
