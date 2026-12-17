@@ -37,6 +37,16 @@ class EveryIntervalEvent(WorkflowEvent[EveryIntervalConfig]):
     def poll(self) -> bool:
         return clock.now() >= self.next_at
 
+    def fetch_content(self) -> dict[str, Any]:
+        now = clock.now()
+        scheduled_at = self.next_at
+        while self.next_at <= now:
+            self.next_at += self.interval
+        return {
+            "fired_at": now.isoformat(),
+            "scheduled_at": scheduled_at.isoformat(),
+            "interval_seconds": int(self.interval.total_seconds()),
+        }
 
     @classmethod
     def config_type(cls) -> type[EveryIntervalConfig]:
