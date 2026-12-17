@@ -42,3 +42,13 @@ registries, each with a Pydantic config model.
 - One document is easy to validate, store as JSONB, export as a template and render as a diagram (the
   docs already draw `.awkfl` files as Mermaid).
 - We write and maintain the engine and its validation ourselves.
+
+### C. Embed an existing workflow engine (n8n, Node-RED, Temporal)
+
+- Mature execution, retries and history for free.
+- n8n and Node-RED are Node.js products with their own editor, accounts and credential store. That
+  duplicates our server, and the subject wants the server to declare services and the web builder
+  to be ours. Temporal is aimed at durable code-defined workflows: users would still need a format,
+  and its cluster is heavy for a student deployment.
+- The graded part (engine, validation, failure semantics) would be someone else's code, hard to
+  defend as our architecture.
