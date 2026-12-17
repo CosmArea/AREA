@@ -18,3 +18,7 @@ def test_one_condition_with_two_terminating_branches_loads() -> None:
     Workflow.from_data(
         workflow(start("if"), cond("if", "yes", "no"), log("yes", "ok"), end("ok"), end("no"))
     )
+
+
+def test_orphan_nodes_stay_allowed() -> None:
+    Workflow.from_data(workflow(start(), end(), log("orphan")))
