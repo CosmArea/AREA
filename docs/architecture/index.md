@@ -87,7 +87,8 @@ sequenceDiagram
     W->>R: execute(input)
     R-->>W: output (JSON)
     W-->>S: last node output
-    S->>DB: record the run (planned)
+    S->>DB: record the run: success with the output, or failed with the error
+
 ```
 
 No client needs to be open: the scheduler runs in the server process. The engine and the Timer service
