@@ -1,0 +1,82 @@
+"""The workflow API: save, list, read, replace and delete .awkfl workflows per user."""
+
+import uuid
+from collections.abc import AsyncIterator
+from typing import Any
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import text
+
+from src import security
+from src.db import session
+from src.db.migrate import apply_migrations
+
+pytestmark = pytest.mark.anyio
+
+
+def awkfl(next_after_start: str = "log") -> dict[str, Any]:
+    return {
+        "workflow": {},
+        "nodes": [
+            {
+                "id": "start",
+                "type": "control",
+                "control": "start",
+                "event-type": "builtin.time.interval_elapsed",
+                "config": {"interval_sec": 60},
+                "next": next_after_start,
+            },
+            {
+                "id": "log",
+                "type": "reaction",
+                "reaction-type": "builtin.logs.new_message",
+                "next": "end",
+            },
+            {"id": "end", "type": "control", "control": "end"},
+        ],
+    }
+
+
+async def confirmed_user(email: str) -> dict[str, str]:
+    """Creates a confirmed user and returns the headers that authenticate as them."""
+    async with session.engine.begin() as conn:
+        result = await conn.execute(
+            text(
+                "INSERT INTO users (email, password_hash, confirmed_at) "
+                "VALUES (:email, 'unused', now()) RETURNING id"
+            ),
+            {"email": email},
+        )
+        user_id = result.scalar_one()
+    return {"Authorization": f"Bearer {security.create_access_token(user_id)}"}
+
+
+@pytest.fixture(autouse=True)
+async def empty_users() -> AsyncIterator[None]:
+    async with session.engine.begin() as conn:
+        await apply_migrations(conn)
+        await conn.execute(text("TRUNCATE users CASCADE"))
+    yield
+    await session.engine.dispose()
+
+
+@pytest.fixture
+async def alice() -> dict[str, str]:
+    return await confirmed_user("alice@example.com")
+
+
+async def test_save_then_list_and_read(client: AsyncClient, alice: dict[str, str]) -> None:
+    body = {"name": "Tick", "definition": awkfl()}
+    created = await client.post("/workflows", json=body, headers=alice)
+    assert created.status_code == 201
+    saved = created.json()
+    assert saved["name"] == "Tick" and saved["enabled"] is True
+    assert saved["definition"] == awkfl()
+
+    listed = await client.get("/workflows", headers=alice)
+    assert [w["id"] for w in listed.json()] == [saved["id"]]
+    assert "definition" not in listed.json()[0]
+
+    read = await client.get(f"/workflows/{saved['id']}", headers=alice)
+    assert read.json() == saved
