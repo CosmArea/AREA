@@ -110,3 +110,15 @@ async def replace_workflow(
         raise HTTPException(404, "Workflow not found")
     await session.commit()
     return WorkflowOut.model_validate(row._asdict())
+
+
+@router.delete("/{workflow_id}", status_code=204, responses=UNAUTHORIZED | NOT_FOUND)
+async def delete_workflow(workflow_id: uuid.UUID, user: CurrentUser, session: Session) -> Response:
+    result = await session.execute(
+        text("DELETE FROM workflows WHERE id = :id AND user_id = :user RETURNING id"),
+        {"id": workflow_id, "user": user},
+    )
+    if result.first() is None:
+        raise HTTPException(404, "Workflow not found")
+    await session.commit()
+    return Response(status_code=204)
