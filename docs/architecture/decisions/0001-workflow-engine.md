@@ -20,3 +20,13 @@ Changing it after the MVP means rewriting most of the server and the builder.
 - Structural validity is checked at save, and workflows run with no client open.
 - The team has 5 members and about 6 weeks, in Python (FastAPI) and PostgreSQL. Business logic stays
   on the server.
+
+## Options
+
+### A. Fixed rows: one Action and one REAction per workflow
+
+The shape of the first database schema (`workflows` with `action_*` and `reaction_*` columns).
+
+- Simplest to store, query and display.
+- Fails the subject: no chain of reactions, no condition, and adding columns for "reaction 2, 3, 4"
+  would make 4 a structural limit.
