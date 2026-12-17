@@ -1,28 +1,34 @@
 """Telegram service: a bot (token, not OAuth2) with one action and one REAction.
 
-Importing this package registers both node types in the workflow engine.
+`load` registers both node types; the server calls it with every other service package.
 """
 
 import asyncio
 import logging
+from typing import Any
 
 from src.services.telegram.broker import broker
 from src.services.telegram.client import client_from_env
 from src.services.telegram.event import MessageReceived
 from src.services.telegram.reaction import SendMessage
 from src.services.telegram.worker import PostgresOffsetStore, TelegramPoller
-from src.workflows.event import WORKFLOW_EVENTS
-from src.workflows.reaction import WORKFLOW_REACTIONS
+from src.workflows.event import WorkflowEvent
+from src.workflows.reaction import WorkflowReaction
 
-__all__ = ["EVENT_TYPE", "REACTION_TYPE", "start_poller"]
+__all__ = ["EVENT_TYPE", "REACTION_TYPE", "load", "start_poller"]
 
-EVENT_TYPE = "telegram-message-received"
-REACTION_TYPE = "telegram-send-message"
-
-WORKFLOW_EVENTS[EVENT_TYPE] = MessageReceived()
-WORKFLOW_REACTIONS[REACTION_TYPE] = SendMessage()
+EVENT_TYPE = "telegram.message_received"
+REACTION_TYPE = "telegram.send_message"
 
 logger = logging.getLogger(__name__)
+
+
+def load(
+    workflow_events: dict[str, type[WorkflowEvent[Any]]],
+    workflow_reactions: dict[str, type[WorkflowReaction[Any]]],
+) -> None:
+    workflow_events[EVENT_TYPE] = MessageReceived
+    workflow_reactions[REACTION_TYPE] = SendMessage
 
 
 def start_poller() -> TelegramPoller | None:
