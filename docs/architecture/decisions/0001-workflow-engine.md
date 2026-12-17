@@ -52,3 +52,9 @@ registries, each with a Pydantic config model.
   and its cluster is heavy for a student deployment.
 - The graded part (engine, validation, failure semantics) would be someone else's code, hard to
   defend as our architecture.
+
+### D. Workflows as user code (Python or JavaScript snippets)
+
+- The most powerful for users.
+- The subject forbids evaluating user code, and running it safely would need a sandbox we cannot build
+  in time. It also cannot be checked structurally at save or edited by a visual builder.
