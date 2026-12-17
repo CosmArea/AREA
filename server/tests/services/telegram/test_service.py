@@ -48,3 +48,25 @@ def test_load_registers_both_types() -> None:
 
     assert events.keys() == {"telegram.message_received"}
     assert reactions.keys() == {"telegram.send_message"}
+
+
+def test_an_echo_workflow_replies_through_the_engine(monkeypatch: pytest.MonkeyPatch) -> None:
+    events: dict[str, Any] = {}
+    reactions: dict[str, Any] = {}
+    telegram.load(events, reactions)
+    for name, event in events.items():
+        monkeypatch.setitem(WORKFLOW_EVENTS, name, event)
+    for name, react in reactions.items():
+        monkeypatch.setitem(WORKFLOW_REACTIONS, name, react)
+    api = FakeBotApi(lambda method, params: ok({"message_id": 42}))
+    monkeypatch.setattr(reaction, "shared_client", api.client)
+
+    workflow = Workflow.from_data(ECHO)
+    assert workflow.poll_start() is None
+
+    broker.publish(message(1, 7, "just chatting")["message"])
+    broker.publish(message(2, 7, "/echo hi")["message"])
+    assert workflow.poll_start() is workflow
+
+    assert workflow.execute() == {"message_id": 42}
+    assert api.calls == [("sendMessage", {"chat_id": 7, "text": "You said: /echo hi"})]
