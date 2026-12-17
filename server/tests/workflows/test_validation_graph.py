@@ -22,3 +22,8 @@ def test_one_condition_with_two_terminating_branches_loads() -> None:
 
 def test_orphan_nodes_stay_allowed() -> None:
     Workflow.from_data(workflow(start(), end(), log("orphan")))
+
+
+def test_condition_to_a_missing_node_is_refused() -> None:
+    message = refused(workflow(start("if"), cond("if", "end", "ghost"), end()))
+    assert message == "node 'if' has unknown next with id 'ghost'"
