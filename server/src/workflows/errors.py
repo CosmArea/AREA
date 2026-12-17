@@ -15,6 +15,9 @@ class ParseError(Exception):
         super().__init__(*args)
         self.base = base_err
 
+    def __str__(self) -> str:
+        return f"{super().__str__()}: {self.base}"
+
 
 class WorkflowValidationError(ValueError):
     """A workflow that parses but breaks a structural rule."""
