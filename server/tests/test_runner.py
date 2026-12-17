@@ -132,3 +132,16 @@ async def test_a_running_workflow_is_not_started_again() -> None:
     await ticks(Runner(tick_seconds=0, run_timeout_seconds=5), count=4)
 
     assert len(await runs(workflow_id)) == 1
+
+
+async def test_disabled_and_broken_workflows_are_skipped_others_still_run() -> None:
+    disabled = await save(awkfl(), enabled=False)
+    broken = await save({"workflow": {}, "nodes": []})
+    healthy = await save(awkfl())
+    runner = Runner(tick_seconds=0, run_timeout_seconds=5)
+    await ticks(runner)
+
+    assert await runs(disabled) == []
+    assert await runs(broken) == []
+    assert [run.status for run in await runs(healthy)] == ["success"]
+    assert runner.loaded[broken].workflow is None
