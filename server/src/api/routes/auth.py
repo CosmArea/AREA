@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import security
+from src.api.schemas import Message, error
 from src.db.session import get_session
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -33,8 +34,8 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"  # noqa: S105 (not a password)
 
 
-@router.post("/register", status_code=201, responses={409: {"description": "Email already used"}})
-async def register(body: Credentials, session: Session) -> dict[str, str]:
+@router.post("/register", status_code=201, responses={409: error("Email already used")})
+async def register(body: Credentials, session: Session) -> Message:
     token = security.new_confirmation_token()
     # The unique index on lower(email) is the only check: a SELECT before the INSERT would let
     # two requests with the same email both pass it.
@@ -57,11 +58,11 @@ async def register(body: Credentials, session: Session) -> dict[str, str]:
 
     # No email sending yet: the confirmation token is written to the server logs.
     logger.warning("Confirmation token for %s: %s", body.email, token)
-    return {"detail": "Account created, check your email to confirm it"}
+    return Message(detail="Account created, check your email to confirm it")
 
 
-@router.post("/confirm", responses={400: {"description": "Invalid token"}})
-async def confirm(body: ConfirmBody, session: Session) -> dict[str, str]:
+@router.post("/confirm", responses={400: error("Invalid token")})
+async def confirm(body: ConfirmBody, session: Session) -> Message:
     result = await session.execute(
         text(
             "UPDATE users SET confirmed_at = now(), confirmation_token_hash = NULL "
@@ -73,14 +74,14 @@ async def confirm(body: ConfirmBody, session: Session) -> dict[str, str]:
         raise HTTPException(400, "Invalid token")
 
     await session.commit()
-    return {"detail": "Account confirmed"}
+    return Message(detail="Account confirmed")
 
 
 @router.post(
     "/login",
     responses={
-        401: {"description": "Wrong email or password"},
-        403: {"description": "Account not confirmed"},
+        401: error("Wrong email or password"),
+        403: error("Account not confirmed"),
     },
 )
 async def login(body: Credentials, session: Session) -> TokenResponse:
