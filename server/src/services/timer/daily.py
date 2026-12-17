@@ -48,6 +48,10 @@ class DailyAtEvent(WorkflowEvent[DailyAtConfig]):
         # Today's time already passed when the workflow is set up: first run is tomorrow.
         self.last_fired = local.date() if local.time() >= self.at else None
 
+    def poll(self) -> bool:
+        local = clock.now().astimezone(self.zone)
+        return local.date() != self.last_fired and local.time() >= self.at
+
 
     @classmethod
     def config_type(cls) -> type[DailyAtConfig]:
