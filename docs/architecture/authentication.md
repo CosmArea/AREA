@@ -38,3 +38,13 @@ sequenceDiagram
 | Same Argon2 check for unknown emails | Login takes the same time whether the email exists or not, so it does not reveal accounts |
 | Same 401 for unknown email and wrong password | The message does not reveal accounts either |
 | JWT (HS256), 1 hour, `sub` = user id | Stateless for the clients; secret from `JWT_SECRET`, never in the repository |
+
+## What comes next
+
+| Item | Where |
+|---|---|
+| Check the JWT on every protected route (no route needs it yet) | With the first workflow endpoints |
+| OAuth2 subscriptions, tokens refreshed before expiry | C3, [#6](https://github.com/CosmArea/AREA/issues/6) |
+| External login (Google OIDC, GitHub OAuth2), account linking | C6, [#23](https://github.com/CosmArea/AREA/issues/23) |
+| PKCE for the mobile login, redirect allow list, rate limits | SEC-AUTH, [#14](https://github.com/CosmArea/AREA/issues/14) |
+| Third-party tokens encrypted at rest | SEC-CRYPTO, [#12](https://github.com/CosmArea/AREA/issues/12) |
