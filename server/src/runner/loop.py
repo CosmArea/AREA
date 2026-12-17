@@ -86,3 +86,7 @@ class Runner:
             await store.finish_run(run_id, "failed", error=f"{type(err).__name__}: {err}")
         else:
             await store.finish_run(run_id, "success", payload=output)
+
+    async def drain(self) -> None:
+        """Waits for the runs in progress."""
+        await asyncio.gather(*self.running.values(), return_exceptions=True)
