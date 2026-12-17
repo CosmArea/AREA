@@ -125,3 +125,10 @@ async def test_a_run_past_the_timeout_is_recorded_as_failed() -> None:
 
     [run] = await runs(workflow_id)
     assert (run.status, run.error) == ("failed", "timed out after 0.05 seconds")
+
+
+async def test_a_running_workflow_is_not_started_again() -> None:
+    workflow_id = await save(awkfl("test.slow"))
+    await ticks(Runner(tick_seconds=0, run_timeout_seconds=5), count=4)
+
+    assert len(await runs(workflow_id)) == 1
