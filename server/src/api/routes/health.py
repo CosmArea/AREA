@@ -14,7 +14,7 @@ class Health(BaseModel):
 
 
 @router.get("/health")
-async def health() -> dict[str, str]:
+async def health() -> Health:
     async with engine.connect() as conn:
         await conn.execute(text("SELECT 1"))
     return {"status": "ok"}
