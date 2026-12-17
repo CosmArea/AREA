@@ -42,5 +42,16 @@ def log(id: str, next: str | None = "end") -> Node:
     return {"id": id, "type": "reaction", "reaction-type": "builtin.logs.new_message", "next": next}
 
 
+def cond(id: str, yes: str, no: str) -> Node:
+    return {
+        "id": id,
+        "type": "control",
+        "control": "if",
+        "condition": "true",
+        "next_true": yes,
+        "next_false": no,
+    }
+
+
 def workflow(*nodes: Node) -> dict[str, Any]:
     return {"workflow": {}, "nodes": list(nodes)}
