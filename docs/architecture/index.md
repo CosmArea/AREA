@@ -61,3 +61,33 @@ Docker Compose builds and runs everything (`docker compose up`):
 
 Configuration comes from the root `.env` file (template: `.env.example`): database credentials, the
 JWT signing secret, the web client's origin for CORS.
+
+## A workflow run, end to end
+
+```mermaid
+sequenceDiagram
+    participant S as Hook scheduler
+    participant W as Workflow (engine)
+    participant E as Trigger event (e.g. Timer)
+    participant R as Reaction (e.g. Discord)
+    participant DB as PostgreSQL
+
+    loop every poll interval
+        S->>W: poll_start()
+        W->>E: poll()
+        E-->>W: fired?
+    end
+    S->>W: execute()
+    W->>E: fetch_content()
+    E-->>W: event data (JSON)
+    W->>W: if / transform nodes (JSONata)
+    W->>R: execute(input)
+    R-->>W: output (JSON)
+    W-->>S: last node output
+    S->>DB: record the run (planned)
+```
+
+No client needs to be open: the scheduler runs in the server process. The engine and the Timer service
+exist (in review, [#112](https://github.com/CosmArea/AREA/pull/112) and
+[#114](https://github.com/CosmArea/AREA/pull/114)); the scheduler loop and run recording are the next
+steps.
