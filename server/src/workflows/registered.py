@@ -34,3 +34,9 @@ def configured[T: WorkflowEvent[Any] | WorkflowReaction[Any]](
 
 def load_event(start: StartControlWorkflowNode) -> WorkflowEvent[Any]:
     return configured(start.id, "event", WORKFLOW_EVENTS, start.event_type, start.config)
+
+
+def check_reactions(nodes: Mapping[str, WorkflowNode]) -> None:
+    for node in nodes.values():
+        if isinstance(node, ReactionWorkflowNode):
+            configured(node.id, "reaction", WORKFLOW_REACTIONS, node.reaction_type, node.config)
