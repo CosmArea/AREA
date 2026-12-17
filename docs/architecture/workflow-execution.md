@@ -60,3 +60,15 @@ flowchart LR
   the reaction.
 - Each event and reaction declares the keys it publishes. For the Timer: `fired_at`, `scheduled_at`,
   `interval_seconds` (every interval) and `fired_at`, `date`, `time`, `timezone` (daily).
+
+## Triggers and deduplication
+
+A trigger must not handle the same occurrence twice. Today this is per event, in memory:
+
+- **Timer, every interval:** fires once per interval; ticks missed while the server was down fire once,
+  not in a burst.
+- **Timer, daily at HH:MM:** fires once per local day, at the first poll at or after the time.
+
+Because this state is in memory, it is lost on restart. Persisting event identities (for example the
+last seen message id per workflow) is the job of C5 ([#8](https://github.com/CosmArea/AREA/issues/8),
+[#81](https://github.com/CosmArea/AREA/issues/81)).
