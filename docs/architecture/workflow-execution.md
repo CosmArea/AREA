@@ -78,7 +78,9 @@ A trigger must not handle the same occurrence twice. Today this is per event, in
   not in a burst.
 - **Timer, daily at HH:MM:** fires once per local day, at the first poll at or after the time.
 
-Because this state is in memory, it is lost on restart. Persisting event identities (for example the
+The runner keeps each loaded workflow, and so its trigger state, from one tick to the next. Because this
+state is in memory, it is lost on restart: timer triggers start counting again, which replays nothing.
+ Persisting event identities (for example the
 last seen message id per workflow) is the job of C5 ([#8](https://github.com/CosmArea/AREA/issues/8),
 [#81](https://github.com/CosmArea/AREA/issues/81)).
 
