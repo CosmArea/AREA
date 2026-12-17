@@ -58,7 +58,7 @@ async def register(body: Credentials, session: Session) -> Message:
 
     # No email sending yet: the confirmation token is written to the server logs.
     logger.warning("Confirmation token for %s: %s", body.email, token)
-    return {"detail": "Account created, check your email to confirm it"}
+    return Message(detail="Account created, check your email to confirm it")
 
 
 @router.post("/confirm", responses={400: {"description": "Invalid token"}})
