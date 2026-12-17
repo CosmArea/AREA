@@ -135,3 +135,33 @@ async def test_other_users_workflows_are_invisible(
     ).status_code == 404
     assert (await client.delete(url, headers=bob)).status_code == 404
     assert (await client.get(url, headers=alice)).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        {"Authorization": "Bearer not-a-jwt"},
+        {"Authorization": f"Bearer {security.create_access_token(uuid.uuid4())}"},
+    ],
+    ids=["no token", "garbage token", "unknown user"],
+)
+async def test_requests_without_a_valid_user_are_refused(
+    client: AsyncClient, headers: dict[str, str]
+) -> None:
+    response = await client.get("/workflows", headers=headers)
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
+
+
+async def test_unconfirmed_user_is_refused(client: AsyncClient) -> None:
+    async with session.engine.begin() as conn:
+        user_id = (
+            await conn.execute(
+                text(
+                    "INSERT INTO users (email, password_hash) VALUES ('c@example.com', 'x') RETURNING id"
+                )
+            )
+        ).scalar_one()
+    headers = {"Authorization": f"Bearer {security.create_access_token(user_id)}"}
+    assert (await client.get("/workflows", headers=headers)).status_code == 401
