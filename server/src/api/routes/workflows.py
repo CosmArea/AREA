@@ -37,3 +37,15 @@ class WorkflowSummary(BaseModel):
 
 class WorkflowOut(WorkflowSummary):
     definition: dict[str, Any]
+
+
+def check(definition: dict[str, Any]) -> None:
+    """Loads the definition in the engine, which refuses any invalid workflow."""
+    try:
+        Workflow.from_data(definition)
+    except ParseError as err:
+        raise HTTPException(400, f"Invalid workflow: {err.base}") from None
+
+
+def with_definition(sql: str) -> Any:
+    return text(sql).bindparams(bindparam("definition", type_=JSONB))
