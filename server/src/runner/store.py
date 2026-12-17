@@ -27,3 +27,22 @@ async def start_run(workflow_id: uuid.UUID) -> uuid.UUID:
         await session.commit()
         run_id: uuid.UUID = result.scalar_one()
         return run_id
+
+
+async def finish_run(
+    run_id: uuid.UUID,
+    status: Literal["success", "failed"],
+    payload: Any = None,
+    error: str | None = None,
+) -> None:
+    """Closes a run. The payload is stored as JSON, values JSON cannot hold become strings."""
+    stored = json.loads(json.dumps(payload, default=str))
+    async with SessionLocal() as session:
+        await session.execute(
+            text(
+                "UPDATE runs SET status = :status, payload = :payload, error = :error, "
+                "finished_at = now() WHERE id = :id"
+            ).bindparams(bindparam("payload", type_=JSONB(none_as_null=True))),
+            {"id": run_id, "status": status, "payload": stored, "error": error},
+        )
+        await session.commit()
