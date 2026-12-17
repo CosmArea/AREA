@@ -194,6 +194,12 @@ Reaction nodes are *always* structured as follows:
     the `reaction-type`. This doesn't mean it has no set format:
     every reaction type has its own.
 
+## Validation
+
+A workflow is checked as soon as it is loaded, before it can ever run. A workflow
+that breaks one of the rules below is refused with a message naming the node at
+fault (for example `node 'if' has unknown next with id 'ghost'`).
+
 ## Example
 
 Below is a functional example of a workflow in the `.awkfl` file format
