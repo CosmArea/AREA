@@ -27,3 +27,7 @@ def test_orphan_nodes_stay_allowed() -> None:
 def test_condition_to_a_missing_node_is_refused() -> None:
     message = refused(workflow(start("if"), cond("if", "end", "ghost"), end()))
     assert message == "node 'if' has unknown next with id 'ghost'"
+
+
+def test_next_to_a_missing_node_is_refused() -> None:
+    assert "unknown next with id 'ghost'" in refused(workflow(start("ghost"), end()))
