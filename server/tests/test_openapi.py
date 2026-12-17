@@ -45,3 +45,8 @@ def test_check_rejects_an_undocumented_status() -> None:
 def test_check_rejects_a_body_that_breaks_the_schema() -> None:
     with pytest.raises(SpecMismatchError, match="body"):
         check_response(fake("POST", "/auth/login", 401, {"error": "nope"}))
+
+
+def test_check_rejects_an_undocumented_endpoint() -> None:
+    with pytest.raises(SpecMismatchError, match="not in the OpenAPI description"):
+        check_response(fake("GET", "/nope", 200, {}))
