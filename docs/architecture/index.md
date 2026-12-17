@@ -45,7 +45,8 @@ OpenAPI document; they never talk to the database or to third-party APIs.
 | HTTP API | Accounts, workflows, service discovery, run history | `server/src/api/` |
 | Workflow engine | Parses and validates `.awkfl` files, runs nodes in order | `server/src/workflows/` |
 | Services | Actions (events) and REActions, one package per service | `server/src/services/` |
-| Hook scheduler | Polls each enabled workflow's trigger and starts a run when it fires | planned (C5, [#8](https://github.com/CosmArea/AREA/issues/8)) |
+| Runner (hook scheduler) | Polls each enabled workflow's trigger, runs the ones that fire and records each run | `server/src/runner/` ([#122](https://github.com/CosmArea/AREA/pull/122)) |
+
 | Database | Users, subscriptions, workflows, runs | `server/src/db/migrations/` |
 
 ## Containers
