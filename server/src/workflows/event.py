@@ -6,15 +6,24 @@
 ##
 
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from typing import Any
 
+from pydantic import BaseModel
 
 __all__ = ["WorkflowEvent", "WORKFLOW_EVENTS"]
 
 
-class WorkflowEvent(ABC):
+class WorkflowEvent[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
+    def __init__(self) -> None:
+        """
+        Note: the constructor for all
+        workflow reactions *must* be
+        able to take no arguments.
+        """
+        return
+
     @abstractmethod
-    def poll(self, config: Any | None = None) -> bool:
+    def poll(self) -> bool:
         """
         Polls the event to determine if
         a workflow should be triggered
@@ -26,7 +35,7 @@ class WorkflowEvent(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def fetch_content(self, config: Any | None = None) -> Any | None:
+    def fetch_content(self) -> Any | None:
         """
         Retrieves the content of the
         last triggered event (if any).
@@ -37,12 +46,24 @@ class WorkflowEvent(ABC):
         """
         raise NotImplementedError
 
-    def copy(self) -> Self:
+    def set_config(self, config: T) -> None:
         """
-        Copies the current instance
-        as a new, independent instance.
+        Sets the config of self to the
+        specified one. This method is
+        guaranteed to be called before
+        `poll` and `fetch_content`.
         """
-        return self.__class__()
+        return
+
+    @classmethod
+    def config_type(cls) -> type[T]:
+        """
+        Returns a pydantic model that describes
+        the expected config format. If the config
+        is in no particular format, overriding this
+        method is not necessary.
+        """
+        return dict  # type: ignore[return-value]
 
 
-WORKFLOW_EVENTS: dict[str, WorkflowEvent] = {}
+WORKFLOW_EVENTS: dict[str, type[WorkflowEvent[Any]]] = {}

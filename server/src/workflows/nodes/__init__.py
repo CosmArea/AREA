@@ -5,7 +5,7 @@
 ## module init file
 ##
 
-from .node import *
 from .control_node import *
+from .node import *
 from .reaction_node import *
 from .transform_node import *

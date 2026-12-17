@@ -18,20 +18,20 @@ the workflow engine.
 
 ```python
 def main() -> None:
-  # load workflow
-  with open("workflow.awkfl", "rt") as file:
-    workflow = Workflow.from_file(file)
+    # load workflow
+    with open("workflow.awkfl", "rt") as file:
+        workflow = Workflow.from_file(file)
 
-  # optional: you can dynamically create workflows and save them to files
-  workflow.to_file("workflow.out.awkfl")
+    # optional: you can dynamically create workflows and save them to files
+    workflow.to_file("workflow.out.awkfl")
 
-  # run engine loop:
-  while True:
-    time.sleep(0.1)  # limit a bit so CPU doesn't explode
+    # run engine loop:
+    while True:
+        time.sleep(0.1)  # limit a bit so CPU doesn't explode
 
-    # only execute workflow when it should
-    if workflow.poll_start() is not None:
-      workflow.execute()
+        # only execute workflow when it should
+        if workflow.poll_start() is not None:
+            workflow.execute()
 ```
 
 ## Extending the engine
@@ -45,29 +45,30 @@ Events are made of two primary components: the
 `poll()` function, as well as the `fetch_content`
 function.
 
-A working example can be found in the following
-code block:
+A very simple working example can be found
+in the following code block:
 
 ```python
 # Define your custom event
 class CustomEvent(WorkflowEvent):
-  # Events may carry internal state
-  def __init__(self) -> None:
-    self._poll_count = 0
+    # Events may carry internal state
+    def __init__(self) -> None:
+        self._poll_count = 0
 
-  def poll(self, config: Any | None = None) -> bool:
-    self._poll_count += 1  # internal state data only in poll()
-    return self._poll_count % 10 == 0  # run event every 10th poll
+    def poll(self) -> bool:
+        self._poll_count += 1
+        return self._poll_count % 10 == 0  # run event every 10th poll
 
-  def fetch_content(self, config: Any | None = None) -> Any | None:
-    return {
-      "name": "John Doe",
-      "date": "12th of November, 2026",
-      "signature": config.get("signature", "1234"),
-    }
+    def fetch_content(self) -> Any | None:
+        return {
+            "name": "John Doe",
+            "date": "12th of November, 2026",
+            "signature": config.get("signature", "1234"),
+        }
+
 
 # Register custom event in engine
-WORKFLOW_EVENTS["custom-event"] = CustomEvent()
+WORKFLOW_EVENTS["custom-event"] = CustomEvent
 ```
 
 The `poll()` function determines whether workflows
@@ -82,22 +83,124 @@ that the event should produce. This may involve
 complex external API calls, but it may also just
 return a response cached from the `poll()` function.
 
+#### Making the Event configurable
+
+The example above triggers workflows every
+10th iteration, which is a very arbitrary value.
+So let's clean our custom event up by making it
+configurable!
+
+```python
+class CustomEvent(WorkflowEvent):
+    def __init__(self) -> None:
+        self._poll_count = 0
+        self._poll_max = 10  # add state to class
+
+    def poll(self) -> bool:
+        self._poll_count += 1
+        # update condition to use _poll_max
+        return self._poll_count % self._poll_max == 0
+
+    # make it configurable by the end-user
+    def set_config(self, config: dict[str, Any]) -> None:
+        self._poll_max = config["poll_max"]
+```
+
+Users may now configure the event setting the `poll_max` field
+under the `config` object in the workflow file.
+
+#### Making the Event's configuration safe
+
+The new configuration is great if the user knows about it and
+doesn't intend to break anything, but what if `poll_max` is
+missing or the value has an unexpected type?
+
+That's where `pydantic` and their type models come into play:
+```python
+# Define the format of your config:
+from pydantic import BaseModel
+
+
+class CustomEventConfig(BaseModel):
+    poll_max: int
+
+
+# specify the format of your config as a class generic:
+class CustomEvent(WorkflowEvent[CustomEventConfig]):
+    # update your `set_config`
+    def set_config(self, config: CustomEventConfig) -> None:
+        self._poll_max = config.poll_max
+
+    # add method that specifies the type of your config (required)
+    @classmethod
+    def config_type(cls):
+        return CustomEventConfig
+```
+
+This will make the workflow engine automatically parse and validate
+the user configuration, guaranteeing it is valid at runtime, as well
+as letting the user immediately know when the expected config format
+is wrong.
+
 ### Adding Reactions
 
-Reactions are considerably
-simpler than events, since
-they can be essentially reduced
-to a single function call:
+Reactions are considerably  simpler than events, since
+they can be essentially reduced to a single method:
 
 ```python
 # Define your custom reaction
 class CustomReaction(WorkflowReaction):
-  # will be called every time the reaction
-  # gets executed in a workflow:
-  def execute(self, data: Any | None, config: Any | None = None) -> Any | None:
-    print(data)
-    return data
+    # will be called every time the reaction
+    # gets executed in a workflow
+    def execute(self, data: Any | None) -> Any | None:
+        print(data)
+        return data
 
 # Register custom reaction in engine
-WORKFLOW_REACTIONS["custom-reaction"] = CustomReaction()
+WORKFLOW_REACTIONS["custom-reaction"] = CustomReaction
+```
+
+The reaction node in the workflow will then produce an output
+with a value equal to what the execute function returns.
+
+#### Making the Reaction configurable
+
+Just like events, users may also want / need to add
+specific configuration to reactions. As such, one may
+add state to their custom reaction:
+
+```python
+class CustomReaction(WorkflowReaction):
+    def __init__(self) -> None:
+      self._prefix = "data:"  # introduce state
+  
+    def execute(self, data: Any | None) -> Any | None:
+        print(f"{self._prefix + ' ' if self._prefix else ''}{data}")
+        return data
+    
+    def set_config(self, config: dict[str, Any]) -> None:
+        self._prefix = config["prefix"]
+```
+
+#### Making the Reaction's configuration safe
+
+This, however, introduces the same type-safety concern
+the events had, in their untyped form. As such, one may add
+a format to their config in the following way:
+
+```python
+from pydantic import BaseModel
+class CustomReactionConfig(BaseModel)
+    prefix: str
+
+# add config format to class generic parameter
+class CustomReaction(WorkflowReaction[CustomReactionConfig]):
+    # update `set_config` method:
+    def set_config(self, config: CustomReactionConfig) -> None:
+        self._prefix = config.prefix
+    
+    # define config type (required)
+    @classmethod
+    def config_type(cls):
+        return CustomReactionConfig
 ```

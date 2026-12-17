@@ -5,9 +5,9 @@
 ## transform_node file
 ##
 
-from typing import Any, Self
-from .node import WorkflowNode
+from typing import Any
 
+from .node import WorkflowNode
 
 __all__ = ["TransformWorkflowNode"]
 
@@ -27,7 +27,7 @@ class TransformWorkflowNode(WorkflowNode):
         return self._transform
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> WorkflowNode:
         return cls(node_id, data["transform"], node_next)
 
     def to_data(self) -> dict[str, Any]:
