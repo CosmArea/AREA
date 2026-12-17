@@ -90,3 +90,20 @@ async def test_invalid_workflow_is_refused_and_not_saved(
     assert response.status_code == 400
     assert response.json()["detail"].startswith("Invalid workflow:")
     assert (await client.get("/workflows", headers=alice)).json() == []
+
+
+async def test_replace_disables_and_revalidates(client: AsyncClient, alice: dict[str, str]) -> None:
+    saved = (
+        await client.post("/workflows", json={"name": "A", "definition": awkfl()}, headers=alice)
+    ).json()
+    url = f"/workflows/{saved['id']}"
+
+    replaced = await client.put(
+        url, json={"name": "B", "enabled": False, "definition": awkfl()}, headers=alice
+    )
+    assert replaced.status_code == 200
+    assert (replaced.json()["name"], replaced.json()["enabled"]) == ("B", False)
+
+    broken = {"name": "C", "definition": awkfl(next_after_start="ghost")}
+    assert (await client.put(url, json=broken, headers=alice)).status_code == 400
+    assert (await client.get(url, headers=alice)).json()["name"] == "B"
