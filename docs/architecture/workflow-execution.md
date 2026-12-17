@@ -46,3 +46,17 @@ flowchart LR
     classDef transform fill:#b2f2bb,stroke:#1e1e1e,color:#1e1e1e
     classDef reaction fill:#ffec99,stroke:#1e1e1e,color:#1e1e1e
 ```
+
+## Data between nodes
+
+- Every node's output is JSON and becomes the next node's input.
+- `if` conditions and `transform` expressions are JSONata. They read the node input as `input`, and the
+  workflow variables and secrets as `variables` and `secrets`.
+- They are evaluated with the JSONata library,
+  never with Python `eval`: user expressions are data, they cannot run server code.
+- Example from the Timer end-to-end test: the start node outputs
+  `{"fired_at": ..., "date": "2026-12-21", "time": "09:30", ...}`, an `if` checks
+  `input.time < "12:00"`, and a transform builds `{"message": "Good morning, it is " & input.time}` for
+  the reaction.
+- Each event and reaction declares the keys it publishes. For the Timer: `fired_at`, `scheduled_at`,
+  `interval_seconds` (every interval) and `fired_at`, `date`, `time`, `timezone` (daily).
