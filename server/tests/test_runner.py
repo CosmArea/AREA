@@ -117,3 +117,11 @@ async def test_a_failing_reaction_records_a_failed_run() -> None:
 
     [run] = await runs(workflow_id)
     assert (run.status, run.error) == ("failed", "RuntimeError: partner API answered 503")
+
+
+async def test_a_run_past_the_timeout_is_recorded_as_failed() -> None:
+    workflow_id = await save(awkfl("test.slow"))
+    await ticks(Runner(tick_seconds=0, run_timeout_seconds=0.05))
+
+    [run] = await runs(workflow_id)
+    assert (run.status, run.error) == ("failed", "timed out after 0.05 seconds")
