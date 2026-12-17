@@ -17,3 +17,7 @@ def test_invalid_event_config_is_refused() -> None:
     message = refused(workflow(start(interval_sec="soon"), end()))
     assert message.startswith("node 'start' has an invalid config:")
     assert "interval_sec" in message
+
+
+def test_non_positive_interval_is_refused() -> None:
+    assert "greater than 0" in refused(workflow(start(interval_sec=-5), end()))
