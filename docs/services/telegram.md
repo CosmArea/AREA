@@ -65,7 +65,8 @@ Echo every message that starts with `/echo`:
     },
     {
       "id": "send", "type": "reaction", "next": "end",
-      "reaction-type": "telegram-send-message",
+      "reaction-type": "telegram.send_message",
+
       "config": {"chat_id": 123456789}
     },
     {"id": "end", "type": "control", "control": "end"}
