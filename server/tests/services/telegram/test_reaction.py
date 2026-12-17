@@ -1,15 +1,26 @@
-import pytest
+from collections.abc import Callable
 
-from src.services.telegram.client import BotBlocked
-from src.services.telegram.reaction import MAX_LENGTH, SendMessage, split_text
+import pytest
+from pydantic import ValidationError
+
+from src.services.telegram.client import BotBlocked, TelegramClient
+from src.services.telegram.reaction import MAX_LENGTH, SendMessage, SendMessageConfig, split_text
 from tests.services.telegram.fake_api import FakeBotApi, error, ok
+
+
+def sender(
+    client: Callable[[], TelegramClient | None], chat_id: int = 7, text: str | None = None
+) -> SendMessage:
+    """The reaction of one node, configured as the engine does before running it."""
+    reaction = SendMessage(client)
+    reaction.set_config(SendMessageConfig(chat_id=chat_id, text=text))
+    return reaction
 
 
 def test_sends_the_config_text() -> None:
     api = FakeBotApi(lambda method, params: ok({"message_id": 9}))
-    reaction = SendMessage(api.client)
 
-    assert reaction.execute(None, {"chat_id": 7, "text": "hello"}) == {"message_id": 9}
+    assert sender(api.client, text="hello").execute(None) == {"message_id": 9}
     assert api.calls == [("sendMessage", {"chat_id": 7, "text": "hello"})]
 
 
@@ -17,7 +28,7 @@ def test_sends_the_config_text() -> None:
 def test_sends_the_input_without_config_text(data: object) -> None:
     api = FakeBotApi(lambda method, params: ok({"message_id": 9}))
 
-    SendMessage(api.client).execute(data, {"chat_id": 7})
+    sender(api.client).execute(data)
     assert api.calls[0][1]["text"] == "from input"
 
 
@@ -26,7 +37,7 @@ def test_long_text_is_split_in_order_and_returns_the_last_id() -> None:
     api = FakeBotApi(lambda method, params: ok({"message_id": next(ids)}))
     text = "a" * MAX_LENGTH + "b" * MAX_LENGTH + "c"
 
-    assert SendMessage(api.client).execute(text, {"chat_id": 7}) == {"message_id": 3}
+    assert sender(api.client).execute(text) == {"message_id": 3}
     assert [params["text"] for _, params in api.calls] == ["a" * MAX_LENGTH, "b" * MAX_LENGTH, "c"]
 
 
@@ -39,14 +50,17 @@ def test_blocked_bot_is_not_retried() -> None:
     api = FakeBotApi(lambda method, params: error(403, "Forbidden: bot was blocked by the user"))
 
     with pytest.raises(BotBlocked):
-        SendMessage(api.client).execute("hi", {"chat_id": 7})
+        sender(api.client).execute("hi")
     assert len(api.calls) == 1
 
 
 def test_missing_chat_id_or_text_is_refused() -> None:
-    reaction = SendMessage(lambda: None)
-
-    with pytest.raises(ValueError, match="chat_id"):
-        reaction.execute("hi", {})
+    with pytest.raises(ValidationError, match="chat_id"):
+        SendMessageConfig.model_validate({})
     with pytest.raises(ValueError, match="text"):
-        reaction.execute({"other": 1}, {"chat_id": 7})
+        sender(lambda: None).execute({"other": 1})
+
+
+def test_no_token_fails_the_run() -> None:
+    with pytest.raises(RuntimeError, match="TELEGRAM_BOT_TOKEN"):
+        sender(lambda: None).execute("hi")
