@@ -61,7 +61,8 @@ Docker Compose builds and runs everything (`docker compose up`):
 | `postgres` | `postgres:16` | 5432 | Data in the `postgres_data` volume. |
 
 Configuration comes from the root `.env` file (template: `.env.example`): database credentials, the
-JWT signing secret, the web client's origin for CORS.
+JWT signing secret, the web client's origin for CORS, and the runner settings (`RUNNER_*`).
+
 
 ## A workflow run, end to end
 
