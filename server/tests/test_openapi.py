@@ -21,3 +21,13 @@ async def test_description_and_browsable_page_are_served(client: AsyncClient) ->
     assert spec.json()["info"]["title"] == "AREA"
     assert page.status_code == 200
     assert "swagger" in page.text.lower()
+
+
+async def test_mvp_endpoints_document_their_responses(client: AsyncClient) -> None:
+    paths = (await client.get("/openapi.json")).json()["paths"]
+
+    for (method, path), statuses in MVP_ERRORS.items():
+        responses = paths[path][method]["responses"]
+        assert set(responses) == statuses, (method, path)
+        for status in statuses:
+            assert "schema" in responses[status]["content"]["application/json"], (path, status)
