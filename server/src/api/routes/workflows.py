@@ -90,3 +90,23 @@ async def get_workflow(workflow_id: uuid.UUID, user: CurrentUser, session: Sessi
     if row is None:
         raise HTTPException(404, "Workflow not found")
     return WorkflowOut.model_validate(row._asdict())
+
+
+@router.put("/{workflow_id}", responses=UNAUTHORIZED | NOT_FOUND | INVALID)
+async def replace_workflow(
+    workflow_id: uuid.UUID, body: WorkflowIn, user: CurrentUser, session: Session
+) -> WorkflowOut:
+    check(body.definition)
+    result = await session.execute(
+        with_definition(
+            "UPDATE workflows SET name = :name, enabled = :enabled, definition = :definition, "
+            "updated_at = now() WHERE id = :id AND user_id = :user "
+            "RETURNING id, name, enabled, created_at, updated_at, definition"
+        ),
+        {"id": workflow_id, "user": user, **body.model_dump()},
+    )
+    row = result.first()
+    if row is None:
+        raise HTTPException(404, "Workflow not found")
+    await session.commit()
+    return WorkflowOut.model_validate(row._asdict())
