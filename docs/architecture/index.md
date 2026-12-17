@@ -91,10 +91,12 @@ sequenceDiagram
 
 ```
 
-No client needs to be open: the scheduler runs in the server process. The engine and the Timer service
-exist (in review, [#112](https://github.com/CosmArea/AREA/pull/112) and
-[#114](https://github.com/CosmArea/AREA/pull/114)); the scheduler loop and run recording are the next
-steps.
+No client needs to be open: the runner works inside the server process. The engine is merged
+([#112](https://github.com/CosmArea/AREA/pull/112)); the runner and run history
+([#122](https://github.com/CosmArea/AREA/pull/122)) and the Timer service
+([#114](https://github.com/CosmArea/AREA/pull/114)) are in review. Clients read the history with
+`GET /workflows/{id}/runs`.
+
 
 ## What exists today
 
