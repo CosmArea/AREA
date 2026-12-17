@@ -39,6 +39,9 @@ the workflow is loaded, not when it runs.
 3. **Execute.** `execute()` starts at the start node, which calls `fetch_content()` and outputs the event
    data. Each node then receives the previous node's output as its input and returns the next node id.
    The run stops at an end node, or after 1024 nodes (a guard against loops).
+4. **Record.** The runner writes a `runs` row before the first node (`running`) and closes it with
+   `success` and the last output, or `failed` and the error.
+
 
 ```mermaid
 flowchart LR
