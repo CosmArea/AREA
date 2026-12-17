@@ -72,3 +72,17 @@ A trigger must not handle the same occurrence twice. Today this is per event, in
 Because this state is in memory, it is lost on restart. Persisting event identities (for example the
 last seen message id per workflow) is the job of C5 ([#8](https://github.com/CosmArea/AREA/issues/8),
 [#81](https://github.com/CosmArea/AREA/issues/81)).
+
+## Failure semantics
+
+What the engine does today, and the decisions still open. Open decisions are listed so they get made
+once and applied everywhere, as the subject requires.
+
+| Situation | Today | Decision to take |
+|---|---|---|
+| Invalid `.awkfl` (unknown node, bad config, broken `next`) | Refused at load with `ParseError` | Keep; return the error to the web builder at save time |
+| Reaction raises (API down, token expired) | The exception stops the run | Mark the run `failed` with the error; retries with backoff are ENG-RETRY ([#19](https://github.com/CosmArea/AREA/issues/19)) |
+| JSONata expression reads a missing key | JSONata returns nothing (`undefined`) | Treat as `null`; an `if` on a missing value takes the false branch |
+| Run ends on `end` with `success: false` | Returns normally | Record the run as `failed` (the branch was an expected failure) |
+| More than 1024 nodes executed | Stops and returns the current data | Record as `failed` with a "node limit" error |
+| `variables` and `secrets` in expressions | Not yet filled from `workflow.data` and `workflow.secrets` | Fill them when workflows are stored, secrets resolved from the subscriptions |
