@@ -12,6 +12,7 @@ nav:
       - Workflow file specification: workflows/awkfl-specification.md
   - Architecture:
       - Core architecture: architecture/index.md
+      - Persistence model: architecture/persistence.md
       - Front-end technology selection: architecture/frontend-selection.md
       - Back-end technology selection: architecture/backend-selection.md
       - Persistence technology selection: architecture/persistence-selection.md
