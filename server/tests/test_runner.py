@@ -161,3 +161,17 @@ async def test_the_trigger_keeps_its_state_until_the_workflow_is_saved_again() -
         )
     await runner.tick()
     assert runner.loaded[workflow_id].workflow is not first
+
+
+async def test_a_disabled_or_deleted_workflow_is_dropped() -> None:
+    workflow_id = await save(awkfl(interval=3600))
+    runner = Runner(tick_seconds=0, run_timeout_seconds=5)
+    await runner.tick()
+    assert workflow_id in runner.loaded
+
+    async with session.engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE workflows SET enabled = false WHERE id = :id"), {"id": workflow_id}
+        )
+    await runner.tick()
+    assert workflow_id not in runner.loaded
