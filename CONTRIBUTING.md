@@ -16,7 +16,7 @@ changed in a team meeting.
 | Member | GitHub | Areas and responsibilities | Key role |
 | :--- | :--- | :--- | :--- |
 | **Mathilde** | `8kao` | Web client and workflow builder, service discovery, accessibility, asynchronous execution, health checks | Project lead, Web owner |
-| **Adrien** | `AdryzR` | Repository, CI and releases, authentication and security, documentation site | CI and Security owner |
+| **Adrien** | `AdryzR` | Repository, CI and releases, OAuth2 and external login, authentication hardening, README and documentation site | CI and Security owner |
 | **Christophe** | `Bard-Gaming` | Workflow engine, OAuth2 and token storage, connectors, encryption | Engine owner |
 | **Omar** | `OmarCodes022` | Hook scheduler, OpenAPI contract, architecture documentation | Core owner |
 | **Sejun** | `Sejnoune` | Database and local authentication, mobile client, Android APK, backups | Mobile and Database owner |
