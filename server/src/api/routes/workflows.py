@@ -75,3 +75,18 @@ async def list_workflows(user: CurrentUser, session: Session) -> list[WorkflowSu
         {"user": user},
     )
     return [WorkflowSummary.model_validate(row._asdict()) for row in result]
+
+
+@router.get("/{workflow_id}", responses=UNAUTHORIZED | NOT_FOUND)
+async def get_workflow(workflow_id: uuid.UUID, user: CurrentUser, session: Session) -> WorkflowOut:
+    result = await session.execute(
+        text(
+            "SELECT id, name, enabled, created_at, updated_at, definition FROM workflows "
+            "WHERE id = :id AND user_id = :user"
+        ),
+        {"id": workflow_id, "user": user},
+    )
+    row = result.first()
+    if row is None:
+        raise HTTPException(404, "Workflow not found")
+    return WorkflowOut.model_validate(row._asdict())
