@@ -18,3 +18,11 @@ DOC_PATHS = {app.openapi_url, app.docs_url, app.redoc_url, app.swagger_ui_oauth2
 
 class SpecMismatchError(AssertionError):
     pass
+
+
+def find_operation(spec: dict[str, Any], method: str, path: str) -> dict[str, Any]:
+    for template, operations in spec["paths"].items():
+        pattern = "^" + re.sub(r"\{[^/]+\}", "[^/]+", template) + "$"
+        if re.match(pattern, path) and method in operations:
+            return operations[method]  # type: ignore[no-any-return]
+    raise SpecMismatchError(f"{method.upper()} {path} is not in the OpenAPI description")
