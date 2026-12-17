@@ -96,6 +96,7 @@ once and applied everywhere, as the subject requires.
 | Trigger due while the workflow still runs | Not polled until the run ends | Keep: never two runs of one workflow at once |
 
 | JSONata expression reads a missing key | JSONata returns nothing (`undefined`) | Treat as `null`; an `if` on a missing value takes the false branch |
-| Run ends on `end` with `success: false` | Returns normally | Record the run as `failed` (the branch was an expected failure) |
+| Run ends on `end` with `success: false` | Recorded `success`: the engine does not yet report which end node was reached | Record the run as `failed` (the branch was an expected failure) |
+
 | More than 1024 nodes executed | Stops and returns the current data | Record as `failed` with a "node limit" error |
 | `variables` and `secrets` in expressions | Not yet filled from `workflow.data` and `workflow.secrets` | Fill them when workflows are stored, secrets resolved from the subscriptions |
