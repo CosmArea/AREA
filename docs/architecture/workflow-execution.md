@@ -21,3 +21,28 @@ Workflows section; how to add an event or a reaction type is in the engine guide
 
 Event and reaction configs are Pydantic models (`config_type()`), so a wrong parameter is rejected when
 the workflow is loaded, not when it runs.
+
+## Lifecycle of a run
+
+1. **Load.** `Workflow.from_data()` parses the nodes, checks that ids are unique, that there is exactly one
+   start node and that every `next` points to an existing node, then builds the trigger event from the
+   start node's `event-type` and `config`. Any error raises `ParseError`: the workflow is refused.
+2. **Poll.** The scheduler calls `poll_start()` on every enabled workflow. It returns the workflow when
+   its event fired, `None` otherwise. Events keep their own state between polls (for example, the
+   Timer remembers its last run).
+3. **Execute.** `execute()` starts at the start node, which calls `fetch_content()` and outputs the event
+   data. Each node then receives the previous node's output as its input and returns the next node id.
+   The run stops at an end node, or after 1024 nodes (a guard against loops).
+
+```mermaid
+flowchart LR
+    start(("start<br>fetch_content()")):::control --> cond(("if<br>JSONata")):::control
+    cond -->|true| transform{"transform<br>JSONata"}:::transform
+    cond -->|false| fail(("end<br>success: false")):::control
+    transform --> reaction("reaction<br>execute(input)"):::reaction
+    reaction --> ok(("end<br>success: true")):::control
+
+    classDef control fill:#ffc9c9,stroke:#1e1e1e,color:#1e1e1e
+    classDef transform fill:#b2f2bb,stroke:#1e1e1e,color:#1e1e1e
+    classDef reaction fill:#ffec99,stroke:#1e1e1e,color:#1e1e1e
+```
