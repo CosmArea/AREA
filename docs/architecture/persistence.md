@@ -73,3 +73,14 @@ erDiagram
   This is the base for account deletion (SEC-GDPR, [#16](https://github.com/CosmArea/AREA/issues/16)).
 - **JSONB** for parameters and run payloads: their shape depends on the service, and the server
   validates them with Pydantic models before writing.
+
+## Known gaps
+
+These are known and scheduled, not oversights:
+
+| Gap | Why it matters | Planned fix |
+|---|---|---|
+| `workflows` stores one action and one reaction | The workflow model is an `.awkfl` graph (conditions, several reactions) | Store the `.awkfl` document as JSONB, with the trigger type in its own column for the scheduler |
+| `subscriptions` tokens are stored in clear | A database dump would expose every user's third-party access | Authenticated encryption, key outside the database (SEC-CRYPTO, [#12](https://github.com/CosmArea/AREA/issues/12)) |
+| No table for already-seen events | A restart could make a trigger handle the same event again | Event identity store for deduplication (C5, [#81](https://github.com/CosmArea/AREA/issues/81)) |
+| `runs` holds one payload, not per-node data | Run history should show what each node did | Per-node records when run history is built |
