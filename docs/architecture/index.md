@@ -102,7 +102,8 @@ No client needs to be open: the runner works inside the server process. The engi
 
 | Part | State |
 |---|---|
-| Docker Compose, CI lint, docs site | Merged |
+| Docker Compose, CI (lint, tests, build, `ci-ok` gate), docs site | Merged |
+
 | Database schema and migration runner | Merged |
 | Local accounts: register, confirm, login | Merged |
 | OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
