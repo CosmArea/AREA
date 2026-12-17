@@ -21,3 +21,26 @@ def registries(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setitem(WORKFLOW_EVENTS, name, event)
     for name, reaction in reactions.items():
         monkeypatch.setitem(WORKFLOW_REACTIONS, name, reaction)
+
+
+def start(next: str = "end", **config: Any) -> Node:
+    return {
+        "id": "start",
+        "type": "control",
+        "control": "start",
+        "event-type": "builtin.time.interval_elapsed",
+        "config": {"interval_sec": 60, **config},
+        "next": next,
+    }
+
+
+def end(id: str = "end") -> Node:
+    return {"id": id, "type": "control", "control": "end"}
+
+
+def log(id: str, next: str | None = "end") -> Node:
+    return {"id": id, "type": "reaction", "reaction-type": "builtin.logs.new_message", "next": next}
+
+
+def workflow(*nodes: Node) -> dict[str, Any]:
+    return {"workflow": {}, "nodes": list(nodes)}
