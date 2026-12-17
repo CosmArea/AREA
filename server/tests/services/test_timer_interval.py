@@ -41,3 +41,11 @@ def test_missed_ticks_fire_once_not_in_a_burst(fake_clock: FakeClock) -> None:
     assert not event.poll()
     fake_clock.advance(minutes=30)
     assert event.poll()
+
+
+@pytest.mark.parametrize(
+    "config", [{"every": 0, "unit": "minutes"}, {"every": 5, "unit": "days"}, {"unit": "hours"}]
+)
+def test_rejects_invalid_config(config: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        EveryIntervalConfig.model_validate(config)
