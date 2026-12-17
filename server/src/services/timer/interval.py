@@ -20,3 +20,17 @@ __all__ = ["EveryIntervalConfig", "EveryIntervalEvent"]
 class EveryIntervalConfig(BaseModel):
     every: int = Field(ge=1, le=10_000)
     unit: Literal["minutes", "hours"]
+
+
+class EveryIntervalEvent(WorkflowEvent[EveryIntervalConfig]):
+    """Fires once per elapsed interval. Missed ticks (server down) fire once, not in a burst."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.interval = timedelta(minutes=1)
+        self.next_at: datetime = clock.now() + self.interval
+
+
+    @classmethod
+    def config_type(cls) -> type[EveryIntervalConfig]:
+        return EveryIntervalConfig
