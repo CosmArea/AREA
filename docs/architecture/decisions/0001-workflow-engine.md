@@ -84,3 +84,13 @@ Accepted:
   of one action and one reaction.
 - **Each node type is a class in a registry**, which is the base for extensible connectors (ENG-EXT)
   and for `about.json`, generated from the registries.
+
+## Under the rejected options
+
+- **A (fixed rows):** a workflow would be "when X, do Y". The MVP condition and the 4-reaction demo would
+  be impossible without a second model on top, so we would end up building B later anyway.
+- **C (embedded engine):** our server would forward to an n8n or Node-RED instance, and the web builder
+  would either embed their editor or translate to their format. Accounts, credentials and history
+  would live in two places, and the defense would explain their engine rather than ours.
+- **D (user code):** each workflow would be a script run in a sandbox. The builder would be a code
+  editor, and nothing could be checked before the first run.
