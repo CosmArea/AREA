@@ -25,8 +25,12 @@ the workflow is loaded, not when it runs.
 ## Lifecycle of a run
 
 1. **Load.** `Workflow.from_data()` parses the nodes, checks that ids are unique, that there is exactly one
-   start node and that every `next` points to an existing node, then builds the trigger event from the
-   start node's `event-type` and `config`. Any error raises `ParseError`: the workflow is refused.
+   start node, and then the structural rules: every link exists, nothing points to the start node, no
+   loop, branches never merge, at most one condition, and every event and reaction type is registered
+   with a valid config ([#117](https://github.com/CosmArea/AREA/pull/117)). Any error raises
+   `ParseError`: the workflow is refused. The API runs the same load on save, so a broken workflow is
+   never stored ([#121](https://github.com/CosmArea/AREA/pull/121)).
+
 2. **Poll.** The scheduler calls `poll_start()` on every enabled workflow. It returns the workflow when
    its event fired, `None` otherwise. Events keep their own state between polls (for example, the
    Timer remembers its last run).
