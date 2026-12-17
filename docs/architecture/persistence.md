@@ -15,7 +15,7 @@ erDiagram
     users ||--o{ subscriptions : has
     services ||--o{ subscriptions : "is subscribed through"
     users ||--o{ workflows : owns
-    services ||--o{ workflows : "action / reaction"
+
     workflows ||--o{ runs : produces
 
     users {
