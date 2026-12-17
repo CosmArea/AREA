@@ -41,6 +41,13 @@ class DailyAtEvent(WorkflowEvent[DailyAtConfig]):
         self.zone = ZoneInfo("UTC")
         self.last_fired: dt.date | None = None
 
+    def set_config(self, config: DailyAtConfig) -> None:
+        self.at = config.time.replace(second=0, microsecond=0, tzinfo=None)
+        self.zone = ZoneInfo(config.timezone)
+        local = clock.now().astimezone(self.zone)
+        # Today's time already passed when the workflow is set up: first run is tomorrow.
+        self.last_fired = local.date() if local.time() >= self.at else None
+
 
     @classmethod
     def config_type(cls) -> type[DailyAtConfig]:
