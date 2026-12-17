@@ -89,7 +89,8 @@ once and applied everywhere, as the subject requires.
 
 | Situation | Today | Decision to take |
 |---|---|---|
-| Invalid `.awkfl` (unknown node, bad config, broken `next`) | Refused at load with `ParseError` | Keep; return the error to the web builder at save time |
+| Invalid `.awkfl` (unknown node, bad config, broken `next`, loop, two conditions) | Refused at save: `400 Invalid workflow: <reason>` naming the node | Done ([#117](https://github.com/CosmArea/AREA/pull/117), [#121](https://github.com/CosmArea/AREA/pull/121)); show it next to the node in the builder |
+
 | Reaction raises (API down, token expired) | The exception stops the run | Mark the run `failed` with the error; retries with backoff are ENG-RETRY ([#19](https://github.com/CosmArea/AREA/issues/19)) |
 | JSONata expression reads a missing key | JSONata returns nothing (`undefined`) | Treat as `null`; an `if` on a missing value takes the false branch |
 | Run ends on `end` with `success: false` | Returns normally | Record the run as `failed` (the branch was an expected failure) |
