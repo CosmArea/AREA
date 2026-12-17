@@ -30,3 +30,18 @@ class DailyAtConfig(BaseModel):
         except (ZoneInfoNotFoundError, ValueError) as error:
             raise ValueError(f"unknown timezone: {value}") from error
         return value
+
+
+class DailyAtEvent(WorkflowEvent[DailyAtConfig]):
+    """Fires once per local day, at the first poll at or after the configured time."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.at = dt.time(0, 0)
+        self.zone = ZoneInfo("UTC")
+        self.last_fired: dt.date | None = None
+
+
+    @classmethod
+    def config_type(cls) -> type[DailyAtConfig]:
+        return DailyAtConfig
