@@ -59,7 +59,8 @@ Echo every message that starts with `/echo`:
   "nodes": [
     {
       "id": "start", "type": "control", "control": "start", "next": "send",
-      "event-type": "telegram-message-received",
+      "event-type": "telegram.message_received",
+
       "config": {"chat_id": 123456789, "filter": "/echo"}
     },
     {
