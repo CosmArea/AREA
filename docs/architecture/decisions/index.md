@@ -30,3 +30,9 @@ Each record is one file, `NNNN-short-title.md`, numbered in order, with these se
 | Under the rejected options | How the product would look with each rejected option |
 
 A superseded record is never deleted: its status points to the record that replaces it.
+
+## Records
+
+| ADR | Title | Status |
+|---|---|---|
+| [ADR-0001](0001-workflow-engine.md) | Workflows as a node graph run by our own engine | Accepted |
