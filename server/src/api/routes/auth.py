@@ -61,8 +61,8 @@ async def register(body: Credentials, session: Session) -> Message:
     return Message(detail="Account created, check your email to confirm it")
 
 
-@router.post("/confirm", responses={400: {"description": "Invalid token"}})
-async def confirm(body: ConfirmBody, session: Session) -> dict[str, str]:
+@router.post("/confirm", responses={400: error("Invalid token")})
+async def confirm(body: ConfirmBody, session: Session) -> Message:
     result = await session.execute(
         text(
             "UPDATE users SET confirmed_at = now(), confirmation_token_hash = NULL "
