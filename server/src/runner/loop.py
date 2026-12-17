@@ -46,3 +46,28 @@ class Runner:
             self.loaded[row.id] = Loaded(row.updated_at, workflow)
         for gone in self.loaded.keys() - {row.id for row in rows}:
             del self.loaded[gone]
+
+
+    def forget(self, workflow_id: uuid.UUID) -> Callable[[asyncio.Task[None]], None]:
+        def done(_: asyncio.Task[None]) -> None:
+            self.running.pop(workflow_id, None)
+
+        return done
+
+    async def run(self, workflow_id: uuid.UUID, workflow: Workflow) -> None:
+        """Runs a workflow once and records the run, whatever happens."""
+        try:
+            run_id = await store.start_run(workflow_id)
+        except Exception:
+            log.exception("could not record a run of workflow %s", workflow_id)
+            return
+        try:
+            output = await asyncio.wait_for(workflow.execute_async(), self.run_timeout_seconds)
+        except TimeoutError:
+            error = f"timed out after {self.run_timeout_seconds:g} seconds"
+            await store.finish_run(run_id, "failed", error=error)
+        except Exception as err:
+            log.warning("run %s of workflow %s failed: %r", run_id, workflow_id, err)
+            await store.finish_run(run_id, "failed", error=f"{type(err).__name__}: {err}")
+        else:
+            await store.finish_run(run_id, "success", payload=output)
