@@ -37,3 +37,10 @@ def test_link_to_the_start_node_is_refused() -> None:
     assert (
         refused(workflow(start("r1"), log("r1", "start"))) == "node 'r1' points to the start node"
     )
+
+
+@pytest.mark.parametrize(
+    "node", [log("r1", None), {"id": "t", "type": "transform", "transform": "1"}]
+)
+def test_node_without_next_is_refused(node: dict[str, Any]) -> None:
+    assert refused(workflow(start(node["id"]), node)).endswith("has no next node")
