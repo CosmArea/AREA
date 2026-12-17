@@ -19,3 +19,15 @@ def test_does_not_fire_before_the_interval(fake_clock: FakeClock) -> None:
     event = make(5, "minutes")
     fake_clock.advance(minutes=4, seconds=59)
     assert not event.poll()
+
+
+def test_fires_once_per_interval(fake_clock: FakeClock) -> None:
+    event = make(5, "minutes")
+    fake_clock.advance(minutes=5)
+    assert event.poll()
+    content = event.fetch_content()
+    assert content["fired_at"] == "2026-12-21T08:05:00+00:00"
+    assert content["interval_seconds"] == 300
+    assert not event.poll()
+    fake_clock.advance(minutes=5)
+    assert event.poll()
