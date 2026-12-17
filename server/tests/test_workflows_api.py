@@ -117,3 +117,21 @@ async def test_delete(client: AsyncClient, alice: dict[str, str]) -> None:
     assert (await client.delete(url, headers=alice)).status_code == 204
     assert (await client.get(url, headers=alice)).status_code == 404
     assert (await client.delete(url, headers=alice)).status_code == 404
+
+
+async def test_other_users_workflows_are_invisible(
+    client: AsyncClient, alice: dict[str, str]
+) -> None:
+    saved = (
+        await client.post("/workflows", json={"name": "A", "definition": awkfl()}, headers=alice)
+    ).json()
+    bob = await confirmed_user("bob@example.com")
+    url = f"/workflows/{saved['id']}"
+
+    assert (await client.get("/workflows", headers=bob)).json() == []
+    assert (await client.get(url, headers=bob)).status_code == 404
+    assert (
+        await client.put(url, json={"name": "X", "definition": awkfl()}, headers=bob)
+    ).status_code == 404
+    assert (await client.delete(url, headers=bob)).status_code == 404
+    assert (await client.get(url, headers=alice)).status_code == 200
