@@ -12,3 +12,9 @@ from .conftest import cond, end, log, refused, start, workflow
 def test_linear_workflow_with_four_reactions_loads() -> None:
     nodes = [log(f"r{i}", f"r{i + 1}") for i in range(1, 4)] + [log("r4")]
     Workflow.from_data(workflow(start("r1"), *nodes, end()))
+
+
+def test_one_condition_with_two_terminating_branches_loads() -> None:
+    Workflow.from_data(
+        workflow(start("if"), cond("if", "yes", "no"), log("yes", "ok"), end("ok"), end("no"))
+    )
