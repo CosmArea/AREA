@@ -55,3 +55,10 @@ def cond(id: str, yes: str, no: str) -> Node:
 
 def workflow(*nodes: Node) -> dict[str, Any]:
     return {"workflow": {}, "nodes": list(nodes)}
+
+
+def refused(data: dict[str, Any]) -> str:
+    with pytest.raises(ParseError) as info:
+        Workflow.from_data(data)
+    assert isinstance(info.value.base, WorkflowValidationError)
+    return str(info.value.base)
