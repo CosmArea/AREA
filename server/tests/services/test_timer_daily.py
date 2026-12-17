@@ -38,3 +38,10 @@ def test_fires_again_the_next_day(fake_clock: FakeClock) -> None:
     event.fetch_content()
     fake_clock.advance(days=1)
     assert event.poll()
+
+
+def test_time_already_passed_at_setup_waits_for_tomorrow(fake_clock: FakeClock) -> None:
+    event = make("07:00")
+    assert not event.poll()
+    fake_clock.advance(hours=23)
+    assert event.poll()
