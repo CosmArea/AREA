@@ -49,3 +49,8 @@ def test_node_without_next_is_refused(node: dict[str, Any]) -> None:
 def test_loop_is_refused() -> None:
     message = refused(workflow(start("a"), log("a", "b"), log("b", "a")))
     assert message == "node 'a' is reached more than once (loop or merging branches)"
+
+
+def test_merging_branches_are_refused() -> None:
+    message = refused(workflow(start("if"), cond("if", "end", "end"), end()))
+    assert "'end' is reached more than once" in message
