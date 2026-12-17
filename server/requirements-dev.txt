@@ -8,6 +8,7 @@ jsonschema==4.26.0
 types-jsonschema==4.26.0.20261006
 
 # transitive dependencies of the tools above
+attrs==26.1.0
 certifi==2026.11.20
 httpcore==1.0.9
 iniconfig==2.3.1
