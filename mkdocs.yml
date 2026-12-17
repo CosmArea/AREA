@@ -18,6 +18,9 @@ nav:
       - Front-end technology selection: architecture/frontend-selection.md
       - Back-end technology selection: architecture/backend-selection.md
       - Persistence technology selection: architecture/persistence-selection.md
+      - Architecture decisions:
+          - architecture/decisions/index.md
+          - "ADR-0001: Workflow engine": architecture/decisions/0001-workflow-engine.md
   - Contributing:
       - Pull requests: contributing/pull-requests.md
       - Writing documentation: contributing/documentation.md
