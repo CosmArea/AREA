@@ -60,3 +60,16 @@ erDiagram
         timestamptz finished_at
     }
 ```
+
+## Design choices
+
+- **UUID keys** for everything a client can reference (users, subscriptions, workflows, runs), so ids
+  cannot be guessed or counted. `services` keeps a small integer key: it is a fixed catalogue.
+- **Email uniqueness** is a unique index on `lower(email)`. Registration relies on it alone: a
+  `SELECT` before the `INSERT` would let two simultaneous requests both pass.
+- **No secret stored in clear by the server itself:** passwords are Argon2 hashes, and the confirmation
+  token is stored as a SHA-256 hash (a leaked database row cannot confirm an account).
+- **Cascading deletes** from `users`: deleting an account removes its subscriptions, workflows and runs.
+  This is the base for account deletion (SEC-GDPR, [#16](https://github.com/CosmArea/AREA/issues/16)).
+- **JSONB** for parameters and run payloads: their shape depends on the service, and the server
+  validates them with Pydantic models before writing.
