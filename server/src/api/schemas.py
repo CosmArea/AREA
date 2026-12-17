@@ -9,3 +9,8 @@ class Message(BaseModel):
     """A short human-readable message. Errors raised with HTTPException have this shape too."""
 
     detail: str
+
+
+def error(description: str) -> dict[str, Any]:
+    """One documented error response, for a route's `responses`."""
+    return {"model": Message, "description": description}
