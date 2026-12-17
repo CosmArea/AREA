@@ -72,7 +72,7 @@ flowchart LR
 
 ## Triggers and deduplication
 
-A trigger must not handle the same occurrence twice. Today this is per event, in memory:
+A trigger must not handle the same occurrence twice. Timers do it in memory:
 
 - **Timer, every interval:** fires once per interval; ticks missed while the server was down fire once,
   not in a burst.
@@ -80,8 +80,10 @@ A trigger must not handle the same occurrence twice. Today this is per event, in
 
 The runner keeps each loaded workflow, and so its trigger state, from one tick to the next. Because this
 state is in memory, it is lost on restart: timer triggers start counting again, which replays nothing.
-Persisting event identities (for example the
-last seen message id per workflow) is the job of C5 ([#8](https://github.com/CosmArea/AREA/issues/8),
+
+Triggers that read a partner's events can be handed the same event again (Telegram, when the worker
+stopped before saving its offset). They give each event a key, and the runner runs the workflow only if
+it can claim that key in the database: see [Event deduplication](event-deduplication.md) (C5,
 [#81](https://github.com/CosmArea/AREA/issues/81)).
 
 ## Failure semantics

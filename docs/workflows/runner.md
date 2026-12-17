@@ -51,8 +51,10 @@ Trigger state lives in memory. After a restart, every workflow is loaded fresh:
 
 - **Timer triggers** start counting from the restart, so a tick missed while the server was down is not
   replayed.
-- **Triggers that read a partner's events** (messages, issues) must not handle the same event twice
-  after a restart. They need each event's identity stored in the database: that is #81.
+- **Triggers that read a partner's events** (messages, issues) give each event a key (`event_key()`).
+  The runner claims it in the `handled_events` table before running the workflow, so an event handed
+  over again, after a restart or by a second runner, is skipped. Keys are purged after 30 days. See
+  [Event deduplication](../architecture/event-deduplication.md).
 
 ## Settings
 
