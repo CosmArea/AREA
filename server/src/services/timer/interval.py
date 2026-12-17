@@ -34,6 +34,9 @@ class EveryIntervalEvent(WorkflowEvent[EveryIntervalConfig]):
         self.interval = timedelta(**{config.unit: config.every})
         self.next_at = clock.now() + self.interval
 
+    def poll(self) -> bool:
+        return clock.now() >= self.next_at
+
 
     @classmethod
     def config_type(cls) -> type[EveryIntervalConfig]:
