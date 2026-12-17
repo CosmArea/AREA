@@ -14,3 +14,19 @@ Write a record when a choice:
 
 Technology selections (front end, back end, persistence) already have their own pages under
 Architecture.
+
+## Format
+
+Each record is one file, `NNNN-short-title.md`, numbered in order, with these sections:
+
+| Section | Content |
+|---|---|
+| Status table | `Proposed`, `Accepted`, `Superseded by ADR-NNNN` or `Rejected`, with the date and where it was decided |
+| Why a record | What makes this choice significant |
+| Context | The need and the constraints, including the subject's rules |
+| Options | The real alternatives, each judged for this project, not in general |
+| Decision | What we chose and why |
+| Consequences | What we accept, good and bad, and the follow-up work |
+| Under the rejected options | How the product would look with each rejected option |
+
+A superseded record is never deleted: its status points to the record that replaces it.
