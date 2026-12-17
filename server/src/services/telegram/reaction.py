@@ -12,6 +12,7 @@ into 4096-character parts, sent in order. The published message_id is the last p
 Published key: message_id.
 """
 
+import functools
 import logging
 from collections.abc import Callable
 from typing import Any
@@ -24,6 +25,12 @@ from src.workflows.reaction import WorkflowReaction
 logger = logging.getLogger(__name__)
 
 MAX_LENGTH = 4096
+
+
+@functools.cache
+def shared_client() -> TelegramClient | None:
+    """One client for every run: the engine builds a new reaction for each run."""
+    return client_from_env()
 
 
 class SendMessageConfig(BaseModel):
