@@ -52,3 +52,19 @@ def reachable(nodes: Mapping[str, WorkflowNode], start: str) -> list[WorkflowNod
         seen.append(node)
         pending.extend(links(node))
     return seen
+
+
+def validate_graph(nodes: Mapping[str, WorkflowNode], start: StartControlWorkflowNode) -> None:
+    """
+    Checks the structural rules of a workflow: every link exists, every
+    node but end and if has a next node, nothing points to the start node,
+    the nodes run form a tree (no loop, branches never merge) and it holds
+    at most one condition, so conditions are never nested.
+    """
+    check_links(nodes)
+    conditions = [n.id for n in reachable(nodes, start.id) if isinstance(n, IfControlWorkflowNode)]
+    if len(conditions) > 1:
+        raise WorkflowValidationError(
+            f"a workflow holds at most one condition, found {len(conditions)}: "
+            + ", ".join(conditions)
+        )
