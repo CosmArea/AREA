@@ -14,6 +14,7 @@ nav:
       - Front-end technology selection: architecture/frontend-selection.md
       - Back-end technology selection: architecture/backend-selection.md
       - Persistence technology selection: architecture/persistence-selection.md
+      - API contract (OpenAPI): architecture/api-contract.md
   - Contributing:
       - Pull requests: contributing/pull-requests.md
       - Writing documentation: contributing/documentation.md
