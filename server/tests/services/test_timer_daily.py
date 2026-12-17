@@ -54,3 +54,9 @@ def test_uses_the_configured_timezone(fake_clock: FakeClock) -> None:
     fake_clock.advance(minutes=15)
     assert event.poll()
     assert event.fetch_content()["fired_at"] == "2026-12-21T09:15:00+01:00"
+
+
+def test_ignores_an_offset_in_the_time(fake_clock: FakeClock) -> None:
+    event = make("09:30+05:00")
+    fake_clock.advance(hours=1, minutes=30)
+    assert event.poll()
