@@ -17,4 +17,4 @@ class Health(BaseModel):
 async def health() -> Health:
     async with engine.connect() as conn:
         await conn.execute(text("SELECT 1"))
-    return {"status": "ok"}
+    return Health(status="ok")
