@@ -111,5 +111,8 @@ No client needs to be open: the runner works inside the server process. The engi
 | Workflow validation when loaded | In review ([#117](https://github.com/CosmArea/AREA/pull/117)) |
 
 | Timer service | In review ([#114](https://github.com/CosmArea/AREA/pull/114)) |
-| Hook scheduler, service discovery, OAuth2 subscriptions | Planned for the MVP |
+| Workflow API: save, list, read, replace, delete | In review ([#121](https://github.com/CosmArea/AREA/pull/121)) |
+| Runner and run history | In review ([#122](https://github.com/CosmArea/AREA/pull/122)) |
+| Service discovery, OAuth2 subscriptions, event deduplication | Planned for the MVP |
+
 | Web and mobile clients beyond the templates | Planned for the MVP |
