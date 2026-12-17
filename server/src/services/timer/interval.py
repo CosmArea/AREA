@@ -30,6 +30,10 @@ class EveryIntervalEvent(WorkflowEvent[EveryIntervalConfig]):
         self.interval = timedelta(minutes=1)
         self.next_at: datetime = clock.now() + self.interval
 
+    def set_config(self, config: EveryIntervalConfig) -> None:
+        self.interval = timedelta(**{config.unit: config.every})
+        self.next_at = clock.now() + self.interval
+
 
     @classmethod
     def config_type(cls) -> type[EveryIntervalConfig]:
