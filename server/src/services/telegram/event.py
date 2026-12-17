@@ -11,7 +11,6 @@ evaluated.
 """
 
 import queue
-import threading
 from typing import Any
 
 from pydantic import BaseModel
@@ -19,10 +18,6 @@ from pydantic import BaseModel
 from src.services.telegram.broker import Broker, Message
 from src.services.telegram.broker import broker as default_broker
 from src.workflows.event import WorkflowEvent
-
-# One subscription per (chat, filter): two workflows listening to the same chat with the same
-# filter share it, because the engine polls one shared event instance for every workflow.
-Key = tuple[int, str]
 
 
 def matches(text: str, filter_: str) -> bool:
@@ -40,39 +35,34 @@ class MessageReceivedConfig(BaseModel):
     filter: str = ""
 
 
-def parse_config(config: Any | None) -> Key:
-    if not isinstance(config, dict) or "chat_id" not in config:
-        raise ValueError("telegram-message-received needs a 'chat_id' in its config")
-    return int(config["chat_id"]), str(config.get("filter") or "")
+class MessageReceived(WorkflowEvent[MessageReceivedConfig]):
+    """One instance per workflow: it holds that workflow's subscription to its chat."""
 
-
-class MessageReceived(WorkflowEvent):
     def __init__(self, broker: Broker = default_broker) -> None:
+        super().__init__()
         self._broker = broker
-        self._lock = threading.Lock()
-        self._queues: dict[Key, queue.Queue[Message]] = {}
-        self._pending: dict[Key, Message] = {}
+        self._filter = ""
+        self._queue: queue.Queue[Message] | None = None
+        self._pending: Message | None = None
 
-    def poll(self, config: Any | None = None) -> bool:
-        key = parse_config(config)
-        with self._lock:
-            if key not in self._queues:
-                self._queues[key] = self._broker.subscribe(key[0])
-            q = self._queues[key]
+    def set_config(self, config: MessageReceivedConfig) -> None:
+        self._filter = config.filter
+        self._queue = self._broker.subscribe(config.chat_id)
+
+    def poll(self) -> bool:
+        if self._queue is None:
+            return False
         while True:
             try:
-                message = q.get_nowait()
+                message = self._queue.get_nowait()
             except queue.Empty:
                 return False
-            if matches(message.get("text", ""), key[1]):
-                with self._lock:
-                    self._pending[key] = message
+            if matches(message.get("text", ""), self._filter):
+                self._pending = message
                 return True
 
-    def fetch_content(self, config: Any | None = None) -> Any | None:
-        key = parse_config(config)
-        with self._lock:
-            message = self._pending.pop(key, None)
+    def fetch_content(self) -> dict[str, Any] | None:
+        message, self._pending = self._pending, None
         if message is None:
             return None
         return {
@@ -82,5 +72,6 @@ class MessageReceived(WorkflowEvent):
             "date": message["date"],
         }
 
-    def copy(self) -> MessageReceived:
-        return MessageReceived(self._broker)
+    @classmethod
+    def config_type(cls) -> type[MessageReceivedConfig]:
+        return MessageReceivedConfig
