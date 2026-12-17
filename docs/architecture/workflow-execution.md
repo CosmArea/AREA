@@ -31,9 +31,11 @@ the workflow is loaded, not when it runs.
    `ParseError`: the workflow is refused. The API runs the same load on save, so a broken workflow is
    never stored ([#121](https://github.com/CosmArea/AREA/pull/121)).
 
-2. **Poll.** The scheduler calls `poll_start()` on every enabled workflow. It returns the workflow when
-   its event fired, `None` otherwise. Events keep their own state between polls (for example, the
-   Timer remembers its last run).
+2. **Poll.** Every `RUNNER_TICK_SECONDS`, the runner calls `poll_start()` on every enabled workflow that
+   is not already running. It returns the workflow when its event fired, `None` otherwise. Events keep
+   their own state between polls (for example, the Timer remembers its last run): the runner reloads a
+   workflow only when it is saved again ([#122](https://github.com/CosmArea/AREA/pull/122)).
+
 3. **Execute.** `execute()` starts at the start node, which calls `fetch_content()` and outputs the event
    data. Each node then receives the previous node's output as its input and returns the next node id.
    The run stops at an end node, or after 1024 nodes (a guard against loops).
