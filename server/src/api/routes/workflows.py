@@ -64,3 +64,14 @@ async def create_workflow(body: WorkflowIn, user: CurrentUser, session: Session)
     )
     await session.commit()
     return WorkflowOut.model_validate(result.one()._asdict())
+
+
+@router.get("", responses=UNAUTHORIZED)
+async def list_workflows(user: CurrentUser, session: Session) -> list[WorkflowSummary]:
+    result = await session.execute(
+        text(
+            "SELECT id, name, enabled, created_at, updated_at FROM workflows WHERE user_id = :user ORDER BY created_at"
+        ),
+        {"user": user},
+    )
+    return [WorkflowSummary.model_validate(row._asdict()) for row in result]
