@@ -8,9 +8,10 @@ your .env (PG_HOST=localhost). In CI, a postgres service container provides it.
 from collections.abc import AsyncIterator
 
 import pytest
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 
 from src.api.main import app
+from tests.openapi_check import check_response
 
 
 @pytest.fixture
@@ -20,5 +21,13 @@ def anyio_backend() -> str:
 
 @pytest.fixture
 async def client() -> AsyncIterator[AsyncClient]:
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+    async def conforms(response: Response) -> None:
+        await response.aread()
+        check_response(response)
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        event_hooks={"response": [conforms]},
+    ) as client:
         yield client
