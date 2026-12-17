@@ -47,3 +47,17 @@ OpenAPI document; they never talk to the database or to third-party APIs.
 | Services | Actions (events) and REActions, one package per service | `server/src/services/` |
 | Hook scheduler | Polls each enabled workflow's trigger and starts a run when it fires | planned (C5, [#8](https://github.com/CosmArea/AREA/issues/8)) |
 | Database | Users, subscriptions, workflows, runs | `server/src/db/migrations/` |
+
+## Containers
+
+Docker Compose builds and runs everything (`docker compose up`):
+
+| Service | Image | Port | Notes |
+|---|---|---|---|
+| `backend` | `server/Dockerfile` | 8000 | Applies the SQL migrations, then starts Uvicorn. Healthy once `/health` answers. |
+| `web` | `website/Dockerfile` | 5173 | Starts once the backend is healthy. |
+| `mobile-build` | `mobile/Dockerfile` | none | Builds the Android APK into `./artifacts`, then exits. |
+| `postgres` | `postgres:16` | 5432 | Data in the `postgres_data` volume. |
+
+Configuration comes from the root `.env` file (template: `.env.example`): database credentials, the
+JWT signing secret, the web client's origin for CORS.
