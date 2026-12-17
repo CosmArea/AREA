@@ -31,3 +31,12 @@ async def test_mvp_endpoints_document_their_responses(client: AsyncClient) -> No
         assert set(responses) == statuses, (method, path)
         for status in statuses:
             assert "schema" in responses[status]["content"]["application/json"], (path, status)
+
+
+def fake(method: str, path: str, status: int, body: object) -> Response:
+    return Response(status, json=body, request=Request(method, f"http://test{path}"))
+
+
+def test_check_rejects_an_undocumented_status() -> None:
+    with pytest.raises(SpecMismatchError, match="answered 500"):
+        check_response(fake("POST", "/auth/login", 500, {"detail": "boom"}))
