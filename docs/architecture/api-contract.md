@@ -12,3 +12,10 @@ With the stack running (`docker compose up`):
 | :--- | :--- |
 | Machine-readable description | `http://localhost:8000/openapi.json` |
 | Browsable interface (Swagger UI) | `http://localhost:8000/docs` |
+
+## Rules for a new endpoint
+
+1. Type the success response: return a Pydantic model, never a bare `dict`.
+2. List every error the route raises in `responses`, with `error(...)` from
+   `server/src/api/schemas.py`. Errors share one body shape: `{"detail": "..."}`.
+3. Validation errors (`422`) are listed by FastAPI on its own for routes that take a body.
