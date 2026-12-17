@@ -16,12 +16,19 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
+from pydantic import BaseModel
+
 from src.services.telegram.client import BotBlocked, TelegramClient, client_from_env
 from src.workflows.reaction import WorkflowReaction
 
 logger = logging.getLogger(__name__)
 
 MAX_LENGTH = 4096
+
+
+class SendMessageConfig(BaseModel):
+    chat_id: int
+    text: str | None = None
 
 
 def split_text(text: str) -> list[str]:
