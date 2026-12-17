@@ -31,3 +31,9 @@ def test_condition_to_a_missing_node_is_refused() -> None:
 
 def test_next_to_a_missing_node_is_refused() -> None:
     assert "unknown next with id 'ghost'" in refused(workflow(start("ghost"), end()))
+
+
+def test_link_to_the_start_node_is_refused() -> None:
+    assert (
+        refused(workflow(start("r1"), log("r1", "start"))) == "node 'r1' points to the start node"
+    )
