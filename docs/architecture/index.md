@@ -91,3 +91,16 @@ No client needs to be open: the scheduler runs in the server process. The engine
 exist (in review, [#112](https://github.com/CosmArea/AREA/pull/112) and
 [#114](https://github.com/CosmArea/AREA/pull/114)); the scheduler loop and run recording are the next
 steps.
+
+## What exists today
+
+| Part | State |
+|---|---|
+| Docker Compose, CI lint, docs site | Merged |
+| Database schema and migration runner | Merged |
+| Local accounts: register, confirm, login | Merged |
+| OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
+| Workflow engine | In review ([#112](https://github.com/CosmArea/AREA/pull/112)) |
+| Timer service | In review ([#114](https://github.com/CosmArea/AREA/pull/114)) |
+| Hook scheduler, service discovery, OAuth2 subscriptions | Planned for the MVP |
+| Web and mobile clients beyond the templates | Planned for the MVP |
