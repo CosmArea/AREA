@@ -41,5 +41,5 @@ class TimeIntervalElapsedEvent(WorkflowEvent[TimeIntervalElapsedEventConfig]):
         self.interval_sec = timedelta(microseconds=config.interval_sec * 1000000)
 
     @classmethod
-    def config_type(cls):
+    def config_type(cls) -> type[TimeIntervalElapsedEventConfig]:
         return TimeIntervalElapsedEventConfig

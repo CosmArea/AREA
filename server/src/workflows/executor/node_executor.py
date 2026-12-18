@@ -6,6 +6,7 @@
 ##
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from typing import Any
 
 from ..execution_context import *
@@ -26,7 +27,7 @@ class NodeExecutor(ABC):
     """
 
     def __call__(self, node: WorkflowNode, ctx: ExecutionContext) -> NodeNext:
-        type_lookup: dict[Any, Any] = {
+        type_lookup: dict[type[WorkflowNode], Callable[[Any, ExecutionContext], NodeNext]] = {
             IfControlWorkflowNode: self.execute_if_control_node,
             StartControlWorkflowNode: self.execute_start_control_node,
             EndControlWorkflowNode: self.execute_end_control_node,
