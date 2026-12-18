@@ -5,9 +5,9 @@
 ## context class
 ##
 
-from typing import Any, Mapping, Self, Callable
+from collections.abc import Callable, Mapping
 from types import MappingProxyType
-
+from typing import Any, Self
 
 __all__ = ["ExecutionContext"]
 
@@ -27,14 +27,18 @@ class ExecutionContext:
     __slots__ = {"_variables", "_secrets", "_input", "_output"}
 
     def __init__(self) -> None:
-        self._variables = {}
-        self._secrets = {}
+        self._variables: dict[str, Any] = {}
+        self._secrets: dict[str, Any] = {}
         self._input = None
         self._output = None
 
     @classmethod
-    def create(cls) -> tuple[Self, ContextCycler]:
+    def create(cls, start_data: Any = None) -> tuple[Self, ContextCycler]:
         context = cls()
+
+        context._input = start_data
+        context._output = context._input
+
         return context, context._cycle
 
     @property
@@ -50,7 +54,7 @@ class ExecutionContext:
         return self._input
 
     @property
-    def jsonata_data(self) -> Any:
+    def jsonata_data(self) -> dict[str, Any]:
         return {
             "input": self._input,
             "secrets": self._secrets,

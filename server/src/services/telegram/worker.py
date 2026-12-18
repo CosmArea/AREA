@@ -28,7 +28,7 @@ class OffsetStore(Protocol):
 
 
 class PostgresOffsetStore:
-    """The offset lives in the one-row telegram_state table (002_telegram.sql)."""
+    """The offset lives in the one-row telegram_state table (003_telegram.sql)."""
 
     async def load(self) -> int | None:
         async with SessionLocal() as session:

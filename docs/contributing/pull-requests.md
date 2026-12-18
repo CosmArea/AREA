@@ -30,19 +30,31 @@ refuses to merge a pull request that does not follow them.
 | **1 approval** from another member | Ruleset |
 | The **last push is approved by someone other than its author**, even on someone else's pull request | Ruleset |
 | **New commits cancel the approvals**: the pull request must be approved again | Ruleset |
-| **Required checks green** | Ruleset |
+| **`ci-ok` green**: every CI check passed or was skipped | Ruleset |
+| **Up to date with `main`**: the branch contains the latest `main` before merging | Ruleset |
 | Review conversations resolved | Ruleset |
 | No force push or deletion of `main` | Ruleset |
 | A pull request targets `main`; one stacked on another branch is merged there only by that branch's owner | Team rule |
 
-Required checks today:
+The ruleset requires a single check, `ci-ok`, from the CI workflow (`.github/workflows/ci.yml`). It
+sums up every other job of that workflow and fails if one of them failed or was cancelled:
 
-- `docs`: tests the `.awkfl` generator and builds the documentation in strict mode
-  ([Writing documentation](documentation.md)). It only runs when the pull request changes the
-  documentation; otherwise it is skipped, which counts as passed.
+| Job | Checks | Runs when the pull request changes |
+| -- | -- | -- |
+| `lint-server` | Ruff (lint and format) and strict mypy | `server/` |
+| `lint-website`, `lint-mobile` | ESLint, Prettier and `tsc` | that client, or the shared lint configuration |
+| `test-server` | pytest, against a PostgreSQL service | `server/` |
+| `test-website`, `test-mobile` | Vitest / Jest (`jest-expo`) | that client |
+| `build` | `docker compose build`, starts the stack, checks `/health` and the web client page; builds the APK only when `mobile/` changes | `server/`, `website/`, `mobile/`, `docker-compose.yml`, `.env.example` |
+| `docs` | tests the `.awkfl` generator and builds the documentation in strict mode ([Writing documentation](documentation.md)) | `docs/`, `tools/docs/`, `mkdocs.yml` |
 
-When a new CI job must block merges (lint, tests, build of the server and the clients), add its job name
-to the required checks of the `main` ruleset (*Settings → Rules → Rulesets*). A required check must report
-on every pull request: a workflow filtered by `paths` never reports on the other pull requests, which then
-stay blocked. To run a check only for some files, do as the Documentation workflow: a first job lists the
-changed files, and the checked job is skipped when they are not relevant.
+A job a pull request does not need is skipped, which counts as passed. Every job runs when
+`.github/workflows/ci.yml` changes, and on each push to `main`.
+
+**Adding a check** (dependency scan...): add its job to `ci.yml` and list it in the `needs` of `ci-ok`. The
+ruleset does not change. A job missing from that list does not block merges. Do not filter the CI
+workflow by `paths`: `ci-ok` would not report on the other pull requests, which would stay blocked.
+To run a job only for some files, add a pattern to the `changes` job and an `if` on the job.
+
+**Up to date with `main`:** when `main` moves, GitHub asks to update the branch (*Update branch* button,
+or merge `main` into it) and the CI runs again on the result.

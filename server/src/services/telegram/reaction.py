@@ -12,9 +12,12 @@ into 4096-character parts, sent in order. The published message_id is the last p
 Published key: message_id.
 """
 
+import functools
 import logging
 from collections.abc import Callable
 from typing import Any
+
+from pydantic import BaseModel
 
 from src.services.telegram.client import BotBlocked, TelegramClient, client_from_env
 from src.workflows.reaction import WorkflowReaction
@@ -24,48 +27,61 @@ logger = logging.getLogger(__name__)
 MAX_LENGTH = 4096
 
 
+@functools.cache
+def shared_client() -> TelegramClient | None:
+    """One client for every run: the engine builds a new reaction for each run."""
+    return client_from_env()
+
+
+class SendMessageConfig(BaseModel):
+    chat_id: int
+    text: str | None = None
+
+
 def split_text(text: str) -> list[str]:
     return [text[i : i + MAX_LENGTH] for i in range(0, len(text), MAX_LENGTH)] or [""]
 
 
-def text_to_send(data: Any | None, config: dict[str, Any]) -> str:
-    if config.get("text") is not None:
-        return str(config["text"])
+def text_to_send(data: Any | None, text: str | None) -> str:
+    if text is not None:
+        return text
     if isinstance(data, str):
         return data
     if isinstance(data, dict) and data.get("text") is not None:
         return str(data["text"])
-    raise ValueError("telegram-send-message has no text: set 'text' in its config or its input")
+    raise ValueError("telegram.send_message has no text: set 'text' in its config or its input")
 
 
-class SendMessage(WorkflowReaction):
-    def __init__(self, client_factory: Callable[[], TelegramClient | None] = client_from_env):
-        self._client_factory = client_factory
-        self._client: TelegramClient | None = None
+class SendMessage(WorkflowReaction[SendMessageConfig]):
+    def __init__(self, client_factory: Callable[[], TelegramClient | None] | None = None) -> None:
+        super().__init__()
+        # Looked up when built, not when defined, so a test can replace the shared client.
+        self._client_factory = client_factory or shared_client
+        self._config: SendMessageConfig | None = None
 
-    def execute(self, data: Any | None, config: Any | None = None) -> Any | None:
-        if not isinstance(config, dict) or "chat_id" not in config:
-            raise ValueError("telegram-send-message needs a 'chat_id' in its config")
-        text = text_to_send(data, config)
-        client = self._get_client()
+    def set_config(self, config: SendMessageConfig) -> None:
+        self._config = config
+
+    def execute(self, data: Any | None) -> Any | None:
+        if self._config is None:
+            raise RuntimeError("telegram.send_message runs without a config")
+        chat_id = self._config.chat_id
+        text = text_to_send(data, self._config.text)
+        client = self._client_factory()
+        if client is None:
+            raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
 
         message_id = 0
         try:
             for part in split_text(text):
-                message_id = client.send_message(config["chat_id"], part)
+                message_id = client.send_message(chat_id, part)
         except BotBlocked:
             # No retry: the user has to unblock the bot. Marking the link inactive and telling
             # the user in AREA comes with chat linking (#54).
-            logger.warning("Telegram chat %s blocked the bot", config["chat_id"])
+            logger.warning("Telegram chat %s blocked the bot", chat_id)
             raise
         return {"message_id": message_id}
 
-    def copy(self) -> SendMessage:
-        return SendMessage(self._client_factory)
-
-    def _get_client(self) -> TelegramClient:
-        if self._client is None:
-            self._client = self._client_factory()
-        if self._client is None:
-            raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
-        return self._client
+    @classmethod
+    def config_type(cls) -> type[SendMessageConfig]:
+        return SendMessageConfig

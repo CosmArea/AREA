@@ -5,9 +5,9 @@
 ## reaction_node file
 ##
 
-from typing import Any, Self
-from .node import WorkflowNode
+from typing import Any
 
+from .node import WorkflowNode
 
 __all__ = ["ReactionWorkflowNode"]
 
@@ -15,7 +15,13 @@ __all__ = ["ReactionWorkflowNode"]
 class ReactionWorkflowNode(WorkflowNode):
     __slots__ = {"_reaction_type", "_config"}
 
-    def __init__(self, id: str, reaction_type: str, config: dict[str, Any] | None = None, next: str | None = None):
+    def __init__(
+        self,
+        id: str,
+        reaction_type: str,
+        config: dict[str, Any] | None = None,
+        next: str | None = None,
+    ):
         config = config if config is not None else {}
 
         if not isinstance(reaction_type, str):
@@ -36,7 +42,7 @@ class ReactionWorkflowNode(WorkflowNode):
         return self._config
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> WorkflowNode:
         return cls(node_id, data["reaction-type"], data.get("config"), node_next)
 
     def to_data(self) -> dict[str, Any]:

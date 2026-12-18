@@ -5,14 +5,15 @@
 ## control_node file
 ##
 
-from typing import Any, Self, Literal
-from abc import abstractclassmethod
-from .node import WorkflowNode
+from typing import Any, Literal, Self
 
+from .node import WorkflowNode
 
 __all__ = [
     "ControlWorkflowNode",
-    "StartControlWorkflowNode", "EndControlWorkflowNode", "IfControlWorkflowNode"
+    "StartControlWorkflowNode",
+    "EndControlWorkflowNode",
+    "IfControlWorkflowNode",
 ]
 
 
@@ -20,8 +21,8 @@ type ControlWorkflowNodeType = Literal["start", "end", "if"]
 
 
 class ControlWorkflowNode(WorkflowNode):
-    @abstractclassmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    @classmethod
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> WorkflowNode:
         control_type = CONTROL_WORKFLOW_NODE_TYPES[data["control"]]
         return control_type.from_data(node_id, node_next, data)  # NOQA
 
@@ -32,13 +33,25 @@ class ControlWorkflowNode(WorkflowNode):
 class StartControlWorkflowNode(ControlWorkflowNode):
     __slots__ = {"_config", "_event_type"}
 
-    def __init__(self, id: str, event_type: str, next: str | None = None, config: dict[str, Any] | None = None) -> None:
-        config: dict[str, Any] = config if config is not None else {}
+    def __init__(
+        self,
+        id: str,
+        event_type: str,
+        next: str | None = None,
+        config: dict[str, Any] | None = None,
+    ) -> None:
+        config = config if config is not None else {}
 
         if not isinstance(event_type, str):
-            raise TypeError(f"'event_type' in {self.__class__.__name__} must be of type 'str' (got {type(event_type).__name__})")
+            raise TypeError(
+                f"'event_type' in {self.__class__.__name__} must be "
+                f"of type 'str' (got {type(event_type).__name__})"
+            )
         if not isinstance(config, dict):
-            raise TypeError(f"'config' in {self.__class__.__name__} must be of type 'dict' (got {type(config).__name__})")
+            raise TypeError(
+                f"'config' in {self.__class__.__name__} must be "
+                f"of type 'dict' (got {type(config).__name__})"
+            )
 
         super().__init__(id, next)
         self._event_type = event_type
@@ -53,7 +66,7 @@ class StartControlWorkflowNode(ControlWorkflowNode):
         return self._config
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         return cls(node_id, data["event-type"], node_next, data.get("config"))
 
     def to_data(self) -> dict[str, Any]:
@@ -62,6 +75,7 @@ class StartControlWorkflowNode(ControlWorkflowNode):
             "event-type": self._event_type,
             "config": self._config,
         }
+
 
 class EndControlWorkflowNode(ControlWorkflowNode):
     __slots__ = {"_success"}
@@ -75,10 +89,10 @@ class EndControlWorkflowNode(ControlWorkflowNode):
         return self._success
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         success = data.get("success")
         success = success if success is not None else True  # do the check here since the user
-                                                            # may set success to None / null
+        # may set success to None / null
         if not isinstance(success, bool):
             raise TypeError("start control node's 'success' must be of type 'bool' (or unset)")
 
@@ -125,7 +139,7 @@ class IfControlWorkflowNode(ControlWorkflowNode):
         return self._next_false
 
     @classmethod
-    def from_data(cls, node_id: str, node_next: str | None, data: dict) -> Self:
+    def from_data(cls, node_id: str, node_next: str | None, data: dict[str, Any]) -> Self:
         # ignore node_next
         return cls(node_id, data["condition"], data["next_true"], data["next_false"])
 
@@ -141,6 +155,7 @@ class IfControlWorkflowNode(ControlWorkflowNode):
             data.pop("next")
 
         return data
+
 
 CONTROL_WORKFLOW_NODE_TYPES: dict[ControlWorkflowNodeType, type[ControlWorkflowNode]] = {
     "start": StartControlWorkflowNode,
