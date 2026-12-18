@@ -80,6 +80,10 @@ flowchart LR
     e6@{ step: 6 }
 ```
 
+!!! warning
+    The loop back to `+1 to attempt` illustrates the idea of a retry, but the engine refuses loops
+    when a workflow is loaded (see [Validation](awkfl-specification.md#validation)).
+
 ## Workflow data
 
 The previous section documented how to build automations with AREA workflows, but not the setup
