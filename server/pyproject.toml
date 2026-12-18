@@ -47,6 +47,11 @@ plugins = ["pydantic.mypy"]
 explicit_package_bases = true
 mypy_path = "."
 
+[[tool.mypy.overrides]]
+# jsonata-python ships no type information (no stubs, no py.typed).
+module = ["jsonata", "jsonata.*"]
+ignore_missing_imports = true
+
 [tool.pydantic-mypy]
 init_forbid_extra = true
 init_typed = true
