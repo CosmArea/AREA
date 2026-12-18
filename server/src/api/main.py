@@ -1,12 +1,13 @@
+import asyncio
 import os
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src import services
-from src.api.routes import auth, health, workflows
+from src import runner, services
+from src.api.routes import auth, health, runs, workflows
 from src.db import session
 
 FRONTEND_URL = os.getenv("FRONTEND_URL")
@@ -17,7 +18,14 @@ services.load_all()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    background = runner.from_env()
+    task = asyncio.create_task(background.forever()) if background else None
     yield
+    if task is not None and background is not None:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+        await background.drain()
     await session.engine.dispose()
 
 
@@ -33,3 +41,4 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(workflows.router)
+app.include_router(runs.router)
