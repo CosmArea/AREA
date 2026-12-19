@@ -41,3 +41,31 @@ such as `Weather on 2026-12-21: 4.5 to 11.9 °C, 100% chance of rain`. A Telegra
 directly, since it sends the `text` of its input.
 
 If Open-Meteo does not answer within 10 seconds or sends an error, the run fails.
+
+## Example
+
+Every morning at 07:30, send the forecast of the day on Telegram:
+
+```json
+{
+  "workflow": {},
+  "nodes": [
+    {
+      "id": "start", "type": "control", "control": "start", "next": "forecast",
+      "event-type": "timer.daily_at",
+      "config": {"time": "07:30", "timezone": "Europe/Paris"}
+    },
+    {
+      "id": "forecast", "type": "reaction", "next": "send",
+      "reaction-type": "open_meteo.weather_forecast",
+      "config": {"latitude": 48.58, "longitude": 7.75}
+    },
+    {
+      "id": "send", "type": "reaction", "next": "end",
+      "reaction-type": "telegram.send_message",
+      "config": {"chat_id": 123456789}
+    },
+    {"id": "end", "type": "control", "control": "end"}
+  ]
+}
+```
