@@ -36,3 +36,4 @@ A superseded record is never deleted: its status points to the record that repla
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-0001](0001-workflow-engine.md) | Workflows as a node graph run by our own engine | Accepted |
+| [ADR-0002](0002-workflow-runner.md) | Run workflows in a loop inside the server process | Proposed |
