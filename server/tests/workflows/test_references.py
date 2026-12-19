@@ -35,3 +35,22 @@ def after_start(expression: str) -> dict[str, Any]:
 )
 def test_declared_references_load(expression: str) -> None:
     Workflow.from_data(after_start(expression))
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "input.subject",
+        "{'text': 'x' & input.subject}",
+        "$uppercase(input.subject)",
+        "input.interval_sec > 3 ? 'ok' : input.subject",
+        "($x := input.subject; $x)",
+        "function($v) { input.subject }",
+        "[1, input.subject]",
+        "input.`subject`",
+    ],
+)
+def test_an_undeclared_key_is_refused(expression: str) -> None:
+    assert refused(after_start(expression)) == (
+        "node 't' reads input.subject, but the node before it publishes: event_time, interval_sec"
+    )
