@@ -10,6 +10,11 @@ MVP_ERRORS = {
     ("post", "/auth/confirm"): {"200", "400", "422"},
     ("post", "/auth/login"): {"200", "401", "403", "422"},
     ("get", "/health"): {"200"},
+    ("post", "/workflows"): {"201", "400", "401", "422"},
+    ("get", "/workflows"): {"200", "401"},
+    ("get", "/workflows/{workflow_id}"): {"200", "401", "404", "422"},
+    ("put", "/workflows/{workflow_id}"): {"200", "400", "401", "404", "422"},
+    ("delete", "/workflows/{workflow_id}"): {"204", "401", "404", "422"},
 }
 
 
