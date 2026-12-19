@@ -209,10 +209,22 @@ fault (for example `node 'if' has unknown next with id 'ghost'`).
 | At most one `if` node is run, so conditions are never nested | an `if` leading to a second `if` |
 | The `event-type` and every `reaction-type` are registered | a typo in a reaction type |
 | Every `config` matches the model of its event or reaction type | `"interval_sec": -5` for the builtin interval event |
+| Every condition and transform is valid JSONata | `"input.("` |
+| Expressions read only `input`, `variables` and `secrets` | `"time < '12:00'"` instead of `"input.time < '12:00'"` |
+| `input.<key>` names a key that the previous node publishes | `input.subject` right after the Timer |
 
 Since a node is reached at most once and every non-`end` node has a next node,
 every branch ends on an `end` node. Orphan nodes are not run, so they are only
 checked for their links.
+
+### Published keys
+
+Each event and reaction type declares the keys it publishes. A condition passes its input on unchanged.
+A transform that builds an object with literal keys publishes those keys.
+
+Some keys are only known when the workflow runs: those of a type that declares none, of a transform that
+computes its keys, and those below the first level (`input.user.name`). They are not checked. A missing
+value there follows JSONata: it reads as nothing, and a condition on it is false.
 
 ## Example
 
