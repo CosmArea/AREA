@@ -1,0 +1,38 @@
+"""What starts with the server, and in which order."""
+
+import pytest
+
+from src import runner
+from src.api.main import app
+from src.services import telegram
+
+pytestmark = pytest.mark.anyio
+
+
+class FakeRunner:
+    def __init__(self, steps: list[str]) -> None:
+        self.steps = steps
+
+    async def sync(self) -> None:
+        self.steps.append("workflows loaded")
+
+    async def forever(self) -> None:
+        pass
+
+    async def drain(self) -> None:
+        self.steps.append("runs drained")
+
+
+@pytest.fixture
+def steps(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Records the steps of the server's life, without a database nor a Telegram token."""
+    steps: list[str] = []
+    monkeypatch.setattr(runner, "from_env", lambda: FakeRunner(steps))
+    monkeypatch.setattr(telegram, "start_poller", lambda: steps.append("telegram polled"))
+    return steps
+
+
+async def test_the_workflows_listen_before_telegram_is_polled(steps: list[str]) -> None:
+    async with app.router.lifespan_context(app):
+        assert steps == ["workflows loaded", "telegram polled"]
+    assert steps[-1] == "runs drained"
