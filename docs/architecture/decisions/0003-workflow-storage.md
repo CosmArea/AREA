@@ -41,3 +41,10 @@ users have workflows means migrating their data.
 Option A. The `workflows` table keeps what the server filters on (`user_id`, `name`, `enabled`,
 `updated_at`) as columns, and the graph in `definition JSONB`. The API loads the document in the engine
 before writing it, so an invalid workflow is never stored.
+
+## Evidence
+
+- The test suite checks that a refused workflow is not saved, and that a refused replacement keeps the
+  previous version.
+- Reading and loading 1000 workflows takes 51 ms (measured on 19 Dec 2026, see
+  [ADR-0002](0002-workflow-runner.md)), so rebuilding the graph from one document is not a bottleneck.
