@@ -82,3 +82,22 @@ def transform_keys(tree: Any, keys: Keys) -> Keys:
     if tree.type == "path" and [step.value for step in tree.steps] == ["input"]:
         return keys
     return None
+
+
+def check_references(nodes: Mapping[str, WorkflowNode], start: StartControlWorkflowNode) -> None:
+    """Follows every branch from the start node, with the keys each node receives."""
+    pending: list[tuple[str, Keys]] = [
+        (target, WORKFLOW_EVENTS[start.event_type].published_keys()) for target in links(start)
+    ]
+    while pending:
+        node_id, keys = pending.pop()
+        node = nodes[node_id]
+        if isinstance(node, IfControlWorkflowNode):
+            check_expression(node_id, parse(node_id, node.condition), keys)
+        elif isinstance(node, TransformWorkflowNode):
+            tree = parse(node_id, node.transform)
+            check_expression(node_id, tree, keys)
+            keys = transform_keys(tree, keys)
+        elif isinstance(node, ReactionWorkflowNode):
+            keys = WORKFLOW_REACTIONS[node.reaction_type].published_keys()
+        pending.extend((target, keys) for target in links(node))
