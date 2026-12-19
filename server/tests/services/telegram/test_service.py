@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from src import services
 from src.services import telegram
 from src.services.telegram import reaction
 from src.services.telegram.broker import broker
@@ -48,6 +49,15 @@ def test_load_registers_both_types() -> None:
 
     assert events.keys() == {"telegram.message_received"}
     assert reactions.keys() == {"telegram.send_message"}
+
+
+def test_the_server_registers_telegram() -> None:
+    events: dict[str, Any] = {}
+    reactions: dict[str, Any] = {}
+    services.load_all(events, reactions)
+
+    assert telegram.EVENT_TYPE in events
+    assert telegram.REACTION_TYPE in reactions
 
 
 def test_an_echo_workflow_replies_through_the_engine(monkeypatch: pytest.MonkeyPatch) -> None:
