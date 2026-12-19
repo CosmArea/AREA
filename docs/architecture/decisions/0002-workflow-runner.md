@@ -22,3 +22,8 @@ blocked by another one. Retries, event deduplication and the number of server pr
 
 - Nothing to deploy besides the server, and a trigger keeps its state between two polls.
 - A restart loses the trigger state, and two server processes would both run every workflow.
+
+### B. The same loop, with its state and a lock per workflow in PostgreSQL
+
+- Several processes can share the work, and a restart resumes where it stopped.
+- Every trigger must describe its state as data, which no service does yet.
