@@ -93,3 +93,20 @@ def test_keys_known_only_at_run_time_are_not_checked() -> None:
     computed = transform("t", "{$string(input.interval_sec): 1}", "u")
     Workflow.from_data(workflow(start("t"), computed, transform("u", "input.any"), end()))
     Workflow.from_data(workflow(start("r"), log("r", "t"), transform("t", "input.any"), end()))
+
+
+def test_a_reaction_publishes_its_own_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Publish(WorkflowReaction):
+        def execute(self, data: Any | None) -> Any | None:
+            return {"message_id": 1}
+
+        @classmethod
+        def published_keys(cls) -> frozenset[str]:
+            return frozenset({"message_id"})
+
+    monkeypatch.setitem(WORKFLOW_REACTIONS, "test.publish", Publish)
+    send = {**log("r", "t"), "reaction-type": "test.publish"}
+    Workflow.from_data(workflow(start("r"), send, transform("t", "input.message_id"), end()))
+    assert "publishes: message_id" in refused(
+        workflow(start("r"), send, transform("t", "input.interval_sec"), end())
+    )
