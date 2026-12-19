@@ -13,6 +13,9 @@ class FakeRunner:
     def __init__(self, steps: list[str]) -> None:
         self.steps = steps
 
+    async def recover(self) -> None:
+        self.steps.append("interrupted runs closed")
+
     async def sync(self) -> None:
         self.steps.append("workflows loaded")
 
@@ -34,7 +37,7 @@ def steps(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 async def test_the_workflows_listen_before_telegram_is_polled(steps: list[str]) -> None:
     async with app.router.lifespan_context(app):
-        assert steps == ["workflows loaded", "telegram polled"]
+        assert steps == ["interrupted runs closed", "workflows loaded", "telegram polled"]
     assert steps[-1] == "runs drained"
 
 
