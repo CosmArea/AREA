@@ -37,3 +37,9 @@ def test_leaves_out_an_unknown_rain_probability(open_meteo: FakeOpenMeteo) -> No
     output = forecast().execute(None)
     assert output["rain_probability"] is None
     assert output["text"] == "Weather on 2026-12-21: 4.5 to 11.9 °C"
+
+
+def test_a_missing_day_fails_the_run(open_meteo: FakeOpenMeteo) -> None:
+    open_meteo.daily = {key: values[:1] for key, values in open_meteo.daily.items()}
+    with pytest.raises(OpenMeteoError, match="no forecast for tomorrow"):
+        forecast(day="tomorrow").execute(None)
