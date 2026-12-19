@@ -10,6 +10,8 @@ nav:
   - Workflows:
       - Overview: workflows/index.md
       - Workflow file specification: workflows/awkfl-specification.md
+  - Services:
+      - Telegram: services/telegram.md
   - Architecture:
       - Core architecture: architecture/index.md
       - Persistence model: architecture/persistence.md
