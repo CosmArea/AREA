@@ -61,3 +61,14 @@ Measured on 19 Dec 2026 on a development laptop (Apple Silicon), with PostgreSQL
 
 So polling is not the limit at our scale: the delay of a run is at most one tick. The limits are the
 single process and the state in memory.
+
+## Consequences
+
+- **One server process only.** The image starts a single Uvicorn worker. This must not change before the
+  move to B or C.
+- **An interrupted run is not run again.** Its first reactions may already have been sent, and a lost run
+  is easier to explain than a message sent twice.
+- **A service must bound its own calls.** A Python thread cannot be killed, so a stuck reaction blocks its
+  workflow and holds a thread.
+- **Events missed during a restart** depend on the trigger. Timers start counting again. Telegram keeps
+  its position in the database.
