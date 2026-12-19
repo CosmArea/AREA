@@ -36,3 +36,12 @@ async def test_the_workflows_listen_before_telegram_is_polled(steps: list[str]) 
     async with app.router.lifespan_context(app):
         assert steps == ["workflows loaded", "telegram polled"]
     assert steps[-1] == "runs drained"
+
+
+async def test_telegram_is_not_polled_without_a_runner(
+    steps: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner, "from_env", lambda: None)
+    async with app.router.lifespan_context(app):
+        pass
+    assert steps == []
