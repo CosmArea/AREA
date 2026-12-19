@@ -102,3 +102,11 @@ def test_a_failed_call_is_tried_again_a_minute_later(open_meteo: FakeOpenMeteo) 
     clock.seconds += RETRY_SECONDS
     assert event.poll() is True  # the crossing is not lost
     assert len(open_meteo.queries) == 3
+
+
+@pytest.mark.parametrize(
+    "config", [{"latitude": 91}, {"longitude": -181}, {"direction": "near"}, {"threshold": "cold"}]
+)
+def test_invalid_configs_are_refused(config: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        TemperatureThresholdConfig.model_validate(CONFIG | config)
