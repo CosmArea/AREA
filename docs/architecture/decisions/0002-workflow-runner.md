@@ -72,3 +72,12 @@ single process and the state in memory.
   workflow and holds a thread.
 - **Events missed during a restart** depend on the trigger. Timers start counting again. Telegram keeps
   its position in the database.
+
+## Under the rejected options
+
+- **B:** the product would look the same to a user, but could run on several servers, with each trigger
+  saving its state after every poll.
+- **C:** `docker compose up` would start a broker and a worker. Stopping the worker would queue the runs
+  instead of losing them.
+- **D:** a daily workflow would cost nothing until its time, and each change of a workflow would have to
+  update its schedule.
