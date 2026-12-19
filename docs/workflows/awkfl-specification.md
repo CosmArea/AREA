@@ -21,7 +21,7 @@ required to be. However, they *must* be unique.
 ### Node inputs
 
 For every node, the input of the node can be
-accessed in a JSONata context using the `$input`
+accessed in a JSONata context using the `input`
 key.
 
 ### Orphan nodes
@@ -64,7 +64,7 @@ The section is structured as follows:
 
 These variables are accessible throughout the
 workflow wherever JSONata is usable, under the
-`$data` key (e.g. `$data.<variable name 1>`).
+`variables` key (e.g. `variables.<variable name 1>`).
 
 ### Workflow secrets
 
@@ -82,7 +82,7 @@ The section is structured as follows:
 
 The stored secrets are accessible throughout the
 workflow wherever JSONata is usable, under the
-`$secrets` key (e.g. `$secrets.<secret name 1>`).
+`secrets` key (e.g. `secrets.<secret name 1>`).
 
 !!! note
     The secret needs to be defined in the platform's Secrets Manager.
@@ -119,6 +119,7 @@ Furthermore, **no node may have the start node as its next node**.
     "next": "string",    // (required) ID of the next node
     "type": "control",   // node type
     "control": "start",  // control node type
+    "event-type": "string",    // unique identifier for the event trigger
     "config": {},        // (optional) parameters for the start node
 }
 ```
@@ -184,7 +185,7 @@ Reaction nodes are *always* structured as follows:
     "next": "string",           // (required) ID of the next node
     "type": "reaction",         // node type
     "reaction-type": "string",  // unique identifier for the reaction type
-    "config": {},               // reaction-type-specific config data
+    "config": {},               // (optional) reaction-type-specific config data
 }
 ```
 
@@ -192,6 +193,26 @@ Reaction nodes are *always* structured as follows:
     The `config` field is not specified here, as it varies with
     the `reaction-type`. This doesn't mean it has no set format:
     every reaction type has its own.
+
+## Validation
+
+A workflow is checked as soon as it is loaded, before it can ever run. A workflow
+that breaks one of the rules below is refused with a message naming the node at
+fault (for example `node 'if' has unknown next with id 'ghost'`).
+
+| Rule | Example of a refused workflow |
+|---|---|
+| Every `next`, `next_true` and `next_false` points to an existing node | an `if` whose `next_false` names a missing node |
+| No node points to the start node | a reaction whose `next` is the start node |
+| Every node except `end` and `if` has a `next` | a reaction or transform with no `next` |
+| The nodes run from the start node form a tree: no loop, branches never merge | `a` → `b` → `a`, or an `if` whose two branches lead to the same node |
+| At most one `if` node is run, so conditions are never nested | an `if` leading to a second `if` |
+| The `event-type` and every `reaction-type` are registered | a typo in a reaction type |
+| Every `config` matches the model of its event or reaction type | `"interval_sec": -5` for the builtin interval event |
+
+Since a node is reached at most once and every non-`end` node has a next node,
+every branch ends on an `end` node. Orphan nodes are not run, so they are only
+checked for their links.
 
 ## Example
 

@@ -41,7 +41,9 @@ class WorkflowError(ValueError):
 
     def __init__(self, errors: list[str]):
         self.errors = errors
-        super().__init__("invalid .awkfl workflow:\n" + "\n".join(f"- {e}" for e in errors))
+        super().__init__(
+            "invalid .awkfl workflow:\n" + "\n".join(f"- {e}" for e in errors)
+        )
 
 
 def parse(text: str) -> dict[str, Any]:
@@ -94,7 +96,9 @@ def _check_node(node: dict[str, Any], label: str, errors: list[str]) -> None:
     if node_type == "control":
         control = node.get("control")
         if control not in CONTROL_TYPES:
-            errors.append(f'{label}: "control" must be one of {", ".join(CONTROL_TYPES)}')
+            errors.append(
+                f'{label}: "control" must be one of {", ".join(CONTROL_TYPES)}'
+            )
             return
         if control == "end":
             if "next" in node:
@@ -160,9 +164,13 @@ def validate(workflow: dict[str, Any]) -> list[str]:
             if not _is_str(target):
                 continue
             if target not in ids:
-                errors.append(f'node "{node["id"]}": "{field}" points to unknown node "{target}"')
+                errors.append(
+                    f'node "{node["id"]}": "{field}" points to unknown node "{target}"'
+                )
             elif target in starts:
-                errors.append(f'node "{node["id"]}": "{field}" cannot point to the start node')
+                errors.append(
+                    f'node "{node["id"]}": "{field}" cannot point to the start node'
+                )
     return errors
 
 
@@ -191,7 +199,11 @@ def _node_line(key: str, node: dict[str, Any]) -> tuple[str, str]:
             label = node_id
         else:
             label = f"{node_id}<br/><i>{control}</i>"
-        css_class = "failure" if control == "end" and node.get("success") is False else "control"
+        css_class = (
+            "failure"
+            if control == "end" and node.get("success") is False
+            else "control"
+        )
         return f'{key}(("{label}"))', css_class
     if node_type == "transform":
         return f'{key}{{"{node_id}"}}', "transform"
@@ -254,14 +266,18 @@ def fence_awkfl(source, language, class_name, options, md, **kwargs):
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("files", nargs="+", type=Path, help=".awkfl files to read")
-    parser.add_argument("--check", action="store_true", help="only validate, print no diagram")
+    parser.add_argument(
+        "--check", action="store_true", help="only validate, print no diagram"
+    )
     parser.add_argument("--direction", default="LR", choices=("LR", "RL", "TB", "BT"))
     args = parser.parse_args(argv)
 
     failed = False
     for path in args.files:
         try:
-            diagram = to_mermaid(parse(path.read_text(encoding="utf-8")), args.direction)
+            diagram = to_mermaid(
+                parse(path.read_text(encoding="utf-8")), args.direction
+            )
         except (OSError, WorkflowError) as exc:
             failed = True
             print(f"{path}: {exc}", file=sys.stderr)

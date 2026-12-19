@@ -11,6 +11,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient, Response
 
 from src.api.main import app
+from src.db import session
 from tests.openapi_check import check_response
 
 
@@ -31,3 +32,5 @@ async def client() -> AsyncIterator[AsyncClient]:
         event_hooks={"response": [conforms]},
     ) as client:
         yield client
+    # Each test runs in its own event loop: do not keep its connections in the pool.
+    await session.engine.dispose()
