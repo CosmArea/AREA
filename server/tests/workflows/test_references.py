@@ -87,3 +87,9 @@ def test_a_transform_publishes_the_keys_of_its_object() -> None:
     assert refused(workflow(start("t"), first, transform("u", "input.interval_sec"), end())) == (
         "node 'u' reads input.interval_sec, but the node before it publishes: text"
     )
+
+
+def test_keys_known_only_at_run_time_are_not_checked() -> None:
+    computed = transform("t", "{$string(input.interval_sec): 1}", "u")
+    Workflow.from_data(workflow(start("t"), computed, transform("u", "input.any"), end()))
+    Workflow.from_data(workflow(start("r"), log("r", "t"), transform("t", "input.any"), end()))
