@@ -46,3 +46,18 @@ that fire, each in its own task, never two runs of one workflow at once. Every r
 
 We move to C with ENG-ASYNC, keeping the same run records. B's event identity (#81) comes first, because
 every option needs it.
+
+## Evidence
+
+Measured on 19 Dec 2026 on a development laptop (Apple Silicon), with PostgreSQL 16 in Docker:
+
+| Test | Result |
+|---|---|
+| Idle tick with 10, 100 and 1000 workflows | 1 ms, 6 ms, 34 ms |
+| All workflows firing in the same tick, until the last run is recorded | 81 ms, 100 ms, 659 ms |
+| Server killed (`SIGKILL`) during a run, then restarted | The run stayed `running` forever. Since fixed: it is recorded `failed` at startup. New runs start normally. |
+| Two server processes on one database, one event every 3 s for 13 s | 6 runs instead of 3: every run is done twice |
+| A reaction blocked past the run timeout | Two runs overlapped. Since fixed: the workflow waits for its thread. |
+
+So polling is not the limit at our scale: the delay of a run is at most one tick. The limits are the
+single process and the state in memory.
