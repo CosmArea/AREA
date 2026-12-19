@@ -53,3 +53,19 @@ def paths(tree: Any) -> Iterator[list[Any]]:
         for part in SAME_DATA:
             yield from paths(getattr(tree, part, None))
         yield from paths(getattr(tree, "lhs_object", None))
+
+
+def check_expression(node_id: str, tree: Any, keys: Keys) -> None:
+    for first, *rest in paths(tree):
+        if first.value not in ROOTS:
+            raise WorkflowValidationError(
+                f"node '{node_id}' reads unknown name '{first.value}', expected one of: "
+                + ", ".join(ROOTS)
+            )
+        if first.value != "input" or keys is None or not rest or rest[0].type != "name":
+            continue
+        if rest[0].value not in keys:
+            raise WorkflowValidationError(
+                f"node '{node_id}' reads input.{rest[0].value}, but the node before it "
+                f"publishes: {', '.join(sorted(keys)) or 'nothing'}"
+            )
