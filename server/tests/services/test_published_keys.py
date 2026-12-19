@@ -29,3 +29,11 @@ def test_clock_events_publish_the_keys_they_declare(
     content = event.fetch_content()
     assert content is not None
     assert content.keys() == event_type.published_keys()
+
+
+def test_telegram_publishes_the_keys_it_declares() -> None:
+    event = MessageReceived()
+    event._pending = message(1, 7, "hello")["message"]
+    content = event.fetch_content()
+    assert content is not None
+    assert content.keys() == MessageReceived.published_keys()
