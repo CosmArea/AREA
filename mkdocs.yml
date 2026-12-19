@@ -24,6 +24,7 @@ nav:
           - architecture/decisions/index.md
           - "ADR-0001: Workflow engine": architecture/decisions/0001-workflow-engine.md
           - "ADR-0002: Workflow runner": architecture/decisions/0002-workflow-runner.md
+          - "ADR-0003: Workflow storage": architecture/decisions/0003-workflow-storage.md
   - Contributing:
       - Pull requests: contributing/pull-requests.md
       - Writing documentation: contributing/documentation.md
