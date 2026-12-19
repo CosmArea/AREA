@@ -1,6 +1,7 @@
 """The runner polls enabled workflows from the database, runs those that fire and records each run."""
 
 import asyncio
+import threading
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -31,6 +32,16 @@ class Slow(WorkflowReaction):
         return data
 
 
+class Stuck(WorkflowReaction):
+    """Blocks its thread until the test lets it go."""
+
+    release = threading.Event()
+
+    def execute(self, data: Any | None) -> Any | None:
+        self.release.wait(timeout=10)
+        return data
+
+
 def awkfl(reaction: str = "builtin.logs.new_message", interval: float = FAST) -> dict[str, Any]:
     return {
         "workflow": {},
@@ -55,6 +66,7 @@ async def empty_db(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[None]:
 
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.fail", Fail)
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.slow", Slow)
+    monkeypatch.setitem(WORKFLOW_REACTIONS, "test.stuck", Stuck)
     async with session.engine.begin() as conn:
         await apply_migrations(conn)
         await conn.execute(text("TRUNCATE users CASCADE"))
@@ -132,6 +144,34 @@ async def test_a_running_workflow_is_not_started_again() -> None:
     await ticks(Runner(tick_seconds=0, run_timeout_seconds=5), count=4)
 
     assert len(await runs(workflow_id)) == 1
+
+
+async def test_a_timed_out_workflow_waits_for_its_thread_before_running_again() -> None:
+    workflow_id = await save(awkfl("test.stuck"))
+    runner = Runner(tick_seconds=0, run_timeout_seconds=0.05)
+    Stuck.release.clear()
+    try:
+        await runner.tick()  # loads the workflow, its interval starts now
+        await asyncio.sleep(FAST * 2)
+        await runner.tick()
+        for _ in range(200):
+            if [run.status for run in await runs(workflow_id)] == ["failed"]:
+                break
+            await asyncio.sleep(FAST)
+
+        # The run is recorded as failed, but its thread still works: no second run yet.
+        for _ in range(3):
+            await asyncio.sleep(FAST * 2)
+            await runner.tick()
+        assert len(await runs(workflow_id)) == 1
+    finally:
+        Stuck.release.set()
+        await runner.drain()
+
+    await asyncio.sleep(FAST * 2)
+    await runner.tick()
+    await runner.drain()
+    assert len(await runs(workflow_id)) == 2
 
 
 async def test_disabled_and_broken_workflows_are_skipped_others_still_run() -> None:
