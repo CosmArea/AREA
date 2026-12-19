@@ -8,3 +8,11 @@
 
 The API, the runner, the builder and the future templates all read and write this shape. Changing it once
 users have workflows means migrating their data.
+
+## Context
+
+- [ADR-0001](0001-workflow-engine.md) makes a workflow a graph of nodes in the `.awkfl` format.
+- The first schema had one action and one reaction per row, which cannot hold that graph.
+- The subject says that four reactions must not be a limit in the data model, and that a workflow is
+  checked when it is saved.
+- The engine always loads a workflow whole, and the builder always saves it whole.
