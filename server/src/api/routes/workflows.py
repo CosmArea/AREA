@@ -16,7 +16,7 @@ router = APIRouter(prefix="/workflows", tags=["workflows"])
 type Responses = dict[int | str, dict[str, Any]]
 
 NOT_FOUND: Responses = {404: error("No such workflow for this user")}
-UNAUTHORIZED: Responses = {401: {"description": "Missing, invalid or expired token"}}
+UNAUTHORIZED: Responses = {401: error("Missing, invalid or expired token")}
 INVALID: Responses = {
     400: {"description": "The .awkfl definition is refused, the detail names why"}
 }
