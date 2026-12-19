@@ -27,3 +27,17 @@ does not fire it. A crossing that happens while the server is stopped is missed.
 
 Open-Meteo updates the current weather every 15 minutes, so each workflow calls it once per 15 minutes.
 After a failed call, it tries again a minute later.
+
+## REAction: Weather forecast
+
+Type `open_meteo.weather_forecast`. Publishes the forecast of a day.
+
+| Config key | Required | Meaning |
+| --- | --- | --- |
+| `day` | no | `today` (default) or `tomorrow`, in the timezone of the place. |
+
+Published keys: `date`, `temperature_min`, `temperature_max`, `rain_probability` and `text`, a sentence
+such as `Weather on 2026-12-21: 4.5 to 11.9 °C, 100% chance of rain`. A Telegram message can follow it
+directly, since it sends the `text` of its input.
+
+If Open-Meteo does not answer within 10 seconds or sends an error, the run fails.
