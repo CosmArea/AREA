@@ -15,7 +15,6 @@ erDiagram
     users ||--o{ subscriptions : has
     services ||--o{ subscriptions : "is subscribed through"
     users ||--o{ workflows : owns
-
     workflows ||--o{ runs : produces
 
     users {
@@ -78,7 +77,6 @@ These are known and scheduled, not oversights:
 | Gap | Why it matters | Planned fix |
 |---|---|---|
 | `workflows` stored one action and one reaction | The workflow model is an `.awkfl` graph (conditions, several reactions) | Fixed: migration `002` stores the `.awkfl` document as JSONB ([#121](https://github.com/CosmArea/AREA/pull/121)) |
-
 | `subscriptions` tokens are stored in clear | A database dump would expose every user's third-party access | Authenticated encryption, key outside the database (SEC-CRYPTO, [#12](https://github.com/CosmArea/AREA/issues/12)) |
 | No table for already-seen events | A restart could make a trigger handle the same event again | Event identity store for deduplication (C5, [#81](https://github.com/CosmArea/AREA/issues/81)) |
 | `runs` holds one payload, not per-node data | Run history should show what each node did | Per-node records when run history is built |
