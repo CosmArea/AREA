@@ -24,3 +24,9 @@ users have workflows means migrating their data.
 - What is saved is exactly what the engine validated and runs.
 - A new node type needs no migration.
 - The database cannot check the content, nor link a node to a service with a foreign key.
+
+### B. One table for the nodes and one for their links
+
+- Foreign keys guarantee that each link points to a node, and SQL can search inside workflows.
+- The rules that matter (no loop, no merge, one condition) still need the engine. Each save replaces many
+  rows, and each load rebuilds the document.
