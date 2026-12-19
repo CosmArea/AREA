@@ -24,7 +24,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # The workflows listen first: Telegram hands over the messages that were waiting at once.
         await background.sync()
     task = asyncio.create_task(background.forever()) if background else None
-    poller = telegram.start_poller()
+    # Without a runner nothing listens, so polling would consume the messages and drop them.
+    poller = telegram.start_poller() if background else None
     yield
     if poller is not None:
         await poller.stop()
