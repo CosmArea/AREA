@@ -102,7 +102,7 @@ No client needs to be open: the runner works inside the server process. The engi
 | Local accounts: register, confirm, login | Merged |
 | OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
 | Workflow engine | Merged ([#112](https://github.com/CosmArea/AREA/pull/112)) |
-| Workflow validation when loaded | In review ([#117](https://github.com/CosmArea/AREA/pull/117)) |
+| Workflow validation when loaded | Merged ([#117](https://github.com/CosmArea/AREA/pull/117)) |
 | Timer service | In review ([#114](https://github.com/CosmArea/AREA/pull/114)) |
 | Workflow API: save, list, read, replace, delete | In review ([#121](https://github.com/CosmArea/AREA/pull/121)) |
 | Runner and run history | In review ([#122](https://github.com/CosmArea/AREA/pull/122)) |
