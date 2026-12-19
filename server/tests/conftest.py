@@ -11,6 +11,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.api.main import app
+from src.db import session
 
 
 @pytest.fixture
@@ -22,3 +23,5 @@ def anyio_backend() -> str:
 async def client() -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
+    # Each test runs in its own event loop: do not keep its connections in the pool.
+    await session.engine.dispose()

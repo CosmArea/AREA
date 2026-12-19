@@ -36,3 +36,14 @@ def hash_token(token: str) -> str:
 def create_access_token(user_id: uuid.UUID) -> str:
     expires = datetime.now(UTC) + TOKEN_LIFETIME
     return jwt.encode({"sub": str(user_id), "exp": expires}, JWT_SECRET, algorithm="HS256")
+
+
+def read_access_token(token: str) -> uuid.UUID | None:
+    """Returns the user id of a valid, unexpired token, or None."""
+    try:
+        claims = jwt.decode(
+            token, JWT_SECRET, algorithms=["HS256"], options={"require": ["exp", "sub"]}
+        )
+        return uuid.UUID(claims["sub"])
+    except jwt.InvalidTokenError, ValueError:
+        return None

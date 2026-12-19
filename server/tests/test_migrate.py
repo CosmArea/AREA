@@ -41,7 +41,7 @@ async def test_migrations_apply_once_then_nothing(empty_db: AsyncEngine) -> None
             text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
         )
 
-    assert first == ["001_init.sql"]
+    assert first == ["001_init.sql", "002_workflow_definition.sql"]
     assert second == []
     assert {"users", "services", "subscriptions", "workflows", "runs"} <= {row[0] for row in tables}
 
