@@ -25,3 +25,8 @@ def test_publishes_the_forecast_of_today_by_default(open_meteo: FakeOpenMeteo) -
     }
     assert output.keys() == WeatherForecast.published_keys()
     assert open_meteo.queries[0]["forecast_days"] == "1"
+
+
+def test_publishes_the_forecast_of_tomorrow(open_meteo: FakeOpenMeteo) -> None:
+    text = forecast(day="tomorrow").execute(None)["text"]
+    assert text == "Weather on 2026-12-22: 5 to 10.4 °C, 40% chance of rain"
