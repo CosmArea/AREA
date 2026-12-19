@@ -58,3 +58,9 @@ before writing it, so an invalid workflow is never stored.
 - **Questions such as "which workflows use Telegram?"** need a JSONB query, and an index if they become
   frequent.
 - **Export is simple:** a template (ENG-TEMPLATES) is this document without its secrets.
+
+## Under the rejected options
+
+- **B:** the database would refuse a link to a missing node by itself, and an administrator could count
+  the uses of a service with a join. Adding a node type with new fields would need a migration.
+- **C:** users' workflows would be readable files, but two server containers would need a shared volume.
