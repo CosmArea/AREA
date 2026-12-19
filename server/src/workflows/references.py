@@ -69,3 +69,16 @@ def check_expression(node_id: str, tree: Any, keys: Keys) -> None:
                 f"node '{node_id}' reads input.{rest[0].value}, but the node before it "
                 f"publishes: {', '.join(sorted(keys)) or 'nothing'}"
             )
+
+
+def transform_keys(tree: Any, keys: Keys) -> Keys:
+    """The keys a transform publishes: known for an object with literal keys, or its input as is."""
+    if tree.type == "block" and tree.expressions:
+        return transform_keys(tree.expressions[-1], keys)
+    if tree.type == "unary" and tree.value == "{":
+        names = [name for name, _ in tree.lhs_object]
+        if all(name.type == "string" for name in names):
+            return frozenset(name.value for name in names)
+    if tree.type == "path" and [step.value for step in tree.steps] == ["input"]:
+        return keys
+    return None
