@@ -189,3 +189,12 @@ async def test_runs_are_listed_newest_first_for_the_owner_only(
 
     bob = await confirmed_user("bob@example.com")
     assert (await client.get(url, headers=bob)).status_code == 404
+
+
+async def test_a_timer_workflow_can_be_saved(client: AsyncClient, alice: dict[str, str]) -> None:
+    definition = awkfl()
+    definition["nodes"][0] |= {"event-type": "timer.daily_at", "config": {"time": "09:30"}}
+    response = await client.post(
+        "/workflows", json={"name": "Morning", "definition": definition}, headers=alice
+    )
+    assert response.status_code == 201
