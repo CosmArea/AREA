@@ -89,8 +89,7 @@ sequenceDiagram
 
 No client needs to be open: the runner works inside the server process. The engine is merged
 ([#112](https://github.com/CosmArea/AREA/pull/112)); the runner and run history
-([#122](https://github.com/CosmArea/AREA/pull/122)) and the Timer service
-([#114](https://github.com/CosmArea/AREA/pull/114)) are in review. Clients read the history with
+([#122](https://github.com/CosmArea/AREA/pull/122)) are in review. Clients read the history with
 `GET /workflows/{id}/runs`.
 
 ## What exists today
