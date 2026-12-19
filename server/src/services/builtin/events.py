@@ -8,7 +8,7 @@
 from datetime import datetime, timedelta
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.workflows.event import *
 
@@ -16,7 +16,7 @@ __all__ = ["TimeIntervalElapsedEvent"]
 
 
 class TimeIntervalElapsedEventConfig(BaseModel):
-    interval_sec: float
+    interval_sec: float = Field(gt=0)
 
 
 class TimeIntervalElapsedEvent(WorkflowEvent[TimeIntervalElapsedEventConfig]):

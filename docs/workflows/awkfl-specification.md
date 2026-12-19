@@ -194,6 +194,26 @@ Reaction nodes are *always* structured as follows:
     the `reaction-type`. This doesn't mean it has no set format:
     every reaction type has its own.
 
+## Validation
+
+A workflow is checked as soon as it is loaded, before it can ever run. A workflow
+that breaks one of the rules below is refused with a message naming the node at
+fault (for example `node 'if' has unknown next with id 'ghost'`).
+
+| Rule | Example of a refused workflow |
+|---|---|
+| Every `next`, `next_true` and `next_false` points to an existing node | an `if` whose `next_false` names a missing node |
+| No node points to the start node | a reaction whose `next` is the start node |
+| Every node except `end` and `if` has a `next` | a reaction or transform with no `next` |
+| The nodes run from the start node form a tree: no loop, branches never merge | `a` → `b` → `a`, or an `if` whose two branches lead to the same node |
+| At most one `if` node is run, so conditions are never nested | an `if` leading to a second `if` |
+| The `event-type` and every `reaction-type` are registered | a typo in a reaction type |
+| Every `config` matches the model of its event or reaction type | `"interval_sec": -5` for the builtin interval event |
+
+Since a node is reached at most once and every non-`end` node has a next node,
+every branch ends on an `end` node. Orphan nodes are not run, so they are only
+checked for their links.
+
 ## Example
 
 Below is a functional example of a workflow in the `.awkfl` file format

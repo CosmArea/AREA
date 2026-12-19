@@ -15,6 +15,8 @@ from .event import *
 from .execution_context import *
 from .executor import *
 from .nodes import *
+from .registered import *
+from .validation import *
 
 __all__ = ["Workflow"]
 
@@ -166,7 +168,8 @@ class Workflow:
         workflow.secrets = data["workflow"].get("secrets", {})
 
         start_node, workflow._nodes = cls._parse_nodes(data["nodes"])
-        workflow._event = cls._validate_event(start_node)
+        check_reactions(workflow._nodes)
+        workflow._event = load_event(start_node)
         workflow._start_node = start_node
 
         return workflow
@@ -216,31 +219,8 @@ class Workflow:
         if start_node is None:
             raise ValueError("missing start control node in workflow")
 
-        # make sure every next is valid
-        for current_node in result.values():
-            if current_node.next is None:
-                continue
-
-            if not any(current_node.next == node.id for node in result.values()):
-                raise ValueError(
-                    f"node '{current_node.id}' has unknown next with id '{current_node.next}'"
-                )
-
+        validate_graph(result, start_node)
         return start_node, result
-
-    @classmethod
-    def _validate_event(cls, start_node: StartControlWorkflowNode) -> WorkflowEvent[Any]:
-        event = WORKFLOW_EVENTS[start_node.event_type]()
-
-        event_config_model = event.config_type()
-        config = (
-            event_config_model(**start_node.config)
-            if event_config_model is not None
-            else start_node.config
-        )
-        event.set_config(config)
-
-        return event
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}()"

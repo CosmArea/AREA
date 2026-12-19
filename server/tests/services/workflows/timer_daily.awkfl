@@ -1,0 +1,35 @@
+{
+    "workflow": { "data": {}, "secrets": {} },
+    "nodes": [
+        {
+            "id": "start",
+            "next": "is_morning",
+            "type": "control",
+            "control": "start",
+            "event-type": "timer.daily_at",
+            "config": { "time": "09:30", "timezone": "Europe/Paris" }
+        },
+        {
+            "id": "is_morning",
+            "type": "control",
+            "control": "if",
+            "condition": "input.time < \"12:00\"",
+            "next_true": "greet",
+            "next_false": "failure"
+        },
+        {
+            "id": "greet",
+            "next": "record",
+            "type": "transform",
+            "transform": "{ \"message\": \"Good morning, it is \" & input.time & \" on \" & input.date }"
+        },
+        {
+            "id": "record",
+            "next": "success",
+            "type": "reaction",
+            "reaction-type": "test.record"
+        },
+        { "id": "success", "type": "control", "control": "end", "success": true },
+        { "id": "failure", "type": "control", "control": "end", "success": false }
+    ]
+}
