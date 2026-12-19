@@ -24,4 +24,18 @@ class Place(BaseModel):
     longitude: float = Field(ge=-180, le=180)
 
 
+class Current(BaseModel):
+    time: str
+    temperature_2m: float
+
+
+class Daily(BaseModel):
+    """One value per day, today first."""
+
+    time: list[str]
+    temperature_2m_max: list[float]
+    temperature_2m_min: list[float]
+    precipitation_probability_max: list[int | None]
+
+
 client = OpenMeteoClient()
