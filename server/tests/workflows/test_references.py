@@ -67,3 +67,7 @@ def test_a_name_outside_the_data_is_refused() -> None:
     assert refused(after_start("interval_sec > 3")) == (
         "node 't' reads unknown name 'interval_sec', expected one of: input, secrets, variables"
     )
+
+
+def test_an_invalid_expression_is_refused() -> None:
+    assert "node 't' has an invalid expression" in refused(after_start("input.("))
