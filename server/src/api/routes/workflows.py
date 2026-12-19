@@ -17,9 +17,7 @@ type Responses = dict[int | str, dict[str, Any]]
 
 NOT_FOUND: Responses = {404: error("No such workflow for this user")}
 UNAUTHORIZED: Responses = {401: error("Missing, invalid or expired token")}
-INVALID: Responses = {
-    400: {"description": "The .awkfl definition is refused, the detail names why"}
-}
+INVALID: Responses = {400: error("The .awkfl definition is refused, the detail names why")}
 
 
 class WorkflowIn(BaseModel):
