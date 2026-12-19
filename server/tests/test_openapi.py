@@ -34,7 +34,7 @@ async def test_mvp_endpoints_document_their_responses(client: AsyncClient) -> No
     for (method, path), statuses in MVP_ERRORS.items():
         responses = paths[path][method]["responses"]
         assert set(responses) == statuses, (method, path)
-        for status in statuses:
+        for status in statuses - {"204"}:  # 204 has no body to describe
             assert "schema" in responses[status]["content"]["application/json"], (path, status)
 
 
