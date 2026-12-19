@@ -79,3 +79,11 @@ def test_a_condition_passes_its_input_on_to_both_branches() -> None:
     assert "node 'b' reads input.ghost" in refused(
         workflow(start("if"), *nodes, transform("b", "input.ghost", "no"))
     )
+
+
+def test_a_transform_publishes_the_keys_of_its_object() -> None:
+    first = transform("t", "{'text': input.interval_sec}", "u")
+    Workflow.from_data(workflow(start("t"), first, transform("u", "input.text"), end()))
+    assert refused(workflow(start("t"), first, transform("u", "input.interval_sec"), end())) == (
+        "node 'u' reads input.interval_sec, but the node before it publishes: text"
+    )
