@@ -78,3 +78,7 @@ class MessageReceived(WorkflowEvent[MessageReceivedConfig]):
     @classmethod
     def config_type(cls) -> type[MessageReceivedConfig]:
         return MessageReceivedConfig
+
+    @classmethod
+    def published_keys(cls) -> frozenset[str]:
+        return frozenset({"text", "chat_id", "message_id", "date"})
