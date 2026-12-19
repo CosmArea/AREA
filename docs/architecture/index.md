@@ -103,6 +103,7 @@ No client needs to be open: the runner works inside the server process. The engi
 | OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
 | Workflow engine | Merged ([#112](https://github.com/CosmArea/AREA/pull/112)) |
 | Workflow validation when loaded | Merged ([#117](https://github.com/CosmArea/AREA/pull/117)) |
+| References to undeclared keys refused at save | In review ([#127](https://github.com/CosmArea/AREA/pull/127)) |
 | Timer service | Merged ([#114](https://github.com/CosmArea/AREA/pull/114)), registered at startup in review ([#123](https://github.com/CosmArea/AREA/pull/123)) |
 | Telegram service: message received, send message | Merged ([#109](https://github.com/CosmArea/AREA/pull/109)) |
 | Open-Meteo service: temperature threshold, weather forecast | In review ([#128](https://github.com/CosmArea/AREA/pull/128)) |
