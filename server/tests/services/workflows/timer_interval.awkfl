@@ -1,0 +1,20 @@
+{
+    "workflow": { "data": {}, "secrets": {} },
+    "nodes": [
+        {
+            "id": "start",
+            "next": "record",
+            "type": "control",
+            "control": "start",
+            "event-type": "timer.every_interval",
+            "config": { "every": 15, "unit": "minutes" }
+        },
+        {
+            "id": "record",
+            "next": "success",
+            "type": "reaction",
+            "reaction-type": "test.record"
+        },
+        { "id": "success", "type": "control", "control": "end", "success": true }
+    ]
+}

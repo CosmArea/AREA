@@ -5,11 +5,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.routes import auth, health
+from src import services
+from src.api.routes import auth, health, workflows
 from src.db import session
 from src.services import telegram
 
 FRONTEND_URL = os.getenv("FRONTEND_URL")
+
+# The engine checks event and reaction types against these registries when a workflow is saved.
+services.load_all()
 
 
 @asynccontextmanager
@@ -32,3 +36,4 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(auth.router)
+app.include_router(workflows.router)
