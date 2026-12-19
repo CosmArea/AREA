@@ -36,7 +36,7 @@ sequenceDiagram
 | Situation | What happens |
 |---|---|
 | A node raises (partner API error, bad data) | The run is recorded `failed` with `ErrorType: message`. The next fire runs again. |
-| A run takes longer than `RUNNER_RUN_TIMEOUT_SECONDS` | Recorded `failed` with `timed out after N seconds`. The thread cannot be killed and finishes in the background. |
+| A run takes longer than `RUNNER_RUN_TIMEOUT_SECONDS` | Recorded `failed` with `timed out after N seconds`. The thread cannot be killed: it finishes in the background, and the workflow is not polled again until it does. |
 | A workflow is still running when its trigger is due again | It is not polled until the run ends: never two runs of one workflow at once. |
 | A stored definition no longer loads (a service was removed) | It is skipped and logged, the other workflows keep running. |
 | A poll raises | Logged, retried at the next tick. |
