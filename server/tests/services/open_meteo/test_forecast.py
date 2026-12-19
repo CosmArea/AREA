@@ -30,3 +30,10 @@ def test_publishes_the_forecast_of_today_by_default(open_meteo: FakeOpenMeteo) -
 def test_publishes_the_forecast_of_tomorrow(open_meteo: FakeOpenMeteo) -> None:
     text = forecast(day="tomorrow").execute(None)["text"]
     assert text == "Weather on 2026-12-22: 5 to 10.4 °C, 40% chance of rain"
+
+
+def test_leaves_out_an_unknown_rain_probability(open_meteo: FakeOpenMeteo) -> None:
+    open_meteo.daily["precipitation_probability_max"] = [None, None]
+    output = forecast().execute(None)
+    assert output["rain_probability"] is None
+    assert output["text"] == "Weather on 2026-12-21: 4.5 to 11.9 °C"
