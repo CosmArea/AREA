@@ -7,7 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from src.db.migrate import apply_migrations
+from src.db.migrate import MIGRATIONS, apply_migrations
 from src.db.session import engine as main_engine
 
 pytestmark = pytest.mark.anyio
@@ -41,7 +41,7 @@ async def test_migrations_apply_once_then_nothing(empty_db: AsyncEngine) -> None
             text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
         )
 
-    assert first == ["001_init.sql", "002_workflow_definition.sql"]
+    assert first == [path.name for path in sorted(MIGRATIONS.glob("*.sql"))]
     assert second == []
     assert {"users", "services", "subscriptions", "workflows", "runs"} <= {row[0] for row in tables}
 
