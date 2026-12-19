@@ -96,7 +96,8 @@ once and applied everywhere, as the subject requires.
 | Run longer than `RUNNER_RUN_TIMEOUT_SECONDS` | Recorded `failed` with `timed out after N seconds` | Done ([#122](https://github.com/CosmArea/AREA/pull/122)): the thread cannot be killed, so the workflow waits for it before its next run |
 | Server killed during a run | Recorded `failed` at the next start ([#122](https://github.com/CosmArea/AREA/pull/122)) | Keep: not run again, its reactions may already have been sent |
 | Trigger due while the workflow still runs | Not polled until the run ends | Keep: never two runs of one workflow at once |
-| JSONata expression reads a missing key | JSONata returns nothing (`undefined`) | Treat as `null`; an `if` on a missing value takes the false branch |
+| JSONata expression reads a key the previous node does not declare | Refused at save ([#127](https://github.com/CosmArea/AREA/pull/127)) | Done |
+| JSONata expression reads a missing value known only at run time | JSONata returns nothing (`undefined`) | Treat as `null`; an `if` on a missing value takes the false branch |
 | Run ends on `end` with `success: false` | Recorded `success`: the engine does not yet report which end node was reached | Record the run as `failed` (the branch was an expected failure) |
 | More than 1024 nodes executed | Stops and returns the current data | Record as `failed` with a "node limit" error |
 | `variables` and `secrets` in expressions | Not yet filled from `workflow.data` and `workflow.secrets` | Fill them when workflows are stored, secrets resolved from the subscriptions |
