@@ -38,3 +38,11 @@ blocked by another one. Retries, event deduplication and the number of server pr
 
 - No useless poll for a workflow that fires once a day.
 - Most of our triggers watch a partner, so they poll anyway. Only the Timer would gain.
+
+## Decision
+
+Option A for the MVP. Every `RUNNER_TICK_SECONDS`, the loop polls the enabled workflows and runs the ones
+that fire, each in its own task, never two runs of one workflow at once. Every run is recorded.
+
+We move to C with ENG-ASYNC, keeping the same run records. B's event identity (#81) comes first, because
+every option needs it.
