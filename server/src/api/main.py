@@ -21,6 +21,7 @@ services.load_all()
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     background = runner.from_env()
     if background is not None:
+        await background.recover()
         # The workflows listen first: Telegram hands over the messages that were waiting at once.
         await background.sync()
     task = asyncio.create_task(background.forever()) if background else None
