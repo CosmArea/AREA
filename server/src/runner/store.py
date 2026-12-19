@@ -29,6 +29,20 @@ async def start_run(workflow_id: uuid.UUID) -> uuid.UUID:
         return run_id
 
 
+async def fail_interrupted_runs() -> int:
+    """Closes the runs a previous server left open when it was killed. Returns their number."""
+    async with SessionLocal() as session:
+        result = await session.execute(
+            text(
+                "UPDATE runs SET status = 'failed', finished_at = now(), "
+                "error = 'interrupted: the server stopped during the run' "
+                "WHERE status = 'running' RETURNING id"
+            )
+        )
+        await session.commit()
+        return len(result.all())
+
+
 async def finish_run(
     run_id: uuid.UUID,
     status: Literal["success", "failed"],
