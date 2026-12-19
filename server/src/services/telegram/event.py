@@ -7,7 +7,7 @@ Node config:
   (case ignored).
 
 Published keys: text, chat_id, message_id, date. The text is passed on as data only: it is never
-evaluated.
+evaluated. Messages without text (photos, stickers...) are ignored.
 """
 
 import queue
@@ -57,7 +57,10 @@ class MessageReceived(WorkflowEvent[MessageReceivedConfig]):
                 message = self._queue.get_nowait()
             except queue.Empty:
                 return False
-            if matches(message.get("text", ""), self._filter):
+            text = message.get("text")
+            if text is None:
+                continue  # a photo, a sticker...: no text to pass on
+            if matches(text, self._filter):
                 self._pending = message
                 return True
 

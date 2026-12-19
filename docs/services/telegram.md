@@ -28,7 +28,7 @@ Type `telegram.message_received`. Starts the workflow when the chat sends a mess
 | `filter` | no | A `/command` the message must start with, or a keyword it must contain (case ignored). |
 
 Published keys: `text`, `chat_id`, `message_id`, `date`. The text is passed on as data, never
-evaluated.
+evaluated. Messages without text (photos, stickers...) are ignored.
 
 Each workflow gets its own subscription to its chat when it is loaded. When the workflow is saved
 again, disabled or deleted, the old subscription is dropped with it.

@@ -57,6 +57,16 @@ def test_the_filter_skips_messages_that_do_not_match() -> None:
     assert event.poll() is False
 
 
+def test_messages_without_text_are_ignored() -> None:
+    broker = Broker()
+    event = listening(broker, 7)
+    photo = msg(1, 7, "")
+    del photo["text"]
+    broker.publish(photo)
+
+    assert event.poll() is False
+
+
 @pytest.mark.parametrize(
     ("text", "filter_", "expected"),
     [
