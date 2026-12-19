@@ -28,6 +28,12 @@ class Runner:
         self.loaded: dict[uuid.UUID, Loaded] = {}
         self.running: dict[uuid.UUID, asyncio.Task[None]] = {}
 
+    async def recover(self) -> None:
+        """Records as failed the runs interrupted when the previous server stopped."""
+        interrupted = await store.fail_interrupted_runs()
+        if interrupted:
+            log.warning("%d interrupted run(s) recorded as failed", interrupted)
+
     async def sync(self) -> None:
         """
         Mirrors the enabled workflows of the database. A workflow is loaded again only when
