@@ -8,3 +8,10 @@
 
 The runner decides what the product does with no client open: whether a run can be lost, done twice, or
 blocked by another one. Retries, event deduplication and the number of server processes all depend on it.
+
+## Context
+
+- Actions must be detected with every client closed, and one occurrence must not start a workflow forever.
+- Triggers poll third-party APIs or the clock, and reactions wait on third-party APIs.
+- The MVP is on 21 Dec 2026, with one server container and a few dozen workflows at most.
+- ENG-ASYNC (#13) asks later for a separate worker and an existing queue.
