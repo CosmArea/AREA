@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from src.db import session
 from src.db.migrate import apply_migrations
-from src.runner import Runner
+from src.runner import Runner, store
 from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
 
 pytestmark = pytest.mark.anyio
@@ -215,3 +215,19 @@ async def test_a_disabled_or_deleted_workflow_is_dropped() -> None:
         )
     await runner.tick()
     assert workflow_id not in runner.loaded
+
+
+async def test_runs_interrupted_by_a_killed_server_are_recorded_as_failed() -> None:
+    interrupted = await save(awkfl(interval=3600))
+    finished = await save(awkfl(interval=3600))
+    await store.start_run(interrupted)
+    await store.finish_run(await store.start_run(finished), "success")
+
+    await Runner(tick_seconds=0, run_timeout_seconds=5).recover()
+
+    [run] = await runs(interrupted)
+    assert (run.status, run.error) == (
+        "failed",
+        "interrupted: the server stopped during the run",
+    )
+    assert [run.status for run in await runs(finished)] == ["success"]
