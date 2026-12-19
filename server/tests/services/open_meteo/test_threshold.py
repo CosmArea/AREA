@@ -44,3 +44,9 @@ def test_fires_once_per_crossing(open_meteo: FakeOpenMeteo) -> None:
     clock = Clock()
     open_meteo.temperatures = [3, -1, -2, 0, -0.5]
     assert polls(make(clock), clock, 5) == [False, True, False, False, True]
+
+
+def test_above_fires_in_the_other_direction(open_meteo: FakeOpenMeteo) -> None:
+    clock = Clock()
+    open_meteo.temperatures = [29, 30, 30.1]
+    assert polls(make(clock, direction="above", threshold=30), clock, 3) == [False, False, True]
