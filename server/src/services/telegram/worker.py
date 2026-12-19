@@ -1,7 +1,8 @@
 """The single consumer of the bot's updates: long polls getUpdates and dispatches each message.
 
-The offset (last update_id + 1) is saved after each batch is dispatched, so a restart neither
-replays nor skips messages. Only one worker may run per bot token: Telegram rejects concurrent
+The offset (last update_id + 1) is saved after each batch is handed to the listening workflows, so
+a restart never replays a message. Delivery is at most once: messages still waiting in memory when
+the server stops are lost. Only one worker may run per bot token: Telegram rejects concurrent
 getUpdates calls (409).
 """
 
