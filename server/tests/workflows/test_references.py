@@ -71,3 +71,11 @@ def test_a_name_outside_the_data_is_refused() -> None:
 
 def test_an_invalid_expression_is_refused() -> None:
     assert "node 't' has an invalid expression" in refused(after_start("input.("))
+
+
+def test_a_condition_passes_its_input_on_to_both_branches() -> None:
+    nodes = [cond("if", "a", "b"), transform("a", "input.event_time", "ok"), end("ok"), end("no")]
+    Workflow.from_data(workflow(start("if"), *nodes, transform("b", "input.event_time", "no")))
+    assert "node 'b' reads input.ghost" in refused(
+        workflow(start("if"), *nodes, transform("b", "input.ghost", "no"))
+    )
