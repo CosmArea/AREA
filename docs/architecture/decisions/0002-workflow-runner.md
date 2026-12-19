@@ -27,3 +27,9 @@ blocked by another one. Retries, event deduplication and the number of server pr
 
 - Several processes can share the work, and a restart resumes where it stopped.
 - Every trigger must describe its state as data, which no service does yet.
+
+### C. A job queue with a separate worker
+
+- The worker stops, restarts and scales apart from the API, and waiting jobs are kept.
+- It adds a broker and a second process to build, deploy and explain before the engine itself has proved
+  itself. It still needs option B's event identity to avoid duplicates.
