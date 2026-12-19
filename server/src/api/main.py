@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src import runner, services
 from src.api.routes import auth, health, runs, workflows
 from src.db import session
+from src.services import telegram
 
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
@@ -20,7 +21,10 @@ services.load_all()
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     background = runner.from_env()
     task = asyncio.create_task(background.forever()) if background else None
+    poller = telegram.start_poller()
     yield
+    if poller is not None:
+        await poller.stop()
     if task is not None and background is not None:
         task.cancel()
         with suppress(asyncio.CancelledError):
