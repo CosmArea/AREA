@@ -30,3 +30,8 @@ users have workflows means migrating their data.
 - Foreign keys guarantee that each link points to a node, and SQL can search inside workflows.
 - The rules that matter (no loop, no merge, one condition) still need the engine. Each save replaces many
   rows, and each load rebuilds the document.
+
+### C. Files on disk, with their path in the database
+
+- The format is already a file format.
+- A backup must then cover two places that can disagree, and deleting an account must delete files too.
