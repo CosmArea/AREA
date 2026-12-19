@@ -33,3 +33,8 @@ blocked by another one. Retries, event deduplication and the number of server pr
 - The worker stops, restarts and scales apart from the API, and waiting jobs are kept.
 - It adds a broker and a second process to build, deploy and explain before the engine itself has proved
   itself. It still needs option B's event identity to avoid duplicates.
+
+### D. One schedule per trigger instead of polling them all
+
+- No useless poll for a workflow that fires once a day.
+- Most of our triggers watch a partner, so they poll anyway. Only the Timer would gain.
