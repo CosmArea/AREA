@@ -1,0 +1,46 @@
+from typing import Any
+
+import httpx
+import pytest
+from pydantic import ValidationError
+
+from src.services.open_meteo.client import OpenMeteoError
+from src.services.open_meteo.threshold import (
+    CHECK_SECONDS,
+    RETRY_SECONDS,
+    TemperatureThreshold,
+    TemperatureThresholdConfig,
+)
+
+from .conftest import FakeOpenMeteo
+
+CONFIG = {"latitude": 48.58, "longitude": 7.75, "direction": "below", "threshold": 0}
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.seconds = 0.0
+
+    def __call__(self) -> float:
+        return self.seconds
+
+
+def make(clock: Clock, **config: Any) -> TemperatureThreshold:
+    event = TemperatureThreshold(clock)
+    event.set_config(TemperatureThresholdConfig.model_validate(CONFIG | config))
+    return event
+
+
+def polls(event: TemperatureThreshold, clock: Clock, count: int) -> list[bool]:
+    """Polls once per new reading of the weather."""
+    fired = []
+    for _ in range(count):
+        fired.append(event.poll())
+        clock.seconds += CHECK_SECONDS
+    return fired
+
+
+def test_fires_once_per_crossing(open_meteo: FakeOpenMeteo) -> None:
+    clock = Clock()
+    open_meteo.temperatures = [3, -1, -2, 0, -0.5]
+    assert polls(make(clock), clock, 5) == [False, True, False, False, True]
