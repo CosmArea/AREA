@@ -65,3 +65,7 @@ class DailyAtEvent(WorkflowEvent[DailyAtConfig]):
     @classmethod
     def config_type(cls) -> type[DailyAtConfig]:
         return DailyAtConfig
+
+    @classmethod
+    def published_keys(cls) -> frozenset[str]:
+        return frozenset({"fired_at", "date", "time", "timezone"})
