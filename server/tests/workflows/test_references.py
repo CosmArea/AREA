@@ -1,0 +1,37 @@
+"""Expressions may only read what the node before them publishes (issue #7)."""
+
+from typing import Any
+
+import pytest
+
+from src.workflows import Workflow
+from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
+
+from .conftest import cond, end, log, refused, start, workflow
+
+
+def transform(id: str, expression: str, next: str = "end") -> dict[str, Any]:
+    return {"id": id, "type": "transform", "transform": expression, "next": next}
+
+
+def after_start(expression: str) -> dict[str, Any]:
+    """A transform right after the builtin interval event."""
+    return workflow(start("t"), transform("t", expression), end())
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "input",
+        "input.interval_sec",
+        "{'text': 'every ' & $string(input.interval_sec)}",
+        "($x := input; $x.anything)",
+        "$map([1, 2], function($v) { $v + input.interval_sec })",
+        "input[interval_sec > 3].event_time",
+        "variables.name & secrets.token",
+        "input.interval_sec.below.the.first.level",
+        "{'input': 1}",
+    ],
+)
+def test_declared_references_load(expression: str) -> None:
+    Workflow.from_data(after_start(expression))
