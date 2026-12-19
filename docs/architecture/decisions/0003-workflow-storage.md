@@ -48,3 +48,13 @@ before writing it, so an invalid workflow is never stored.
   previous version.
 - Reading and loading 1000 workflows takes 51 ms (measured on 19 Dec 2026, see
   [ADR-0002](0002-workflow-runner.md)), so rebuilding the graph from one document is not a bottleneck.
+
+## Consequences
+
+- **The engine is the only guard.** Every write must go through it. A document edited by hand in the
+  database may no longer load: the runner skips it and logs why.
+- **A stored document can become invalid** when a service is removed or its config changes. Such a change
+  needs a data migration.
+- **Questions such as "which workflows use Telegram?"** need a JSONB query, and an index if they become
+  frequent.
+- **Export is simple:** a template (ENG-TEMPLATES) is this document without its secrets.
