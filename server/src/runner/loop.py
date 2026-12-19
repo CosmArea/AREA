@@ -6,6 +6,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from src.workflows import ParseError, Workflow
 
@@ -76,11 +77,26 @@ class Runner:
         except Exception:
             log.exception("could not record a run of workflow %s", workflow_id)
             return
+        execution = asyncio.create_task(workflow.execute_async())
         try:
-            output = await asyncio.wait_for(workflow.execute_async(), self.run_timeout_seconds)
-        except TimeoutError:
+            await self.record(run_id, workflow_id, execution)
+        finally:
+            # A thread cannot be killed: after a timeout, the workflow stays in `running` until
+            # its thread returns, so a second run never overlaps the first.
+            await asyncio.wait({execution})
+
+    async def record(
+        self, run_id: uuid.UUID, workflow_id: uuid.UUID, execution: asyncio.Task[Any]
+    ) -> None:
+        """Records how an execution ends, or that it timed out, without stopping it."""
+        done, _ = await asyncio.wait({execution}, timeout=self.run_timeout_seconds)
+        if not done:
+            log.warning("run %s of workflow %s timed out", run_id, workflow_id)
             error = f"timed out after {self.run_timeout_seconds:g} seconds"
             await store.finish_run(run_id, "failed", error=error)
+            return
+        try:
+            output = execution.result()
         except Exception as err:
             log.warning("run %s of workflow %s failed: %r", run_id, workflow_id, err)
             await store.finish_run(run_id, "failed", error=f"{type(err).__name__}: {err}")
