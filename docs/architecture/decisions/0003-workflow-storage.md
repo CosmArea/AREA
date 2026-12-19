@@ -16,3 +16,11 @@ users have workflows means migrating their data.
 - The subject says that four reactions must not be a limit in the data model, and that a workflow is
   checked when it is saved.
 - The engine always loads a workflow whole, and the builder always saves it whole.
+
+## Options
+
+### A. One JSONB column holding the `.awkfl` document (chosen)
+
+- What is saved is exactly what the engine validated and runs.
+- A new node type needs no migration.
+- The database cannot check the content, nor link a node to a service with a foreign key.
