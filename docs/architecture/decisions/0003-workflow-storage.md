@@ -35,3 +35,9 @@ users have workflows means migrating their data.
 
 - The format is already a file format.
 - A backup must then cover two places that can disagree, and deleting an account must delete files too.
+
+## Decision
+
+Option A. The `workflows` table keeps what the server filters on (`user_id`, `name`, `enabled`,
+`updated_at`) as columns, and the graph in `definition JSONB`. The API loads the document in the engine
+before writing it, so an invalid workflow is never stored.
