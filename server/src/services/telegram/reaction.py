@@ -4,7 +4,8 @@ Node config:
 - chat_id (required): the chat to write to. Until chats are linked to accounts (#54), it is set
   in the workflow itself.
 - text (optional): the text to send. Without it, the node's input is sent: a string, or the
-  "text" key of an object (e.g. the output of "Message received").
+  "text" key of an object (e.g. the output of "Message received"). An empty text is refused, since
+  Telegram rejects it.
 
 Rule for long texts: Telegram accepts 4096 characters per message, so a longer text is split
 into 4096-character parts, sent in order. The published message_id is the last part's.
@@ -17,7 +18,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.services.telegram.client import BotBlocked, TelegramClient, client_from_env
 from src.workflows.reaction import WorkflowReaction
@@ -35,7 +36,7 @@ def shared_client() -> TelegramClient | None:
 
 class SendMessageConfig(BaseModel):
     chat_id: int
-    text: str | None = None
+    text: str | None = Field(default=None, min_length=1)
 
 
 def split_text(text: str) -> list[str]:
@@ -45,9 +46,9 @@ def split_text(text: str) -> list[str]:
 def text_to_send(data: Any | None, text: str | None) -> str:
     if text is not None:
         return text
-    if isinstance(data, str):
+    if isinstance(data, str) and data:
         return data
-    if isinstance(data, dict) and data.get("text") is not None:
+    if isinstance(data, dict) and data.get("text") not in (None, ""):
         return str(data["text"])
     raise ValueError("telegram.send_message has no text: set 'text' in its config or its input")
 

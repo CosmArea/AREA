@@ -42,7 +42,7 @@ Type `telegram.send_message`. Sends plain text (no Markdown or HTML) to a chat.
 | Config key | Required | Meaning |
 | --- | --- | --- |
 | `chat_id` | yes | The chat to write to. |
-| `text` | no | The text to send. Without it, the node's input is sent: a string, or its `text` key. |
+| `text` | no | The text to send. Without it, the node's input is sent: a string, or its `text` key. An empty text is refused. |
 
 Published key: `message_id`.
 

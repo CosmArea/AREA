@@ -61,6 +61,16 @@ def test_missing_chat_id_or_text_is_refused() -> None:
         sender(lambda: None).execute({"other": 1})
 
 
+def test_empty_text_is_refused_before_calling_telegram() -> None:
+    with pytest.raises(ValidationError, match="text"):
+        SendMessageConfig(chat_id=7, text="")
+    api = FakeBotApi(lambda method, params: ok({"message_id": 9}))
+    for data in ("", {"text": ""}):
+        with pytest.raises(ValueError, match="text"):
+            sender(api.client).execute(data)
+    assert api.calls == []
+
+
 def test_no_token_fails_the_run() -> None:
     with pytest.raises(RuntimeError, match="TELEGRAM_BOT_TOKEN"):
         sender(lambda: None).execute("hi")
