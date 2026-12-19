@@ -55,3 +55,19 @@ def test_above_fires_in_the_other_direction(open_meteo: FakeOpenMeteo) -> None:
 def test_the_first_reading_never_fires(open_meteo: FakeOpenMeteo) -> None:
     open_meteo.temperatures = [-5]
     assert make(Clock()).poll() is False
+
+
+def test_publishes_the_reading_with_the_keys_it_declares(open_meteo: FakeOpenMeteo) -> None:
+    clock = Clock()
+    open_meteo.temperatures = [3, -1]
+    event = make(clock)
+    polls(event, clock, 2)
+
+    content = event.fetch_content()
+    assert content == {
+        "temperature": -1,
+        "threshold": 0,
+        "direction": "below",
+        "measured_at": "2026-12-21T09:00",
+    }
+    assert content.keys() == TemperatureThreshold.published_keys()
