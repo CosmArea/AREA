@@ -65,5 +65,7 @@ Trigger state lives in memory. After a restart, every workflow is loaded fresh:
 
 - **One server process.** Two processes would both run every workflow. The server image starts a single
   Uvicorn worker. Scaling out needs a lock per workflow or a job queue (ENG-ASYNC).
+- **A stuck reaction blocks its workflow.** Its thread keeps a place in the shared thread pool, and
+  stopping the server waits for it. Each service must set a timeout on its own calls.
 - **Every workflow is polled every tick.** Fine for the project's scale. Many workflows with remote
   triggers would need per-trigger schedules.
