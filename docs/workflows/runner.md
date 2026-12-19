@@ -41,6 +41,7 @@ sequenceDiagram
 | A stored definition no longer loads (a service was removed) | It is skipped and logged, the other workflows keep running. |
 | A poll raises | Logged, retried at the next tick. |
 | The server stops | Runs in progress are awaited before the database closes. |
+| The server is killed during a run | At the next start, the run is recorded `failed` with `interrupted: the server stopped during the run`. It is not run again: its reactions may already have been sent. |
 
 There is no automatic retry yet: a failed run is recorded and the workflow waits for its next event.
 
