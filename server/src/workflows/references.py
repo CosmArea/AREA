@@ -36,3 +36,20 @@ def parse(node_id: str, expression: str) -> Any:
         raise WorkflowValidationError(
             f"node '{node_id}' has an invalid expression: {err}"
         ) from None
+
+
+def paths(tree: Any) -> Iterator[list[Any]]:
+    """Yields the steps of every path read from the data given to the expression."""
+    if isinstance(tree, (list, tuple)):
+        for item in tree:
+            yield from paths(item)
+    elif getattr(tree, "type", None) == "path":
+        first = tree.steps[0]
+        if first.type == "name":
+            yield tree.steps
+        else:
+            yield from paths(first)
+    elif tree is not None and getattr(tree, "type", None) != "transform":
+        for part in SAME_DATA:
+            yield from paths(getattr(tree, part, None))
+        yield from paths(getattr(tree, "lhs_object", None))
