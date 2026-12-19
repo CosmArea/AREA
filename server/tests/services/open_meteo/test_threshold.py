@@ -84,3 +84,21 @@ def test_calls_the_api_once_per_update_of_the_weather(open_meteo: FakeOpenMeteo)
 
     event.poll()
     assert len(open_meteo.queries) == 2
+
+
+def test_a_failed_call_is_tried_again_a_minute_later(open_meteo: FakeOpenMeteo) -> None:
+    clock = Clock()
+    open_meteo.temperatures = [3, -1]
+    event = make(clock)
+    event.poll()
+    clock.seconds += CHECK_SECONDS
+
+    open_meteo.failure = httpx.Response(503, json={})
+    with pytest.raises(OpenMeteoError):
+        event.poll()
+    assert event.poll() is False  # no call before the delay
+
+    open_meteo.failure = None
+    clock.seconds += RETRY_SECONDS
+    assert event.poll() is True  # the crossing is not lost
+    assert len(open_meteo.queries) == 3
