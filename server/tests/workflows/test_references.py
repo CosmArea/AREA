@@ -61,3 +61,9 @@ def test_an_undeclared_key_in_a_condition_is_refused() -> None:
     assert "node 'if' reads input.subject" in refused(
         workflow(start("if"), condition, end("yes"), end("no"))
     )
+
+
+def test_a_name_outside_the_data_is_refused() -> None:
+    assert refused(after_start("interval_sec > 3")) == (
+        "node 't' reads unknown name 'interval_sec', expected one of: input, secrets, variables"
+    )
