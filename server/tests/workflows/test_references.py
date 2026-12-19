@@ -54,3 +54,10 @@ def test_an_undeclared_key_is_refused(expression: str) -> None:
     assert refused(after_start(expression)) == (
         "node 't' reads input.subject, but the node before it publishes: event_time, interval_sec"
     )
+
+
+def test_an_undeclared_key_in_a_condition_is_refused() -> None:
+    condition = {**cond("if", "yes", "no"), "condition": "input.subject = 'x'"}
+    assert "node 'if' reads input.subject" in refused(
+        workflow(start("if"), condition, end("yes"), end("no"))
+    )
