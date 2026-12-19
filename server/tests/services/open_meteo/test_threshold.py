@@ -50,3 +50,8 @@ def test_above_fires_in_the_other_direction(open_meteo: FakeOpenMeteo) -> None:
     clock = Clock()
     open_meteo.temperatures = [29, 30, 30.1]
     assert polls(make(clock, direction="above", threshold=30), clock, 3) == [False, False, True]
+
+
+def test_the_first_reading_never_fires(open_meteo: FakeOpenMeteo) -> None:
+    open_meteo.temperatures = [-5]
+    assert make(Clock()).poll() is False
