@@ -71,3 +71,16 @@ def test_publishes_the_reading_with_the_keys_it_declares(open_meteo: FakeOpenMet
         "measured_at": "2026-12-21T09:00",
     }
     assert content.keys() == TemperatureThreshold.published_keys()
+
+
+def test_calls_the_api_once_per_update_of_the_weather(open_meteo: FakeOpenMeteo) -> None:
+    clock = Clock()
+    open_meteo.temperatures = [3, 2]
+    event = make(clock)
+    for _ in range(CHECK_SECONDS // 5):
+        event.poll()
+        clock.seconds += 5
+    assert len(open_meteo.queries) == 1
+
+    event.poll()
+    assert len(open_meteo.queries) == 2
