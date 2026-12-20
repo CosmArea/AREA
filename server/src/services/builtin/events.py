@@ -43,3 +43,7 @@ class TimeIntervalElapsedEvent(WorkflowEvent[TimeIntervalElapsedEventConfig]):
     @classmethod
     def config_type(cls) -> type[TimeIntervalElapsedEventConfig]:
         return TimeIntervalElapsedEventConfig
+
+    @classmethod
+    def published_keys(cls) -> frozenset[str]:
+        return frozenset({"event_time", "interval_sec"})
