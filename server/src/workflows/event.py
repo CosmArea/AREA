@@ -6,7 +6,7 @@
 ##
 
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, ClassVar
 
 from pydantic import BaseModel
 
@@ -14,6 +14,10 @@ __all__ = ["WorkflowEvent", "WORKFLOW_EVENTS"]
 
 
 class WorkflowEvent[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
+    # Shown to users by the clients, through GET /about.json. Every registered type sets both.
+    name: ClassVar[str] = ""  # e.g. "Issue opened"
+    description: ClassVar[str] = ""  # one sentence: what the Action does
+
     def __init__(self) -> None:
         """
         Note: the constructor for all

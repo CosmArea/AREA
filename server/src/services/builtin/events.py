@@ -20,6 +20,9 @@ class TimeIntervalElapsedEventConfig(BaseModel):
 
 
 class TimeIntervalElapsedEvent(WorkflowEvent[TimeIntervalElapsedEventConfig]):
+    name = "Interval elapsed"
+    description = "Starts the workflow each time the given number of seconds has passed."
+
     __slots__ = {"interval_sec", "latest_execution"}
 
     def __init__(self) -> None:

@@ -15,6 +15,9 @@ class WeatherForecastConfig(api.Place):
 
 
 class WeatherForecast(WorkflowReaction[WeatherForecastConfig]):
+    name = "Weather forecast"
+    description = "Gives the forecast of a place for today or tomorrow, with a ready-made sentence."
+
     def __init__(self) -> None:
         super().__init__()
         self._config: WeatherForecastConfig | None = None

@@ -13,6 +13,9 @@ __all__ = ["LogsNewMessageReaction"]
 
 
 class LogsNewMessageReaction(WorkflowReaction):
+    name = "Write to the server log"
+    description = "Prints its input in the server log, to check what a workflow carries."
+
     def execute(self, data: Any | None) -> Any | None:
         print(data)
         return data

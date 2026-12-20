@@ -38,6 +38,9 @@ def input_text(data: Any | None) -> str:
 
 
 class CreateIssue(WorkflowReaction[CreateIssueConfig]):
+    name = "Create issue"
+    description = "Opens an issue on a repository, as the workflow's owner."
+
     def __init__(self) -> None:
         super().__init__()
         self._config: CreateIssueConfig | None = None

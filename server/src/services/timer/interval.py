@@ -25,6 +25,9 @@ class EveryIntervalConfig(BaseModel):
 class EveryIntervalEvent(WorkflowEvent[EveryIntervalConfig]):
     """Fires once per elapsed interval. Missed ticks (server down) fire once, not in a burst."""
 
+    name = "Every interval"
+    description = "Starts the workflow every X minutes or hours."
+
     def __init__(self) -> None:
         super().__init__()
         self.interval = timedelta(minutes=1)

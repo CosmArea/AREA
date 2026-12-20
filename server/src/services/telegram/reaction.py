@@ -54,6 +54,9 @@ def text_to_send(data: Any | None, text: str | None) -> str:
 
 
 class SendMessage(WorkflowReaction[SendMessageConfig]):
+    name = "Send message"
+    description = "Sends a text to a Telegram chat through the AREA bot."
+
     def __init__(self, client_factory: Callable[[], TelegramClient | None] | None = None) -> None:
         super().__init__()
         # Looked up when built, not when defined, so a test can replace the shared client.

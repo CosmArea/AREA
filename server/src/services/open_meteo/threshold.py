@@ -24,6 +24,9 @@ class TemperatureThresholdConfig(api.Place):
 
 
 class TemperatureThreshold(WorkflowEvent[TemperatureThresholdConfig]):
+    name = "Temperature threshold"
+    description = "Starts the workflow when the temperature of a place goes above or below a limit."
+
     def __init__(self, now: Callable[[], float] = time.monotonic) -> None:
         super().__init__()
         self._now = now
