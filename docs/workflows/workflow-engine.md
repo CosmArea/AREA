@@ -142,6 +142,23 @@ the user configuration, guaranteeing it is valid at runtime, as well
 as letting the user immediately know when the expected config format
 is wrong.
 
+#### Declaring the published keys
+
+Declare the keys that `fetch_content()` returns. A workflow that reads another key right after this
+event is then refused when it is saved:
+
+```python
+class CustomEvent(WorkflowEvent[CustomEventConfig]):
+    ...
+
+    @classmethod
+    def published_keys(cls) -> frozenset[str]:
+        return frozenset({"name", "date", "signature"})
+```
+
+Reactions declare the keys that `execute()` returns in the same way. Without this method, nothing is
+checked.
+
 ### Adding Reactions
 
 Reactions are considerably  simpler than events, since

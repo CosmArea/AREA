@@ -1,12 +1,13 @@
+import asyncio
 import os
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src import services
-from src.api.routes import auth, health, workflows
+from src import runner, services
+from src.api.routes import auth, health, runs, workflows
 from src.db import session
 from src.services import telegram
 
@@ -18,10 +19,22 @@ services.load_all()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    poller = telegram.start_poller()
+    background = runner.from_env()
+    if background is not None:
+        await background.recover()
+        # The workflows listen first: Telegram hands over the messages that were waiting at once.
+        await background.sync()
+    task = asyncio.create_task(background.forever()) if background else None
+    # Without a runner nothing listens, so polling would consume the messages and drop them.
+    poller = telegram.start_poller() if background else None
     yield
     if poller is not None:
         await poller.stop()
+    if task is not None and background is not None:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+        await background.drain()
     await session.engine.dispose()
 
 
@@ -42,3 +55,4 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(workflows.router)
+app.include_router(runs.router)
