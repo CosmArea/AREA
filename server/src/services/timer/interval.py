@@ -51,3 +51,7 @@ class EveryIntervalEvent(WorkflowEvent[EveryIntervalConfig]):
     @classmethod
     def config_type(cls) -> type[EveryIntervalConfig]:
         return EveryIntervalConfig
+
+    @classmethod
+    def published_keys(cls) -> frozenset[str]:
+        return frozenset({"fired_at", "scheduled_at", "interval_seconds"})

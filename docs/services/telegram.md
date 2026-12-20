@@ -12,7 +12,7 @@ The backend then runs one worker that receives the bot's messages with `getUpdat
 It saves its position (the `telegram_state` table), so a restart never replays a message. Delivery
 is at most once: the position is saved once a batch is handed to the workflows, so messages still
 waiting in memory for a workflow's next poll are lost if the server stops in between.
- Messages from chats that no workflow listens to are ignored, and only their ids are
+Messages from chats that no workflow listens to are ignored, and only their ids are
 logged, never their text.
 
 The bot token is part of every Bot API URL, so the server never logs those URLs.
@@ -20,7 +20,6 @@ The bot token is part of every Bot API URL, so the server never logs those URLs.
 ## Action: Message received
 
 Type `telegram.message_received`. Starts the workflow when the chat sends a message to the bot.
-
 
 | Config key | Required | Meaning |
 | --- | --- | --- |
@@ -33,11 +32,9 @@ evaluated. Messages without text (photos, stickers...) are ignored.
 Each workflow gets its own subscription to its chat when it is loaded. When the workflow is saved
 again, disabled or deleted, the old subscription is dropped with it.
 
-
 ## REAction: Send message
 
 Type `telegram.send_message`. Sends plain text (no Markdown or HTML) to a chat.
-
 
 | Config key | Required | Meaning |
 | --- | --- | --- |
@@ -66,13 +63,11 @@ Echo every message that starts with `/echo`:
     {
       "id": "start", "type": "control", "control": "start", "next": "send",
       "event-type": "telegram.message_received",
-
       "config": {"chat_id": 123456789, "filter": "/echo"}
     },
     {
       "id": "send", "type": "reaction", "next": "end",
       "reaction-type": "telegram.send_message",
-
       "config": {"chat_id": 123456789}
     },
     {"id": "end", "type": "control", "control": "end"}

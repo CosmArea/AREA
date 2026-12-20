@@ -15,6 +15,7 @@ from .event import *
 from .execution_context import *
 from .executor import *
 from .nodes import *
+from .references import *
 from .registered import *
 from .validation import *
 
@@ -128,7 +129,7 @@ class Workflow:
         """
         return await asyncio.to_thread(self.poll_start, *args, **kwargs)
 
-    async def execute_async(self, *args: Any, **kwargs: Any) -> None:
+    async def execute_async(self, *args: Any, **kwargs: Any) -> Any:
         """
         Asynchronous execute() equivalent.
         See documentation for execute() for
@@ -170,6 +171,7 @@ class Workflow:
         start_node, workflow._nodes = cls._parse_nodes(data["nodes"])
         check_reactions(workflow._nodes)
         workflow._event = load_event(start_node)
+        check_references(workflow._nodes, start_node)
         workflow._start_node = start_node
 
         return workflow

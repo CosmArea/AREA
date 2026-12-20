@@ -48,5 +48,15 @@ class WorkflowReaction[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
         """
         return dict  # type: ignore[return-value]
 
+    @classmethod
+    def published_keys(cls) -> frozenset[str] | None:
+        """
+        Returns the keys of the object this reaction
+        outputs. Expressions of the next node may only
+        read these. None means that the keys are only
+        known when the workflow runs: nothing is checked.
+        """
+        return None
+
 
 WORKFLOW_REACTIONS: dict[str, type[WorkflowReaction[Any]]] = {}

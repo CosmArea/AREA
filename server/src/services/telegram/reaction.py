@@ -86,3 +86,7 @@ class SendMessage(WorkflowReaction[SendMessageConfig]):
     @classmethod
     def config_type(cls) -> type[SendMessageConfig]:
         return SendMessageConfig
+
+    @classmethod
+    def published_keys(cls) -> frozenset[str]:
+        return frozenset({"message_id"})
