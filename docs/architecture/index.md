@@ -107,6 +107,6 @@ No client needs to be open: the runner works inside the server process. The engi
 | Telegram service: message received, send message | Merged ([#109](https://github.com/CosmArea/AREA/pull/109)) |
 | Open-Meteo service: temperature threshold, weather forecast | In review ([#128](https://github.com/CosmArea/AREA/pull/128)) |
 | Workflow API: save, list, read, replace, delete | Merged ([#121](https://github.com/CosmArea/AREA/pull/121)) |
-| Runner and run history | In review ([#122](https://github.com/CosmArea/AREA/pull/122)) |
+| Runner and run history | Merged ([#122](https://github.com/CosmArea/AREA/pull/122)) |
 | Service discovery, OAuth2 subscriptions, event deduplication | Planned for the MVP |
 | Web and mobile clients beyond the templates | Planned for the MVP |
