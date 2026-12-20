@@ -46,7 +46,6 @@ OpenAPI document; they never talk to the database or to third-party APIs.
 | Workflow engine | Parses and validates `.awkfl` files, runs nodes in order | `server/src/workflows/` |
 | Services | Actions (events) and REActions, one package per service | `server/src/services/` |
 | Runner (hook scheduler) | Polls each enabled workflow's trigger, runs the ones that fire and records each run | `server/src/runner/` ([#122](https://github.com/CosmArea/AREA/pull/122)) |
-
 | Database | Users, subscriptions, workflows, runs | `server/src/db/migrations/` |
 
 ## Containers
@@ -63,13 +62,11 @@ Docker Compose builds and runs everything (`docker compose up`):
 Configuration comes from the root `.env` file (template: `.env.example`): database credentials, the
 JWT signing secret, the web client's origin for CORS, and the runner settings (`RUNNER_*`).
 
-
 ## A workflow run, end to end
 
 ```mermaid
 sequenceDiagram
     participant S as Runner
-
     participant W as Workflow (engine)
     participant E as Trigger event (e.g. Timer)
     participant R as Reaction (e.g. Discord)
@@ -88,31 +85,28 @@ sequenceDiagram
     R-->>W: output (JSON)
     W-->>S: last node output
     S->>DB: record the run: success with the output, or failed with the error
-
 ```
 
 No client needs to be open: the runner works inside the server process. The engine is merged
 ([#112](https://github.com/CosmArea/AREA/pull/112)); the runner and run history
-([#122](https://github.com/CosmArea/AREA/pull/122)) and the Timer service
-([#114](https://github.com/CosmArea/AREA/pull/114)) are in review. Clients read the history with
+([#122](https://github.com/CosmArea/AREA/pull/122)) are in review. Clients read the history with
 `GET /workflows/{id}/runs`.
-
 
 ## What exists today
 
 | Part | State |
 |---|---|
 | Docker Compose, CI (lint, tests, build, `ci-ok` gate), docs site | Merged |
-
 | Database schema and migration runner | Merged |
 | Local accounts: register, confirm, login | Merged |
 | OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
 | Workflow engine | Merged ([#112](https://github.com/CosmArea/AREA/pull/112)) |
-| Workflow validation when loaded | In review ([#117](https://github.com/CosmArea/AREA/pull/117)) |
-
-| Timer service | In review ([#114](https://github.com/CosmArea/AREA/pull/114)) |
-| Workflow API: save, list, read, replace, delete | In review ([#121](https://github.com/CosmArea/AREA/pull/121)) |
+| Workflow validation when loaded | Merged ([#117](https://github.com/CosmArea/AREA/pull/117)) |
+| References to undeclared keys refused at save | In review ([#127](https://github.com/CosmArea/AREA/pull/127)) |
+| Timer service | Merged ([#114](https://github.com/CosmArea/AREA/pull/114)), registered at startup in review ([#123](https://github.com/CosmArea/AREA/pull/123)) |
+| Telegram service: message received, send message | Merged ([#109](https://github.com/CosmArea/AREA/pull/109)) |
+| Open-Meteo service: temperature threshold, weather forecast | In review ([#128](https://github.com/CosmArea/AREA/pull/128)) |
+| Workflow API: save, list, read, replace, delete | Merged ([#121](https://github.com/CosmArea/AREA/pull/121)) |
 | Runner and run history | In review ([#122](https://github.com/CosmArea/AREA/pull/122)) |
 | Service discovery, OAuth2 subscriptions, event deduplication | Planned for the MVP |
-
 | Web and mobile clients beyond the templates | Planned for the MVP |
