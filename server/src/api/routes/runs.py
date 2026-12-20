@@ -27,7 +27,7 @@ class RunOut(BaseModel):
     "/{workflow_id}/runs",
     responses={
         401: error("Missing, invalid or expired token"),
-        404: {"description": "No such workflow for this user"},
+        404: error("No such workflow for this user"),
     },
 )
 async def list_runs(workflow_id: uuid.UUID, user: CurrentUser, session: Session) -> list[RunOut]:
