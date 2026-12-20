@@ -8,17 +8,16 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
 
 from src.api.deps import CurrentUser, Session
+from src.api.schemas import error
 from src.workflows import ParseError, Workflow
 
 router = APIRouter(prefix="/workflows", tags=["workflows"])
 
 type Responses = dict[int | str, dict[str, Any]]
 
-NOT_FOUND: Responses = {404: {"description": "No such workflow for this user"}}
-UNAUTHORIZED: Responses = {401: {"description": "Missing, invalid or expired token"}}
-INVALID: Responses = {
-    400: {"description": "The .awkfl definition is refused, the detail names why"}
-}
+NOT_FOUND: Responses = {404: error("No such workflow for this user")}
+UNAUTHORIZED: Responses = {401: error("Missing, invalid or expired token")}
+INVALID: Responses = {400: error("The .awkfl definition is refused, the detail names why")}
 
 
 class WorkflowIn(BaseModel):

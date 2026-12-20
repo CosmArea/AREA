@@ -38,7 +38,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await session.engine.dispose()
 
 
-app = FastAPI(title="AREA", lifespan=lifespan)
+app = FastAPI(
+    title="AREA",
+    version="0.1.0",
+    description="AREA application server. The web and mobile clients call only these endpoints.",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
