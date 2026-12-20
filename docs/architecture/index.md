@@ -87,9 +87,7 @@ sequenceDiagram
     S->>DB: record the run: success with the output, or failed with the error
 ```
 
-No client needs to be open: the runner works inside the server process. The engine is merged
-([#112](https://github.com/CosmArea/AREA/pull/112)); the runner and run history
-([#122](https://github.com/CosmArea/AREA/pull/122)) are in review. Clients read the history with
+No client needs to be open: the runner works inside the server process. Clients read the history with
 `GET /workflows/{id}/runs`.
 
 ## What exists today
