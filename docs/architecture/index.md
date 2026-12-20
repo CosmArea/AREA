@@ -99,7 +99,7 @@ No client needs to be open: the runner works inside the server process. The engi
 | Docker Compose, CI (lint, tests, build, `ci-ok` gate), docs site | Merged |
 | Database schema and migration runner | Merged |
 | Local accounts: register, confirm, login | Merged |
-| OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
+| OpenAPI description with conformance checks | Merged ([#115](https://github.com/CosmArea/AREA/pull/115)) |
 | Workflow engine | Merged ([#112](https://github.com/CosmArea/AREA/pull/112)) |
 | Workflow validation when loaded | Merged ([#117](https://github.com/CosmArea/AREA/pull/117)) |
 | References to undeclared keys refused at save | In review ([#127](https://github.com/CosmArea/AREA/pull/127)) |
