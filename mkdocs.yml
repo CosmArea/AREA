@@ -10,6 +10,7 @@ nav:
   - Workflows:
       - Overview: workflows/index.md
       - Workflow file specification: workflows/awkfl-specification.md
+      - Workflow runner: workflows/runner.md
   - Services:
       - Telegram: services/telegram.md
   - Architecture:
