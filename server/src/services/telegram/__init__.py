@@ -7,6 +7,7 @@ import asyncio
 import logging
 from typing import Any
 
+from src.services.info import ServiceInfo
 from src.services.telegram.broker import broker
 from src.services.telegram.client import client_from_env
 from src.services.telegram.event import MessageReceived
@@ -15,12 +16,21 @@ from src.services.telegram.worker import PostgresOffsetStore, TelegramPoller
 from src.workflows.event import WorkflowEvent
 from src.workflows.reaction import WorkflowReaction
 
-__all__ = ["EVENT_TYPE", "REACTION_TYPE", "load", "start_poller"]
+__all__ = ["INFO", "EVENT_TYPE", "REACTION_TYPE", "load", "start_poller"]
 
 EVENT_TYPE = "telegram.message_received"
 REACTION_TYPE = "telegram.send_message"
 
 logger = logging.getLogger(__name__)
+
+
+INFO = ServiceInfo(
+    slug="telegram",
+    name="Telegram",
+    description="Talk with the AREA bot in a Telegram chat.",
+    color="#1B6FA0",
+    icon="send",
+)
 
 
 def load(
