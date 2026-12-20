@@ -60,6 +60,8 @@ The repository is read with the token of the workflow's owner, every 30 seconds 
 a failed call), with an ETag so that unchanged answers do not count in GitHub's rate limit. The
 first reading only notes the newest issue: saving the workflow or restarting the server never
 fires it for issues that were already there. Each new issue then fires once, oldest first.
+Its event key is `owner/repo#number`, so that the runner never runs an issue twice once it
+stores handled events (#133).
 
 ## REAction: Create issue
 

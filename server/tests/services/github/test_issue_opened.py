@@ -113,3 +113,30 @@ def test_a_failed_call_is_retried_later_without_losing_issues(github: FakeGitHub
     clock.now += RETRY_SECONDS - CHECK_SECONDS
     assert later(clock, event) is True
     assert event.fetch_content()["number"] == 2  # type: ignore[index]
+
+
+def test_the_event_key_names_the_repository_and_the_issue(github: FakeGitHub) -> None:
+    clock = Clock()
+    event = watching(clock)
+    later(clock, event)
+    github.issues = [issue(7)]
+
+    assert later(clock, event) is True
+    assert event.event_key() == "team/area#7"
+    event.fetch_content()
+    assert event.event_key() is None
+
+
+def test_an_issue_skipped_by_the_runner_does_not_block_the_next_ones(github: FakeGitHub) -> None:
+    clock = Clock()
+    event = watching(clock)
+    later(clock, event)
+    github.issues = [issue(1), issue(2)]
+
+    assert later(clock, event) is True
+    assert event.event_key() == "team/area#1"
+    # Already handled: the runner skips it without calling fetch_content().
+    with credentials.owner_tokens({"github": TOKEN}):
+        assert event.poll() is True
+    assert event.event_key() == "team/area#2"
+    assert event.fetch_content()["number"] == 2  # type: ignore[index]

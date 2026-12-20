@@ -5,6 +5,8 @@ reading only notes the newest issue, so neither saving a workflow nor restarting
 it for issues that were already there. Each new issue then fires once, oldest first.
 
 Published keys: number, title, url, author, labels, is_pull_request, body.
+
+Event key: "owner/repo#number", so an issue never runs the workflow twice, even after a restart.
 """
 
 import time
@@ -33,17 +35,24 @@ class IssueOpened(WorkflowEvent[IssueOpenedConfig]):
         self._next_check = now()
         self._etag: str | None = None
         self._newest: int | None = None
-        self._pending: deque[api.Issue] = deque()
+        self._queued: deque[api.Issue] = deque()
+        self._current: api.Issue | None = None
 
     def set_config(self, config: IssueOpenedConfig) -> None:
         self._config = config
 
     def poll(self) -> bool:
-        if self._config is None:
+        # Each poll that returns True hands over the next issue, even when the previous one was
+        # not fetched (the runner skips an issue it already handled): the queue never gets stuck.
+        self._current = None
+        if not self._queued and not self._read_new_issues():
             return False
-        if self._pending:
-            return True
-        if self._now() < self._next_check:
+        self._current = self._queued.popleft()
+        return True
+
+    def _read_new_issues(self) -> bool:
+        """Queues the issues opened since the last reading. False when there are none."""
+        if self._config is None or self._now() < self._next_check:
             return False
         self._next_check = self._now() + RETRY_SECONDS  # kept if the call fails
         token = credentials.token("github", "GitHub")
@@ -63,13 +72,18 @@ class IssueOpened(WorkflowEvent[IssueOpenedConfig]):
             and (self._config.include_pull_requests or issue.pull_request is None)
         ]
         self._newest = max(self._newest, newest)
-        self._pending.extend(sorted(fresh, key=lambda issue: issue.number))
-        return bool(self._pending)
+        self._queued.extend(sorted(fresh, key=lambda issue: issue.number))
+        return bool(self._queued)
+
+    def event_key(self) -> str | None:
+        if self._config is None or self._current is None:
+            return None
+        return f"{self._config.full_name}#{self._current.number}"
 
     def fetch_content(self) -> dict[str, Any] | None:
-        if not self._pending:
+        issue, self._current = self._current, None
+        if issue is None:
             return None
-        issue = self._pending.popleft()
         return {
             "number": issue.number,
             "title": issue.title,
