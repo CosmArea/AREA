@@ -14,6 +14,7 @@ nav:
   - Services:
       - Telegram: services/telegram.md
       - Open-Meteo: services/open-meteo.md
+      - GitHub: services/github.md
   - Architecture:
       - Core architecture: architecture/index.md
       - Persistence model: architecture/persistence.md

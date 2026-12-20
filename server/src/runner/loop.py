@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from src.oauth import credentials
 from src.workflows import ParseError, Workflow
 
 from . import dedup, store
@@ -20,6 +21,7 @@ PURGE_EVERY_SECONDS = 24 * 60 * 60
 
 @dataclass
 class Loaded:
+    owner: uuid.UUID
     updated_at: datetime
     workflow: Workflow | None  # None when the stored definition no longer loads
 
@@ -60,26 +62,33 @@ class Runner:
             except ParseError as err:
                 log.warning("workflow %s does not load, skipped: %s", row.id, err.base)
                 workflow = None
-            self.loaded[row.id] = Loaded(row.updated_at, workflow)
+            self.loaded[row.id] = Loaded(row.user_id, row.updated_at, workflow)
         for gone in self.loaded.keys() - {row.id for row in rows}:
             del self.loaded[gone]
 
     async def tick(self) -> None:
         """Polls every loaded workflow that is not already running, and starts those due."""
         await self.sync()
+        tokens = await store.service_tokens() if self.loaded else {}
         for workflow_id, loaded in self.loaded.items():
             if loaded.workflow is None or workflow_id in self.running:
                 continue
-            try:
-                due = await loaded.workflow.poll_start_async()
-            except Exception:
-                log.exception("polling workflow %s failed", workflow_id)
-                continue
-            if due is None or not await self.first_time(workflow_id, loaded.workflow):
-                continue
-            task = asyncio.create_task(self.run(workflow_id, loaded.workflow))
-            self.running[workflow_id] = task
-            task.add_done_callback(self.forget(workflow_id))
+            # The poll and the run see the tokens of this workflow's owner only.
+            with credentials.owner_tokens(tokens.get(loaded.owner, {})):
+                await self.poll_and_start(workflow_id, loaded.workflow)
+
+    async def poll_and_start(self, workflow_id: uuid.UUID, workflow: Workflow) -> None:
+        try:
+            due = await workflow.poll_start_async()
+        except Exception:
+            log.exception("polling workflow %s failed", workflow_id)
+            return
+        if due is None or not await self.first_time(workflow_id, workflow):
+            return
+        # The task copies the current context, the owner's tokens included.
+        task = asyncio.create_task(self.run(workflow_id, workflow))
+        self.running[workflow_id] = task
+        task.add_done_callback(self.forget(workflow_id))
 
     async def first_time(self, workflow_id: uuid.UUID, workflow: Workflow) -> bool:
         """

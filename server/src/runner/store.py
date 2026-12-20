@@ -13,9 +13,24 @@ from src.db.session import SessionLocal
 async def enabled_workflows() -> list[Row[Any]]:
     async with SessionLocal() as session:
         result = await session.execute(
-            text("SELECT id, updated_at, definition FROM workflows WHERE enabled")
+            text("SELECT id, user_id, updated_at, definition FROM workflows WHERE enabled")
         )
         return list(result)
+
+
+async def service_tokens() -> dict[uuid.UUID, dict[str, str]]:
+    """The access token of every connected service, by user and by service slug."""
+    async with SessionLocal() as session:
+        result = await session.execute(
+            text(
+                "SELECT sub.user_id, s.slug, sub.access_token FROM subscriptions sub "
+                "JOIN services s ON s.id = sub.service_id WHERE sub.access_token IS NOT NULL"
+            )
+        )
+        tokens: dict[uuid.UUID, dict[str, str]] = {}
+        for user_id, slug, access_token in result:
+            tokens.setdefault(user_id, {})[slug] = access_token
+        return tokens
 
 
 async def start_run(workflow_id: uuid.UUID) -> uuid.UUID:

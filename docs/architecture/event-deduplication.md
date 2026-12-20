@@ -22,6 +22,7 @@ crossing).
 | Action | Key |
 |---|---|
 | Telegram, message received | `chat_id:message_id` |
+| GitHub, issue opened | `owner/repo#number` |
 | Timer, every interval / daily at | None |
 | Open-Meteo, temperature threshold | None |
 
