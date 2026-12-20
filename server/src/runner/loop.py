@@ -21,6 +21,12 @@ class Loaded:
     workflow: Workflow | None  # None when the stored definition no longer loads
 
 
+def log_late_error(execution: asyncio.Task[Any]) -> None:
+    """The run is already recorded as timed out: its late error only goes to the logs."""
+    if not execution.cancelled() and (error := execution.exception()) is not None:
+        log.warning("a run failed after its timeout: %r", error)
+
+
 class Runner:
     def __init__(self, tick_seconds: float, run_timeout_seconds: float) -> None:
         self.tick_seconds = tick_seconds
@@ -98,6 +104,7 @@ class Runner:
         done, _ = await asyncio.wait({execution}, timeout=self.run_timeout_seconds)
         if not done:
             log.warning("run %s of workflow %s timed out", run_id, workflow_id)
+            execution.add_done_callback(log_late_error)
             error = f"timed out after {self.run_timeout_seconds:g} seconds"
             await store.finish_run(run_id, "failed", error=error)
             return

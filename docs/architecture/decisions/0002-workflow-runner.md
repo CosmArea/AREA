@@ -2,7 +2,7 @@
 
 | Status | Date | Source |
 |---|---|---|
-| Proposed, accepted when PR #122 is merged | 19 Dec 2026 | Runner in PR #122, review by Adrien |
+| Accepted | 20 Dec 2026 | Runner in PR #122, review by Adrien |
 
 ## Why a record
 

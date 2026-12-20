@@ -87,9 +87,7 @@ sequenceDiagram
     S->>DB: record the run: success with the output, or failed with the error
 ```
 
-No client needs to be open: the runner works inside the server process. The engine is merged
-([#112](https://github.com/CosmArea/AREA/pull/112)); the runner and run history
-([#122](https://github.com/CosmArea/AREA/pull/122)) are in review. Clients read the history with
+No client needs to be open: the runner works inside the server process. Clients read the history with
 `GET /workflows/{id}/runs`.
 
 ## What exists today
@@ -99,14 +97,14 @@ No client needs to be open: the runner works inside the server process. The engi
 | Docker Compose, CI (lint, tests, build, `ci-ok` gate), docs site | Merged |
 | Database schema and migration runner | Merged |
 | Local accounts: register, confirm, login | Merged |
-| OpenAPI description with conformance checks | In review ([#115](https://github.com/CosmArea/AREA/pull/115)) |
+| OpenAPI description with conformance checks | Merged ([#115](https://github.com/CosmArea/AREA/pull/115)) |
 | Workflow engine | Merged ([#112](https://github.com/CosmArea/AREA/pull/112)) |
 | Workflow validation when loaded | Merged ([#117](https://github.com/CosmArea/AREA/pull/117)) |
-| References to undeclared keys refused at save | In review ([#127](https://github.com/CosmArea/AREA/pull/127)) |
-| Timer service | Merged ([#114](https://github.com/CosmArea/AREA/pull/114)), registered at startup in review ([#123](https://github.com/CosmArea/AREA/pull/123)) |
+| References to undeclared keys refused at save | Merged ([#127](https://github.com/CosmArea/AREA/pull/127)) |
+| Timer service | Merged ([#114](https://github.com/CosmArea/AREA/pull/114), [#123](https://github.com/CosmArea/AREA/pull/123)) |
 | Telegram service: message received, send message | Merged ([#109](https://github.com/CosmArea/AREA/pull/109)) |
-| Open-Meteo service: temperature threshold, weather forecast | In review ([#128](https://github.com/CosmArea/AREA/pull/128)) |
+| Open-Meteo service: temperature threshold, weather forecast | Merged ([#128](https://github.com/CosmArea/AREA/pull/128)) |
 | Workflow API: save, list, read, replace, delete | Merged ([#121](https://github.com/CosmArea/AREA/pull/121)) |
-| Runner and run history | In review ([#122](https://github.com/CosmArea/AREA/pull/122)) |
+| Runner and run history | Merged ([#122](https://github.com/CosmArea/AREA/pull/122)) |
 | Service discovery, OAuth2 subscriptions, event deduplication | Planned for the MVP |
 | Web and mobile clients beyond the templates | Planned for the MVP |

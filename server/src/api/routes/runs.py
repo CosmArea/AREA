@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 
 from src.api.deps import CurrentUser, Session
+from src.api.schemas import error
 
 router = APIRouter(prefix="/workflows", tags=["runs"])
 
@@ -25,8 +26,8 @@ class RunOut(BaseModel):
 @router.get(
     "/{workflow_id}/runs",
     responses={
-        401: {"description": "Missing, invalid or expired token"},
-        404: {"description": "No such workflow for this user"},
+        401: error("Missing, invalid or expired token"),
+        404: error("No such workflow for this user"),
     },
 )
 async def list_runs(workflow_id: uuid.UUID, user: CurrentUser, session: Session) -> list[RunOut]:
