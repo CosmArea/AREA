@@ -97,3 +97,13 @@ def test_a_dropped_event_stops_listening() -> None:
     del event
     gc.collect()
     assert broker.publish(msg(2, 7, "hello again")) is False
+
+
+def test_the_event_key_is_the_chat_and_message_ids() -> None:
+    broker = Broker()
+    event = listening(broker, 7)
+    assert event.event_key() is None
+    broker.publish(msg(1, 7, "hello"))
+
+    assert event.poll() is True
+    assert event.event_key() == "7:10"

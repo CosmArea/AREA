@@ -43,7 +43,8 @@ async def test_migrations_apply_once_then_nothing(empty_db: AsyncEngine) -> None
 
     assert first == [path.name for path in sorted(MIGRATIONS.glob("*.sql"))]
     assert second == []
-    assert {"users", "services", "subscriptions", "workflows", "runs"} <= {row[0] for row in tables}
+    expected = {"users", "services", "subscriptions", "workflows", "runs", "handled_events"}
+    assert expected <= {row[0] for row in tables}
 
 
 async def test_migration_with_semicolons_inside_statements(

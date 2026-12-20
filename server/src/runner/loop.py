@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -11,9 +12,11 @@ from typing import Any
 from src.oauth import credentials
 from src.workflows import ParseError, Workflow
 
-from . import store
+from . import dedup, store
 
 log = logging.getLogger(__name__)
+
+PURGE_EVERY_SECONDS = 24 * 60 * 60
 
 
 @dataclass
@@ -35,6 +38,7 @@ class Runner:
         self.run_timeout_seconds = run_timeout_seconds
         self.loaded: dict[uuid.UUID, Loaded] = {}
         self.running: dict[uuid.UUID, asyncio.Task[None]] = {}
+        self.next_purge = 0.0  # monotonic time of the next purge of handled events
 
     async def recover(self) -> None:
         """Records as failed the runs interrupted when the previous server stopped."""
@@ -79,11 +83,30 @@ class Runner:
         except Exception:
             log.exception("polling workflow %s failed", workflow_id)
             return
-        if due is not None:
-            # The task copies the current context, the owner's tokens included.
-            task = asyncio.create_task(self.run(workflow_id, workflow))
-            self.running[workflow_id] = task
-            task.add_done_callback(self.forget(workflow_id))
+        if due is None or not await self.first_time(workflow_id, workflow):
+            return
+        # The task copies the current context, the owner's tokens included.
+        task = asyncio.create_task(self.run(workflow_id, workflow))
+        self.running[workflow_id] = task
+        task.add_done_callback(self.forget(workflow_id))
+
+    async def first_time(self, workflow_id: uuid.UUID, workflow: Workflow) -> bool:
+        """
+        Claims the event that just fired, so it never runs twice, even after a restart. An event
+        without a key (a timer tick) always runs. When the claim fails, the event is skipped:
+        a missed event is better than one handled twice.
+        """
+        key = workflow.event.event_key()
+        if key is None:
+            return True
+        try:
+            if await dedup.claim_event(workflow_id, key):
+                return True
+        except Exception:
+            log.exception("could not claim event %s of workflow %s, skipped", key, workflow_id)
+            return False
+        log.info("event %s of workflow %s was already handled, skipped", key, workflow_id)
+        return False
 
     def forget(self, workflow_id: uuid.UUID) -> Callable[[asyncio.Task[None]], None]:
         def done(_: asyncio.Task[None]) -> None:
@@ -129,10 +152,20 @@ class Runner:
         """Waits for the runs in progress."""
         await asyncio.gather(*self.running.values(), return_exceptions=True)
 
+    async def purge(self) -> None:
+        """Deletes the old keys of handled events, at most once every PURGE_EVERY_SECONDS."""
+        if time.monotonic() < self.next_purge:
+            return
+        self.next_purge = time.monotonic() + PURGE_EVERY_SECONDS
+        purged = await dedup.purge_handled_events()
+        if purged:
+            log.info("purged %d handled event(s) older than %s", purged, dedup.RETENTION)
+
     async def forever(self) -> None:
         log.info("runner started, tick every %g seconds", self.tick_seconds)
         while True:
             try:
+                await self.purge()
                 await self.tick()
             except Exception:
                 log.exception("runner tick failed")

@@ -46,6 +46,27 @@ class WorkflowEvent[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
         """
         raise NotImplementedError
 
+    def event_key(self) -> str | None:
+        """
+        Returns a stable identity for the event
+        that the last poll() triggered on, e.g.
+        the service's own id for it, or
+        src.runner.dedup.hash_event_key() of
+        the fields that make it unique.
+        The runner stores it and never runs the
+        workflow twice for the same key, even
+        after a server restart.
+        None (the default) means the event
+        cannot fire twice for one occurrence
+        (a timer tick): nothing is stored.
+        Called after a poll() that returned
+        True, before fetch_content(). When the
+        key was already handled, fetch_content()
+        is not called: the next poll() that
+        returns True must replace the event.
+        """
+        return None
+
     def set_config(self, config: T) -> None:
         """
         Sets the config of self to the

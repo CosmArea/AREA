@@ -159,6 +159,27 @@ class CustomEvent(WorkflowEvent[CustomEventConfig]):
 Reactions declare the keys that `execute()` returns in the same way. Without this method, nothing is
 checked.
 
+#### Giving each event an identity
+
+If the service can hand the same event over twice (a message delivered again, an issue listed at every
+poll), return its identity from `event_key()`. The runner stores it and never runs the workflow twice for
+the same key, even after a restart:
+
+```python
+class CustomEvent(WorkflowEvent[CustomEventConfig]):
+    ...
+
+    def event_key(self) -> str | None:
+        # The service's own id when it has one, else hash_event_key() of the fields that make the
+        # event unique (src/runner/dedup.py).
+        return str(self._pending["id"])
+```
+
+It is called after a `poll()` that returned `True`, before `fetch_content()`. When the key was already
+handled, `fetch_content()` is not called, so the next `poll()` that returns `True` must replace the event.
+Without this method (a timer tick, which cannot happen twice), nothing is stored. See
+[Event deduplication](../architecture/event-deduplication.md).
+
 ### Adding Reactions
 
 Reactions are considerably  simpler than events, since

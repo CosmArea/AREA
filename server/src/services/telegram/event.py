@@ -8,6 +8,9 @@ Node config:
 
 Published keys: text, chat_id, message_id, date. The text is passed on as data only: it is never
 evaluated. Messages without text (photos, stickers...) are ignored.
+
+Event key: "chat_id:message_id", so a message handed over again (the worker stopped before saving
+its offset) does not run the workflow a second time.
 """
 
 import queue
@@ -63,6 +66,12 @@ class MessageReceived(WorkflowEvent[MessageReceivedConfig]):
             if matches(text, self._filter):
                 self._pending = message
                 return True
+
+    def event_key(self) -> str | None:
+        """A message id is unique within its chat, so the pair identifies the message."""
+        if self._pending is None:
+            return None
+        return f"{self._pending['chat']['id']}:{self._pending['message_id']}"
 
     def fetch_content(self) -> dict[str, Any] | None:
         message, self._pending = self._pending, None
