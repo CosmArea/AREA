@@ -129,7 +129,7 @@ class Workflow:
         """
         return await asyncio.to_thread(self.poll_start, *args, **kwargs)
 
-    async def execute_async(self, *args: Any, **kwargs: Any) -> None:
+    async def execute_async(self, *args: Any, **kwargs: Any) -> Any:
         """
         Asynchronous execute() equivalent.
         See documentation for execute() for

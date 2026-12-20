@@ -165,3 +165,36 @@ async def test_unconfirmed_user_is_refused(client: AsyncClient) -> None:
         ).scalar_one()
     headers = {"Authorization": f"Bearer {security.create_access_token(user_id)}"}
     assert (await client.get("/workflows", headers=headers)).status_code == 401
+
+
+async def test_runs_are_listed_newest_first_for_the_owner_only(
+    client: AsyncClient, alice: dict[str, str]
+) -> None:
+    saved = (
+        await client.post("/workflows", json={"name": "A", "definition": awkfl()}, headers=alice)
+    ).json()
+    async with session.engine.begin() as conn:
+        for status, minutes_ago in (("success", 60), ("failed", 1)):
+            await conn.execute(
+                text(
+                    "INSERT INTO runs (workflow_id, status, started_at, error) "
+                    "VALUES (:id, :status, now() - make_interval(mins => :ago), NULL)"
+                ),
+                {"id": uuid.UUID(saved["id"]), "status": status, "ago": minutes_ago},
+            )
+    url = f"/workflows/{saved['id']}/runs"
+
+    listed = await client.get(url, headers=alice)
+    assert [run["status"] for run in listed.json()] == ["failed", "success"]
+
+    bob = await confirmed_user("bob@example.com")
+    assert (await client.get(url, headers=bob)).status_code == 404
+
+
+async def test_a_timer_workflow_can_be_saved(client: AsyncClient, alice: dict[str, str]) -> None:
+    definition = awkfl()
+    definition["nodes"][0] |= {"event-type": "timer.daily_at", "config": {"time": "09:30"}}
+    response = await client.post(
+        "/workflows", json={"name": "Morning", "definition": definition}, headers=alice
+    )
+    assert response.status_code == 201
