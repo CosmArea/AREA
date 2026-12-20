@@ -42,6 +42,12 @@ class Stuck(WorkflowReaction):
         return data
 
 
+class StuckThenFail(Stuck):
+    def execute(self, data: Any | None) -> Any | None:
+        super().execute(data)
+        raise RuntimeError("partner API answered 503")
+
+
 def awkfl(reaction: str = "builtin.logs.new_message", interval: float = FAST) -> dict[str, Any]:
     return {
         "workflow": {},
@@ -67,6 +73,7 @@ async def empty_db(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[None]:
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.fail", Fail)
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.slow", Slow)
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.stuck", Stuck)
+    monkeypatch.setitem(WORKFLOW_REACTIONS, "test.stuck_then_fail", StuckThenFail)
     async with session.engine.begin() as conn:
         await apply_migrations(conn)
         await conn.execute(text("TRUNCATE users CASCADE"))
@@ -231,3 +238,24 @@ async def test_runs_interrupted_by_a_killed_server_are_recorded_as_failed() -> N
         "interrupted: the server stopped during the run",
     )
     assert [run.status for run in await runs(finished)] == ["success"]
+
+
+async def test_an_error_after_the_timeout_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    workflow_id = await save(awkfl("test.stuck_then_fail"))
+    runner = Runner(tick_seconds=0, run_timeout_seconds=0.05)
+    Stuck.release.clear()
+    try:
+        await runner.tick()  # loads the workflow, its interval starts now
+        await asyncio.sleep(FAST * 2)
+        await runner.tick()
+        for _ in range(200):
+            if [run.status for run in await runs(workflow_id)] == ["failed"]:
+                break
+            await asyncio.sleep(FAST)
+    finally:
+        Stuck.release.set()
+        await runner.drain()
+
+    assert "failed after its timeout: RuntimeError('partner API answered 503')" in caplog.text
+    [run] = await runs(workflow_id)
+    assert run.error == "timed out after 0.05 seconds"
