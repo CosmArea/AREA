@@ -191,6 +191,44 @@ async def test_runs_are_listed_newest_first_for_the_owner_only(
     assert (await client.get(url, headers=bob)).status_code == 404
 
 
+async def test_recent_runs_cover_all_the_users_workflows(
+    client: AsyncClient, alice: dict[str, str]
+) -> None:
+    bob = await confirmed_user("bob@example.com")
+    saved = {}
+    for name, headers in (("A", alice), ("B", alice), ("Bob's", bob)):
+        body = {"name": name, "definition": awkfl()}
+        saved[name] = (await client.post("/workflows", json=body, headers=headers)).json()
+    async with session.engine.begin() as conn:
+        for name, status, minutes_ago in (
+            ("A", "success", 3000),  # two days ago: listed, not counted in the last 24 hours
+            ("A", "success", 30),
+            ("B", "failed", 10),
+            ("Bob's", "failed", 1),
+        ):
+            await conn.execute(
+                text(
+                    "INSERT INTO runs (workflow_id, status, started_at) "
+                    "VALUES (:id, :status, now() - make_interval(mins => :ago))"
+                ),
+                {"id": uuid.UUID(saved[name]["id"]), "status": status, "ago": minutes_ago},
+            )
+
+    recent = (await client.get("/runs", headers=alice)).json()
+    assert [(run["workflow_name"], run["status"]) for run in recent["runs"]] == [
+        ("B", "failed"),
+        ("A", "success"),
+        ("A", "success"),
+    ]
+    assert recent["runs"][0]["workflow_id"] == saved["B"]["id"]
+    assert recent["last_24h"] == {"success": 1, "failed": 1}
+
+    limited = (await client.get("/runs?limit=1", headers=alice)).json()
+    assert len(limited["runs"]) == 1
+    assert (await client.get("/runs?limit=0", headers=alice)).status_code == 422
+    assert (await client.get("/runs")).status_code == 401
+
+
 async def test_a_timer_workflow_can_be_saved(client: AsyncClient, alice: dict[str, str]) -> None:
     definition = awkfl()
     definition["nodes"][0] |= {"event-type": "timer.daily_at", "config": {"time": "09:30"}}
