@@ -13,6 +13,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from src.db import session
 from src.db.migrate import apply_migrations
+from src.oauth import credentials
 from src.runner import Runner, store
 from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
 
@@ -40,6 +41,13 @@ class Stuck(WorkflowReaction):
     def execute(self, data: Any | None) -> Any | None:
         self.release.wait(timeout=10)
         return data
+
+
+class GitHubToken(WorkflowReaction):
+    """Returns the GitHub token the run sees, as a GitHub reaction would use it."""
+
+    def execute(self, data: Any | None) -> Any | None:
+        return {"token": credentials.token("github", "GitHub")}
 
 
 class StuckThenFail(Stuck):
@@ -74,6 +82,7 @@ async def empty_db(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[None]:
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.slow", Slow)
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.stuck", Stuck)
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.stuck_then_fail", StuckThenFail)
+    monkeypatch.setitem(WORKFLOW_REACTIONS, "test.github_token", GitHubToken)
     async with session.engine.begin() as conn:
         await apply_migrations(conn)
         await conn.execute(text("TRUNCATE users CASCADE"))
@@ -101,6 +110,19 @@ async def save(definition: dict[str, Any], enabled: bool = True) -> uuid.UUID:
             )
         ).scalar_one()
     return workflow_id
+
+
+async def connect_github(workflow_id: uuid.UUID, token: str) -> None:
+    """Connects GitHub for the owner of this workflow, as the OAuth2 callback does."""
+    async with session.engine.begin() as conn:
+        await conn.execute(
+            text(
+                "INSERT INTO subscriptions (user_id, service_id, access_token) "
+                "SELECT w.user_id, s.id, :token FROM workflows w, services s "
+                "WHERE w.id = :id AND s.slug = 'github'"
+            ),
+            {"id": workflow_id, "token": token},
+        )
 
 
 async def runs(workflow_id: uuid.UUID) -> list[Any]:
@@ -259,3 +281,29 @@ async def test_an_error_after_the_timeout_is_logged(caplog: pytest.LogCaptureFix
     assert "failed after its timeout: RuntimeError('partner API answered 503')" in caplog.text
     [run] = await runs(workflow_id)
     assert run.error == "timed out after 0.05 seconds"
+
+
+async def test_each_workflow_sees_the_tokens_of_its_owner_only() -> None:
+    alice = await save(awkfl("test.github_token"))
+    bob = await save(awkfl("test.github_token"))
+    nobody = await save(awkfl("test.github_token"))
+    await connect_github(alice, "gho_alice")
+    await connect_github(bob, "gho_bob")
+
+    await ticks(Runner(tick_seconds=0, run_timeout_seconds=5))
+
+    assert {run.payload["token"] for run in await runs(alice)} == {"gho_alice"}
+    assert {run.payload["token"] for run in await runs(bob)} == {"gho_bob"}
+    not_connected = await runs(nobody)
+    assert not_connected
+    assert {run.status for run in not_connected} == {"failed"}
+    assert all("GitHub is not connected" in run.error for run in not_connected)
+
+
+async def test_no_tokens_outside_a_workflow() -> None:
+    with pytest.raises(credentials.NotConnectedError):
+        credentials.token("github", "GitHub")
+    with credentials.owner_tokens({"github": "gho_x"}):
+        assert credentials.token("github", "GitHub") == "gho_x"
+    with pytest.raises(credentials.NotConnectedError):
+        credentials.token("github", "GitHub")

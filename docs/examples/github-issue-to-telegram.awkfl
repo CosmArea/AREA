@@ -1,0 +1,64 @@
+{
+    "workflow": {},
+    "nodes": [
+        {
+            "id": "start",
+            "next": "is_bug",
+            "type": "control",
+            "control": "start",
+            "event-type": "github.issue_opened",
+            "config": {
+                "owner": "your-org",
+                "repo": "your-repo"
+            }
+        },
+        {
+            "id": "is_bug",
+            "type": "control",
+            "control": "if",
+            "condition": "'bug' in input.labels",
+            "next_true": "bug_text",
+            "next_false": "issue_text"
+        },
+        {
+            "id": "bug_text",
+            "next": "send_bug",
+            "type": "transform",
+            "transform": "{'text': 'Bug #' & input.number & ': ' & input.title & ' ' & input.url}"
+        },
+        {
+            "id": "send_bug",
+            "next": "end_bug",
+            "type": "reaction",
+            "reaction-type": "telegram.send_message",
+            "config": {
+                "chat_id": 123456789
+            }
+        },
+        {
+            "id": "end_bug",
+            "type": "control",
+            "control": "end"
+        },
+        {
+            "id": "issue_text",
+            "next": "send_issue",
+            "type": "transform",
+            "transform": "{'text': 'New issue #' & input.number & ': ' & input.title & ' ' & input.url}"
+        },
+        {
+            "id": "send_issue",
+            "next": "end_issue",
+            "type": "reaction",
+            "reaction-type": "telegram.send_message",
+            "config": {
+                "chat_id": 123456789
+            }
+        },
+        {
+            "id": "end_issue",
+            "type": "control",
+            "control": "end"
+        }
+    ]
+}

@@ -47,3 +47,37 @@ def read_access_token(token: str) -> uuid.UUID | None:
         return uuid.UUID(claims["sub"])
     except jwt.InvalidTokenError, ValueError:
         return None
+
+
+OAUTH_STATE_LIFETIME = timedelta(minutes=10)
+
+
+def create_oauth_state(user_id: uuid.UUID, service: str) -> str:
+    """
+    The `state` of an OAuth2 authorization: it tells the callback which user started it, for
+    which service, and expires quickly. Its audience keeps it from being used as a login token,
+    and a login token from being used as a state.
+    """
+    expires = datetime.now(UTC) + OAUTH_STATE_LIFETIME
+    claims = {
+        "sub": str(user_id),
+        "aud": f"oauth:{service}",
+        "exp": expires,
+        "jti": secrets.token_urlsafe(16),
+    }
+    return jwt.encode(claims, JWT_SECRET, algorithm="HS256")
+
+
+def read_oauth_state(state: str, service: str) -> uuid.UUID | None:
+    """The user who started this service's authorization, or None if the state is not valid."""
+    try:
+        claims = jwt.decode(
+            state,
+            JWT_SECRET,
+            algorithms=["HS256"],
+            audience=f"oauth:{service}",
+            options={"require": ["exp", "sub", "aud"]},
+        )
+        return uuid.UUID(claims["sub"])
+    except jwt.InvalidTokenError, ValueError:
+        return None

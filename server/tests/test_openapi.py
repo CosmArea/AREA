@@ -16,6 +16,10 @@ MVP_ERRORS = {
     ("put", "/workflows/{workflow_id}"): {"200", "400", "401", "404", "422"},
     ("delete", "/workflows/{workflow_id}"): {"204", "401", "404", "422"},
     ("get", "/workflows/{workflow_id}/runs"): {"200", "401", "404", "422"},
+    ("get", "/services"): {"200", "401"},
+    ("get", "/services/{service}/connect"): {"200", "401", "404", "422"},
+    ("get", "/services/{service}/callback"): {"200", "400", "404", "422", "502"},
+    ("delete", "/services/{service}"): {"204", "401", "404", "422"},
 }
 
 
