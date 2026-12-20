@@ -24,6 +24,7 @@ nav:
       - Back-end technology selection: architecture/backend-selection.md
       - Persistence technology selection: architecture/persistence-selection.md
       - API contract (OpenAPI): architecture/api-contract.md
+      - Service discovery: architecture/service-discovery.md
       - Architecture decisions:
           - architecture/decisions/index.md
           - "ADR-0001: Workflow engine": architecture/decisions/0001-workflow-engine.md

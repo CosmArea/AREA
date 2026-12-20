@@ -159,6 +159,17 @@ class CustomEvent(WorkflowEvent[CustomEventConfig]):
 Reactions declare the keys that `execute()` returns in the same way. Without this method, nothing is
 checked.
 
+#### Naming it for the users
+
+The clients list every type from `GET /about.json` (see [Service discovery](../architecture/service-discovery.md)),
+so each registered event and reaction gives a name and one sentence. A test fails when one is missing:
+
+```python
+class CustomEvent(WorkflowEvent[CustomEventConfig]):
+    name = "Custom thing happened"
+    description = "Starts the workflow when the custom thing happens."
+```
+
 #### Giving each event an identity
 
 If the service can hand the same event over twice (a message delivered again, an issue listed at every
