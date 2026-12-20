@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Material Design Icons, copied from node_modules by "npm run icons"
+public/mdi

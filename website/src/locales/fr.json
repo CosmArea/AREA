@@ -1,0 +1,150 @@
+{
+  "auth": {
+    "pitch": "Quand ceci arrive, fais cela.",
+    "pitchSub": "Relie tes services et laisse AREA faire la routine à ta place."
+  },
+  "fields": {
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "showPassword": "Afficher ou masquer le mot de passe"
+  },
+  "login": {
+    "title": "Connexion",
+    "submit": "Se connecter",
+    "wrong": "E-mail ou mot de passe incorrect. Vérifie les deux et réessaie.",
+    "unconfirmed": "Ton compte n'est pas encore confirmé.",
+    "confirmLink": "Le confirmer",
+    "noAccount": "Pas encore de compte ?",
+    "register": "En créer un"
+  },
+  "register": {
+    "title": "Crée ton compte",
+    "submit": "Créer mon compte",
+    "passwordHint": "Au moins {{count}} caractères.",
+    "tooShort": "Ton mot de passe doit faire au moins 8 caractères.",
+    "taken": "Cet e-mail a déjà un compte. Connecte-toi plutôt.",
+    "haveAccount": "Déjà un compte ?",
+    "login": "Se connecter"
+  },
+  "confirm": {
+    "title": "Confirme ton compte",
+    "registered": "Compte créé. Dernière étape : le confirmer.",
+    "where": "Colle le jeton de confirmation reçu. Tant que les e-mails ne partent pas, le serveur l'affiche dans ses logs.",
+    "token": "Jeton de confirmation",
+    "submit": "Confirmer",
+    "invalid": "Ce jeton ne marche pas. Vérifie que tu l'as copié en entier, ou recrée le compte.",
+    "doneTitle": "C'est bon",
+    "done": "Ton compte est confirmé. Tu peux te connecter.",
+    "toLogin": "Aller à la connexion"
+  },
+  "nav": {
+    "main": "Principal",
+    "dashboard": "Tableau de bord",
+    "workflows": "Workflows",
+    "services": "Services",
+    "language": "Langue",
+    "logout": "Se déconnecter",
+    "collapse": "Replier",
+    "expand": "Déplier la barre latérale",
+    "open": "Ouvrir le menu",
+    "close": "Fermer le menu"
+  },
+  "actions": {
+    "retry": "Réessayer",
+    "refresh": "Actualiser",
+    "cancel": "Annuler",
+    "loading": "Chargement"
+  },
+  "errors": {
+    "network": "Impossible de joindre le serveur AREA. Vérifie qu'il tourne, puis réessaie.",
+    "load": "Chargement impossible : {{detail}}",
+    "unknown": "Un problème est survenu. Réessaie."
+  },
+  "status": {
+    "success": "Réussi",
+    "failed": "Échoué",
+    "running": "En cours",
+    "pending": "En attente"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "calm": "Tout va bien : rien n'a échoué ces derniers temps.",
+    "workflows": "Mes workflows",
+    "connect": "Connecter un service",
+    "failed_one": "{{count}} run a échoué, le dernier dans",
+    "failed_other": "{{count}} runs ont échoué, le dernier dans",
+    "allSeen": "Marquer comme vu",
+    "summary": "Résumé",
+    "active": "workflows actifs",
+    "services": "services connectés",
+    "success24": "runs réussis sur 24 h",
+    "failed24": "runs échoués sur 24 h",
+    "recent": "Derniers runs",
+    "emptyTitle": "Aucun run pour l'instant",
+    "emptyWaiting": "Les runs s'affichent ici dès que le déclencheur d'un workflow actif se produit.",
+    "emptyNew": "Connecte un service, puis crée un workflow : ses runs s'afficheront ici.",
+    "greeting": {
+      "morning": "Bonjour",
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir"
+    },
+    "attention": "Quelque chose demande un coup d'œil : c'est juste en dessous."
+  },
+  "runs": {
+    "title": "Runs",
+    "sub": "Chaque déclenchement, du plus récent au plus ancien. Ouvre un run pour voir ses données.",
+    "when": "Quand",
+    "workflow": "Workflow",
+    "result": "Résultat",
+    "status": "Statut",
+    "duration": "Durée",
+    "summary": {
+      "success": "Toutes les étapes ont tourné",
+      "failed": "Une étape a échoué",
+      "running": "Toujours en cours",
+      "pending": "Va démarrer"
+    },
+    "started": "Démarré le {{at}}",
+    "took": "en {{duration}}",
+    "payload": "Données",
+    "markSeen": "Marquer comme vu",
+    "notFound": "Ce workflow n'existe plus",
+    "emptyTitle": "Aucun run pour l'instant",
+    "emptyOn": "Ce workflow est actif : son premier run s'affiche ici dès que son déclencheur se produit.",
+    "emptyOff": "Ce workflow est désactivé. Active-le depuis tes workflows pour qu'il tourne.",
+    "limit": "Les 50 derniers runs sont affichés.",
+    "notYet": "en cours"
+  },
+  "workflows": {
+    "title": "Mes workflows",
+    "count_one": "{{count}} workflow, {{active}} actif",
+    "count_other": "{{count}} workflows, {{active}} actifs",
+    "route": "De {{trigger}} vers {{reactions}}",
+    "menu": "Actions pour {{name}}",
+    "runs": "Voir les runs",
+    "delete": "Supprimer",
+    "on": "Actif",
+    "off": "Désactivé",
+    "toggle": "Activer ou désactiver {{name}}",
+    "noRun": "Jamais lancé",
+    "emptyTitle": "Aucun workflow pour l'instant",
+    "emptyText": "Un workflow relie un déclencheur (une nouvelle issue GitHub, une heure de la journée…) à des réactions (envoyer un message Telegram…). Commence par connecter les services que tu utilises.",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "deleteText": "Le workflow et tous ses runs sont supprimés. C'est définitif.",
+    "deleteConfirm": "Supprimer définitivement",
+    "unseen_one": "{{count}} échec non vu",
+    "unseen_other": "{{count}} échecs non vus"
+  },
+  "services": {
+    "title": "Services",
+    "sub": "Ce qu'AREA peut écouter et faire. Certains demandent d'abord de connecter ton compte.",
+    "connected": "Connecté",
+    "triggers": "Déclencheurs",
+    "reactions": "Réactions",
+    "connect": "Connecter {{name}}",
+    "disconnect": "Déconnecter",
+    "unavailable": "Pas configuré sur ce serveur.",
+    "disconnectTitle": "Déconnecter {{name}} ?",
+    "disconnectText": "AREA oublie ton compte. Les workflows qui l'utilisent échouent tant que tu ne le reconnectes pas."
+  }
+}
