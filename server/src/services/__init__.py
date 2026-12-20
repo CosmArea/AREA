@@ -10,11 +10,11 @@ from typing import Any
 from src.workflows.event import WORKFLOW_EVENTS, WorkflowEvent
 from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
 
-from . import builtin, telegram, timer
+from . import builtin, open_meteo, telegram, timer
 
 __all__ = ["load_all"]
 
-PACKAGES = [builtin, telegram, timer]
+PACKAGES = [builtin, telegram, timer, open_meteo]
 
 
 def load_all(
