@@ -6,10 +6,12 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src import runner, services
+from src import logs, runner, services
 from src.api.routes import about, auth, connections, health, mobile, runs, workflows
 from src.db import session
 from src.services import telegram
+
+logs.configure()
 
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
