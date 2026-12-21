@@ -133,7 +133,10 @@
     "deleteText": "The workflow and all its runs are deleted. This can't be undone.",
     "deleteConfirm": "Delete for good",
     "unseen_one": "{{count}} failure not seen",
-    "unseen_other": "{{count}} failures not seen"
+    "unseen_other": "{{count}} failures not seen",
+    "press": "Run",
+    "pressLabel": "Run {{name}}",
+    "pressed": "Pressed: {{name}} starts within a few seconds"
   },
   "services": {
     "title": "Services",
