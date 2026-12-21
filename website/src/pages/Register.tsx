@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { api, ApiError, send } from '../api';
+import { useAuth } from '../auth';
 import { AuthLayout } from './AuthLayout';
 import { errorText } from './Login';
 
@@ -11,6 +12,7 @@ const MIN_PASSWORD = 8;
 export function Register() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { logIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | undefined>();
@@ -24,15 +26,24 @@ export function Register() {
     setError(undefined);
     try {
       await api('/auth/register', send('POST', { email, password }));
-      void navigate('/confirm', { state: { registered: true } });
     } catch (caught) {
       setError(
         caught instanceof ApiError && caught.status === 409
           ? t('register.taken')
           : errorText(caught, t),
       );
-    } finally {
-      setBusy(false);
+      return setBusy(false);
+    }
+    // The server confirms accounts at registration unless it asks for the email confirmation.
+    try {
+      const body = await api<{ access_token: string }>(
+        '/auth/login',
+        send('POST', { email, password }),
+      );
+      logIn(body.access_token);
+      void navigate('/', { replace: true });
+    } catch {
+      void navigate('/confirm', { state: { registered: true } });
     }
   };
 

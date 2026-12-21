@@ -13,6 +13,10 @@ Two different questions, kept apart:
 
 ## Local accounts
 
+No email is sent yet, so by default an account is confirmed at registration and logs in at once:
+the clients log in right after registering. With `REQUIRE_EMAIL_CONFIRMATION=true`, the server asks
+for the confirmation below, and writes the token to its logs instead of emailing it.
+
 ```mermaid
 sequenceDiagram
     participant C as Client

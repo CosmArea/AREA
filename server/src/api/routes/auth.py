@@ -1,4 +1,5 @@
 import logging
+import os
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -34,21 +35,33 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"  # noqa: S105 (not a password)
 
 
+def confirmation_required() -> bool:
+    """
+    Off by default: no email is sent yet, so accounts are confirmed at registration.
+    shortcut: REQUIRE_EMAIL_CONFIRMATION=true brings the confirmation back, read from the logs,
+    until the server sends emails.
+    """
+    return os.getenv("REQUIRE_EMAIL_CONFIRMATION", "false").strip().lower() == "true"
+
+
 @router.post("/register", status_code=201, responses={409: error("Email already used")})
 async def register(body: Credentials, session: Session) -> Message:
+    confirm = confirmation_required()
     token = security.new_confirmation_token()
     # The unique index on lower(email) is the only check: a SELECT before the INSERT would let
     # two requests with the same email both pass it.
     try:
         await session.execute(
             text(
-                "INSERT INTO users (email, password_hash, confirmation_token_hash) "
-                "VALUES (:email, :password_hash, :token_hash)"
+                "INSERT INTO users (email, password_hash, confirmation_token_hash, confirmed_at) "
+                "VALUES (:email, :password_hash, :token_hash, "
+                "CASE WHEN :confirm THEN NULL ELSE now() END)"
             ),
             {
                 "email": body.email,
                 "password_hash": security.hash_password(body.password),
-                "token_hash": security.hash_token(token),
+                "token_hash": security.hash_token(token) if confirm else None,
+                "confirm": confirm,
             },
         )
         await session.commit()
@@ -56,6 +69,8 @@ async def register(body: Credentials, session: Session) -> Message:
         await session.rollback()
         raise HTTPException(409, "Email already used") from None
 
+    if not confirm:
+        return Message(detail="Account created, you can log in")
     # No email sending yet: the confirmation token is written to the server logs.
     logger.warning("Confirmation token for %s: %s", body.email, token)
     return Message(detail="Account created, check your email to confirm it")
