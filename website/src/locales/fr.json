@@ -135,7 +135,13 @@
     "unseen_one": "{{count}} échec non vu",
     "unseen_other": "{{count}} échecs non vus",
     "new": "Nouveau workflow",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "export": "Exporter en fichier",
+    "import": "Importer",
+    "imported": "{{name}} importé. Il reste désactivé tant que tu ne l'actives pas.",
+    "importedName": "Workflow importé",
+    "importNotJson": "{{file}} n'est pas un fichier de workflow (.awkfl).",
+    "importRefused": "{{file}} ne peut pas être importé : {{reason}}"
   },
   "services": {
     "title": "Services",

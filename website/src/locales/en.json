@@ -135,7 +135,13 @@
     "unseen_one": "{{count}} failure not seen",
     "unseen_other": "{{count}} failures not seen",
     "new": "New workflow",
-    "edit": "Edit"
+    "edit": "Edit",
+    "export": "Export as a file",
+    "import": "Import",
+    "imported": "{{name}} imported. It stays off until you turn it on.",
+    "importedName": "Imported workflow",
+    "importNotJson": "{{file}} isn't a workflow file (.awkfl).",
+    "importRefused": "{{file}} can't be imported: {{reason}}"
   },
   "services": {
     "title": "Services",

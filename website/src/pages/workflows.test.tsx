@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeServer, renderApp } from '../test/render';
 
 const workflow = {
@@ -83,6 +83,64 @@ describe('workflows', () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete for good' }));
     expect(await screen.findByText('No workflow yet')).toBeInTheDocument();
+  });
+
+  it('exports a workflow as an .awkfl file named after it', async () => {
+    fakeServer({
+      'GET /workflows': { body: [summary] },
+      'GET /workflows/w1': { body: workflow },
+      'GET /about.json': { body: about },
+      'GET /runs': { body: { runs: [], last_24h: { success: 0, failed: 0 } } },
+    });
+    const files: Blob[] = [];
+    URL.createObjectURL = (file: Blob) => (files.push(file), 'blob:area');
+    URL.revokeObjectURL = () => {};
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    renderApp('/workflows');
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Actions for Bugs to Telegram' }),
+    );
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Export as a file' }));
+
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('Bugs to Telegram.awkfl');
+    expect(JSON.parse(await files[0].text())).toEqual(workflow.definition);
+    click.mockRestore();
+  });
+
+  it('imports a file as a new workflow that starts off', async () => {
+    const fetch = fakeServer({
+      'GET /workflows': { body: [] },
+      'GET /about.json': { body: about },
+      'GET /runs': { body: { runs: [], last_24h: { success: 0, failed: 0 } } },
+      'POST /workflows': (init) => ({
+        status: 201,
+        body: { ...workflow, id: 'w2', ...JSON.parse(init.body as string) },
+      }),
+    });
+    const { container } = renderApp('/workflows');
+    await screen.findByText('No workflow yet');
+    const input = container.ownerDocument.querySelector('input[type=file]') as HTMLInputElement;
+
+    await userEvent.upload(input, new File(['not json'], 'notes.json'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "notes.json isn't a workflow file (.awkfl).",
+    );
+
+    const file = JSON.stringify(workflow.definition);
+    await userEvent.upload(input, new File([file], 'Bugs to Telegram.awkfl'));
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Bugs to Telegram imported. It stays off until you turn it on.',
+    );
+    const post = fetch.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(JSON.parse(post![1].body as string)).toEqual({
+      name: 'Bugs to Telegram',
+      enabled: false,
+      definition: workflow.definition,
+    });
+    expect(
+      screen.getByRole('switch', { name: 'Turn Bugs to Telegram on or off' }),
+    ).not.toBeChecked();
   });
 });
 

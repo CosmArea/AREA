@@ -1,4 +1,14 @@
-import { ActionIcon, Button, Group, Menu, Modal, Stack, Switch, Text } from '@mantine/core';
+import {
+  ActionIcon,
+  Button,
+  FileButton,
+  Group,
+  Menu,
+  Modal,
+  Stack,
+  Switch,
+  Text,
+} from '@mantine/core';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -35,6 +45,19 @@ function useFullWorkflows(summaries: WorkflowSummary[] | undefined) {
     };
   }, [summaries]);
   return [workflows, setWorkflows] as const;
+}
+
+// A workflow is shared as a plain .awkfl file (the format of docs/examples), named after it.
+// Secrets are only paths into the platform's store, so the file holds no secret value.
+function exportWorkflow(workflow: Workflow) {
+  const file = new Blob([`${JSON.stringify(workflow.definition, null, 2)}\n`], {
+    type: 'application/json',
+  });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = `${workflow.name.replace(/[\\/:*?"<>|]/g, '-')}.awkfl`;
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 // Where a workflow goes: the trigger's service, then its reactions', named in words.
@@ -126,6 +149,12 @@ function WorkflowCard({
               {t('workflows.runs')}
             </Menu.Item>
             <Menu.Item
+              onClick={() => exportWorkflow(workflow)}
+              leftSection={<Icon name="tray-arrow-down" size={18} />}
+            >
+              {t('workflows.export')}
+            </Menu.Item>
+            <Menu.Item
               color="red"
               onClick={onDelete}
               leftSection={<Icon name="trash-can-outline" size={18} />}
@@ -191,6 +220,45 @@ export function Workflows() {
   const [deleting, setDeleting] = useState<Workflow | undefined>();
   const [deleteError, setDeleteError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; failed?: boolean } | undefined>();
+
+  // An imported workflow starts off: its config (a chat id, a repository) may be someone else's.
+  const importFile = async (file: File | null) => {
+    if (!file) return;
+    setNotice(undefined);
+    let definition: unknown;
+    try {
+      definition = JSON.parse(await file.text());
+    } catch {
+      setNotice({ failed: true, text: t('workflows.importNotJson', { file: file.name }) });
+      return;
+    }
+    const name =
+      file.name
+        .replace(/\.(awkfl|json)$/i, '')
+        .trim()
+        .slice(0, 100) || t('workflows.importedName');
+    try {
+      const saved = await api<Workflow>(
+        '/workflows',
+        send('POST', { name, enabled: false, definition }),
+      );
+      setWorkflows((all) => [...(all ?? []), saved]);
+      setNotice({ text: t('workflows.imported', { name }) });
+    } catch (caught) {
+      const reason = errorText(caught as ApiError, t);
+      setNotice({ failed: true, text: t('workflows.importRefused', { file: file.name, reason }) });
+    }
+  };
+  const importButton = (
+    <FileButton onChange={(file) => void importFile(file)} accept=".awkfl,.json,application/json">
+      {(props) => (
+        <Button {...props} variant="default" leftSection={<Icon name="tray-arrow-up" size={18} />}>
+          {t('workflows.import')}
+        </Button>
+      )}
+    </FileButton>
+  );
 
   // PUT takes the whole workflow: send it back with only "enabled" changed.
   const toggle = async (workflow: Workflow, enabled: boolean) => {
@@ -232,11 +300,27 @@ export function Workflows() {
         title={t('workflows.title')}
         sub={workflows && t('workflows.count', { count: workflows.length, active })}
         actions={
-          <Button component={Link} to="/workflows/new" leftSection={<Icon name="plus" size={18} />}>
-            {t('workflows.new')}
-          </Button>
+          <Group gap="sm">
+            {importButton}
+            <Button
+              component={Link}
+              to="/workflows/new"
+              leftSection={<Icon name="plus" size={18} />}
+            >
+              {t('workflows.new')}
+            </Button>
+          </Group>
         }
       />
+      {notice && (
+        <Text
+          mb="md"
+          role={notice.failed ? 'alert' : 'status'}
+          c={notice.failed ? 'var(--area-failed)' : undefined}
+        >
+          {notice.text}
+        </Text>
+      )}
       {list.error ? (
         <Failed error={list.error} onRetry={list.reload} />
       ) : !workflows ? (
@@ -250,6 +334,7 @@ export function Workflows() {
             <Button component={Link} to="/workflows/new">
               {t('workflows.new')}
             </Button>
+            {importButton}
             <Button component={Link} to="/services" variant="default">
               {t('dashboard.connect')}
             </Button>
