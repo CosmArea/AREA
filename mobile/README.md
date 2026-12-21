@@ -1,56 +1,32 @@
-# Welcome to your Expo app 👋
+# AREA mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Android client of AREA (Expo, React Native Paper). It lists your workflows, turns them on and off, shows their runs and connects your services. Workflows are built on the web client.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it in development
 
 ```bash
-npm run reset-project
+npm ci
+npx expo start --android
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+`--android` opens the app in Expo Go on a running emulator or a phone plugged in with USB debugging.
 
-### Other setup steps
+On first launch the app asks for the AREA server's address and checks it with `GET /health`. It can be changed later in Settings.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- Android emulator: the computer is `http://10.0.2.2:8000`. If that address doesn't answer, run `adb reverse tcp:8000 tcp:8000` and use `http://127.0.0.1:8000`.
+- Phone on the same Wi-Fi: the computer's local address, for example `http://192.168.1.20:8000`.
 
-## Learn more
+The server address and the login token are kept with `expo-secure-store` (Android Keystore). Plain `http://` is allowed (`usesCleartextTraffic` in `app.json`), since the server usually runs on a local network.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Check it
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm run typecheck
+npm test
+```
 
-## Join the community
+ESLint and Prettier run from the repository root: `npx eslint mobile` and `npx prettier --check mobile`.
 
-Join our community of developers creating universal apps.
+## Build the APK
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`docker compose up --build mobile-build` writes `artifacts/area.apk` at the repository root. The build runs under amd64 emulation on Apple Silicon and takes a while.

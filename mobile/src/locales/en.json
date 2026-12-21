@@ -1,0 +1,184 @@
+{
+  "auth": {
+    "pitch": "When this happens, do that.",
+    "pitchSub": "Link your services and let AREA run the routine for you."
+  },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show or hide the password"
+  },
+  "login": {
+    "title": "Log in",
+    "submit": "Log in",
+    "wrong": "Wrong email or password. Check both and try again.",
+    "unconfirmed": "Your account isn't confirmed yet.",
+    "confirmLink": "Confirm it",
+    "noAccount": "No account yet?",
+    "register": "Create one"
+  },
+  "register": {
+    "title": "Create your account",
+    "submit": "Create my account",
+    "passwordHint": "At least {{count}} characters.",
+    "tooShort": "Your password needs at least 8 characters.",
+    "taken": "This email already has an account. Log in instead.",
+    "haveAccount": "Already have an account?",
+    "login": "Log in"
+  },
+  "confirm": {
+    "title": "Confirm your account",
+    "registered": "Account created. One last step: confirm it.",
+    "where": "Paste the confirmation token you received. While emails aren't sent yet, the server prints it in its logs.",
+    "token": "Confirmation token",
+    "submit": "Confirm",
+    "invalid": "This token doesn't work. Check you copied all of it, or create the account again.",
+    "doneTitle": "You're in",
+    "done": "Your account is confirmed. You can log in now.",
+    "toLogin": "Go to login"
+  },
+  "nav": {
+    "main": "Main",
+    "dashboard": "Dashboard",
+    "workflows": "Workflows",
+    "services": "Services",
+    "language": "Language",
+    "logout": "Log out",
+    "collapse": "Collapse",
+    "expand": "Expand the sidebar",
+    "open": "Open the menu",
+    "close": "Close the menu"
+  },
+  "actions": {
+    "retry": "Try again",
+    "refresh": "Refresh",
+    "cancel": "Cancel",
+    "loading": "Loading"
+  },
+  "errors": {
+    "network": "Can't reach the AREA server. Check it's running, then try again.",
+    "load": "Couldn't load this: {{detail}}",
+    "unknown": "Something went wrong. Try again."
+  },
+  "status": {
+    "success": "Success",
+    "failed": "Failed",
+    "running": "Running",
+    "pending": "Waiting"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "calm": "All good: nothing failed lately.",
+    "workflows": "My workflows",
+    "connect": "Connect a service",
+    "failed_one": "{{count}} run failed, latest in",
+    "failed_other": "{{count}} runs failed, latest in",
+    "allSeen": "Mark as seen",
+    "summary": "Summary",
+    "active": "active workflows",
+    "services": "connected services",
+    "success24": "runs succeeded in 24 h",
+    "failed24": "runs failed in 24 h",
+    "recent": "Latest runs",
+    "emptyTitle": "No run yet",
+    "emptyWaiting": "Runs show up here as soon as an active workflow's trigger fires.",
+    "emptyNew": "Connect a service, then create a workflow: its runs will show up here.",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "attention": "Something needs a look: it's right below."
+  },
+  "runs": {
+    "title": "Runs",
+    "sub": "Each time the trigger fired, newest first. Open a run to see its data.",
+    "when": "When",
+    "workflow": "Workflow",
+    "result": "Result",
+    "status": "Status",
+    "duration": "Took",
+    "summary": {
+      "success": "Every step ran",
+      "failed": "A step failed",
+      "running": "Still running",
+      "pending": "About to start"
+    },
+    "started": "Started {{at}}",
+    "took": "took {{duration}}",
+    "payload": "Data",
+    "markSeen": "Mark as seen",
+    "notFound": "This workflow doesn't exist anymore",
+    "emptyTitle": "No run yet",
+    "emptyOn": "This workflow is on: its first run shows up here as soon as its trigger fires.",
+    "emptyOff": "This workflow is off. Turn it on from your workflows to let it run.",
+    "limit": "Showing the 50 latest runs.",
+    "notYet": "running"
+  },
+  "workflows": {
+    "title": "My workflows",
+    "count_one": "{{count}} workflow, {{active}} on",
+    "count_other": "{{count}} workflows, {{active}} on",
+    "route": "From {{trigger}} to {{reactions}}",
+    "menu": "Actions for {{name}}",
+    "runs": "See the runs",
+    "delete": "Delete",
+    "on": "On",
+    "off": "Off",
+    "toggle": "Turn {{name}} on or off",
+    "noRun": "Never ran",
+    "emptyTitle": "No workflow yet",
+    "emptyText": "A workflow links a trigger (a new GitHub issue, a time of day…) to reactions (send a Telegram message…). Start by connecting the services you use.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteText": "The workflow and all its runs are deleted. This can't be undone.",
+    "deleteConfirm": "Delete for good",
+    "unseen_one": "{{count}} failure not seen",
+    "unseen_other": "{{count}} failures not seen"
+  },
+  "services": {
+    "title": "Services",
+    "sub": "What AREA can listen to and act on. Some ask you to connect your account first.",
+    "connected": "Connected",
+    "triggers": "Triggers",
+    "reactions": "Reactions",
+    "connect": "Connect {{name}}",
+    "disconnect": "Disconnect",
+    "unavailable": "Not set up on this server.",
+    "disconnectTitle": "Disconnect {{name}}?",
+    "disconnectText": "AREA forgets your account. Workflows that use it fail until you connect it again."
+  },
+  "server": {
+    "title": "Your AREA server",
+    "sub": "The address of the AREA server you use. On the Android emulator, the computer running it is 10.0.2.2.",
+    "address": "Server address",
+    "check": "Connect",
+    "unreachable": "No AREA server answers at this address. Check it, and that your phone and the server are on the same network.",
+    "invalid": "Write a full address, like http://192.168.1.20:8000.",
+    "shown": "Server: {{server}}",
+    "change": "Change"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "server": "Server",
+    "change": "Change",
+    "account": "Account",
+    "logout": "Log out",
+    "theme": "Light and dark follow your phone's setting."
+  },
+  "tabs": {
+    "dashboard": "Home",
+    "workflows": "Workflows",
+    "services": "Services",
+    "settings": "Settings"
+  },
+  "time": {
+    "now": "just now",
+    "minutes_one": "{{count}} min ago",
+    "minutes_other": "{{count}} min ago",
+    "hours_one": "{{count}} hour ago",
+    "hours_other": "{{count}} hours ago",
+    "days_one": "yesterday",
+    "days_other": "{{count}} days ago"
+  }
+}
