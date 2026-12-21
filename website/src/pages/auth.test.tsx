@@ -40,6 +40,39 @@ describe('authentication', () => {
     });
   });
 
+  it('logs in right after registering, or asks to confirm when the server wants it', async () => {
+    let loginStatus = 200;
+    fakeServer({
+      'POST /auth/register': { status: 201, body: { detail: 'Account created' } },
+      'POST /auth/login': () => ({ status: loginStatus, body: { access_token: 'jwt' } }),
+      ...dashboard,
+    });
+    const register = async () => {
+      await userEvent.type(
+        screen.getByLabelText(/email/i, { selector: 'input' }),
+        'ada@example.com',
+      );
+      await userEvent.type(
+        screen.getByLabelText(/password/i, { selector: 'input' }),
+        'correct horse',
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Create my account' }));
+    };
+
+    const first = renderApp('/register');
+    await register();
+    expect(await screen.findByRole('heading', { name: 'Latest runs' })).toBeInTheDocument();
+    first.unmount();
+    localStorage.clear();
+
+    loginStatus = 403;
+    renderApp('/register');
+    await register();
+    expect(
+      await screen.findByText('Account created. One last step: confirm it.'),
+    ).toBeInTheDocument();
+  });
+
   it('logs in when GitHub sends the user back with a token', async () => {
     fakeServer(dashboard);
     renderApp('/login#token=jwt-from-github');
