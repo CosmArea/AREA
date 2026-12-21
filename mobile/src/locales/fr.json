@@ -183,5 +183,74 @@
     "hours_other": "il y a {{count}} heures",
     "days_one": "hier",
     "days_other": "il y a {{count}} jours"
+  },
+  "catalog": {
+    "builtin": {
+      "description": "Les outils intégrés à AREA, surtout pour essayer un workflow.",
+      "time": {
+        "interval_elapsed": {
+          "name": "Intervalle écoulé",
+          "description": "Démarre le workflow chaque fois que le nombre de secondes donné est écoulé."
+        }
+      },
+      "logs": {
+        "new_message": {
+          "name": "Écrire dans le journal du serveur",
+          "description": "Écrit son entrée dans le journal du serveur, pour vérifier ce que transporte un workflow."
+        }
+      }
+    },
+    "telegram": {
+      "description": "Discute avec le bot AREA dans une conversation Telegram.",
+      "message_received": {
+        "name": "Message reçu",
+        "description": "Démarre le workflow quand une conversation Telegram envoie un message au bot AREA."
+      },
+      "send_message": {
+        "name": "Envoyer un message",
+        "description": "Envoie un texte dans une conversation Telegram via le bot AREA."
+      }
+    },
+    "timer": {
+      "name": "Minuteur",
+      "description": "Lance des workflows à une heure de la journée ou à intervalle régulier.",
+      "daily_at": {
+        "name": "Chaque jour à",
+        "description": "Démarre le workflow chaque jour à l'heure donnée, dans le fuseau horaire donné."
+      },
+      "every_interval": {
+        "name": "À intervalle régulier",
+        "description": "Démarre le workflow toutes les X minutes ou heures."
+      }
+    },
+    "open_meteo": {
+      "description": "Prévisions météo et températures, sans compte.",
+      "temperature_threshold": {
+        "name": "Seuil de température",
+        "description": "Démarre le workflow quand la température d'un lieu passe au-dessus ou en dessous d'une limite."
+      },
+      "weather_forecast": {
+        "name": "Prévisions météo",
+        "description": "Donne les prévisions d'un lieu pour aujourd'hui ou demain, avec une phrase toute prête."
+      }
+    },
+    "github": {
+      "description": "Les issues de tes dépôts, avec ton compte GitHub.",
+      "issue_opened": {
+        "name": "Issue ouverte",
+        "description": "Démarre le workflow quand une issue est ouverte sur un dépôt."
+      },
+      "create_issue": {
+        "name": "Créer une issue",
+        "description": "Ouvre une issue sur un dépôt, au nom du propriétaire du workflow."
+      }
+    },
+    "area_mobile": {
+      "description": "Lance des workflows depuis l'app AREA sur ton téléphone.",
+      "button_pressed": {
+        "name": "Bouton appuyé",
+        "description": "Démarre le workflow quand tu appuies sur son bouton Lancer dans l'app mobile AREA."
+      }
+    }
   }
 }
