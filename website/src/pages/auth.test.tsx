@@ -1,0 +1,72 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
+import { describe, expect, it } from 'vitest';
+import { fakeServer, renderApp } from '../test/render';
+
+const dashboard = {
+  'GET /runs': { body: { runs: [], last_24h: { success: 0, failed: 0 } } },
+  'GET /workflows': { body: [] },
+  'GET /services': { body: [] },
+};
+
+async function logIn(email: string, password: string) {
+  await userEvent.type(screen.getByLabelText(/email/i, { selector: 'input' }), email);
+  await userEvent.type(screen.getByLabelText(/password/i, { selector: 'input' }), password);
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+}
+
+describe('authentication', () => {
+  it('sends a visitor without a token to the login page', () => {
+    fakeServer({});
+    renderApp('/workflows');
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('logs in, keeps the token and opens the dashboard', async () => {
+    const fetch = fakeServer({
+      'POST /auth/login': { body: { access_token: 'jwt', token_type: 'bearer' } },
+      ...dashboard,
+    });
+    renderApp('/login');
+    await logIn('ada@example.com', 'correct horse');
+
+    expect(await screen.findByRole('heading', { name: 'Latest runs' })).toBeInTheDocument();
+    expect(localStorage.getItem('area.token')).toBe('jwt');
+    const [, init] = fetch.mock.calls[0];
+    expect(JSON.parse(init.body as string)).toEqual({
+      email: 'ada@example.com',
+      password: 'correct horse',
+    });
+  });
+
+  it('explains a wrong password and an unconfirmed account', async () => {
+    let status = 401;
+    fakeServer({ 'POST /auth/login': () => ({ status, body: { detail: 'x' } }) });
+    renderApp('/login');
+
+    await logIn('ada@example.com', 'nope');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password');
+
+    status = 403;
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("isn't confirmed"));
+    expect(screen.getByRole('link', { name: 'Confirm it' })).toHaveAttribute('href', '/confirm');
+  });
+
+  it('confirms the account straight from a ?token= link', async () => {
+    const fetch = fakeServer({ 'POST /auth/confirm': { body: { message: 'ok' } } });
+    renderApp('/confirm?token=abc');
+
+    expect(await screen.findByRole('heading', { name: "You're in" })).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetch.mock.calls[0][1].body as string)).toEqual({ token: 'abc' });
+  });
+
+  it('has no axe violations on the login page', async () => {
+    fakeServer({});
+    const { container } = renderApp('/login');
+    const results = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(results.violations.map((violation) => violation.id)).toEqual([]);
+  });
+});
