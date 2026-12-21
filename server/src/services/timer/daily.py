@@ -35,6 +35,9 @@ class DailyAtConfig(BaseModel):
 class DailyAtEvent(WorkflowEvent[DailyAtConfig]):
     """Fires once per local day, at the first poll at or after the configured time."""
 
+    name = "Every day at"
+    description = "Starts the workflow every day at the given time, in the given time zone."
+
     def __init__(self) -> None:
         super().__init__()
         self.at = dt.time(0, 0)

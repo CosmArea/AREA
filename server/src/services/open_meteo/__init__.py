@@ -2,13 +2,23 @@
 
 from typing import Any
 
+from src.services.info import ServiceInfo
 from src.workflows.event import WorkflowEvent
 from src.workflows.reaction import WorkflowReaction
 
 from .forecast import WeatherForecast
 from .threshold import TemperatureThreshold
 
-__all__ = ["load"]
+__all__ = ["INFO", "load"]
+
+
+INFO = ServiceInfo(
+    slug="open_meteo",
+    name="Open-Meteo",
+    description="Weather forecasts and temperatures, with no account needed.",
+    color="#2F6B4F",
+    icon="weather-partly-cloudy",
+)
 
 
 def load(

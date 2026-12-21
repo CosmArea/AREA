@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src import runner, services
-from src.api.routes import auth, connections, health, runs, workflows
+from src.api.routes import about, auth, connections, health, runs, workflows
 from src.db import session
 from src.services import telegram
 
@@ -57,3 +57,4 @@ app.include_router(auth.router)
 app.include_router(workflows.router)
 app.include_router(runs.router)
 app.include_router(connections.router)
+app.include_router(about.router)

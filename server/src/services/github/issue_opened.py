@@ -28,6 +28,9 @@ class IssueOpenedConfig(api.Repository):
 
 
 class IssueOpened(WorkflowEvent[IssueOpenedConfig]):
+    name = "Issue opened"
+    description = "Starts the workflow when an issue is opened on a repository."
+
     def __init__(self, now: Callable[[], float] = time.monotonic) -> None:
         super().__init__()
         self._now = now

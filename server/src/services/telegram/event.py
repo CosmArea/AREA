@@ -41,6 +41,9 @@ class MessageReceivedConfig(BaseModel):
 class MessageReceived(WorkflowEvent[MessageReceivedConfig]):
     """One instance per workflow: it holds that workflow's subscription to its chat."""
 
+    name = "Message received"
+    description = "Starts the workflow when a Telegram chat sends a message to the AREA bot."
+
     def __init__(self, broker: Broker = default_broker) -> None:
         super().__init__()
         self._broker = broker

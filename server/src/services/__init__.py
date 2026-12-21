@@ -12,9 +12,12 @@ from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
 
 from . import builtin, github, open_meteo, telegram, timer
 
-__all__ = ["load_all"]
+__all__ = ["SERVICES", "load_all"]
 
 PACKAGES = [builtin, telegram, timer, open_meteo, github]
+
+# In the order the clients list them.
+SERVICES = [package.INFO for package in PACKAGES]
 
 
 def load_all(

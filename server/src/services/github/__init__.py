@@ -3,13 +3,23 @@ with that account's token."""
 
 from typing import Any
 
+from src.services.info import ServiceInfo
 from src.workflows.event import WorkflowEvent
 from src.workflows.reaction import WorkflowReaction
 
 from .create_issue import CreateIssue
 from .issue_opened import IssueOpened
 
-__all__ = ["load"]
+__all__ = ["INFO", "load"]
+
+
+INFO = ServiceInfo(
+    slug="github",
+    name="GitHub",
+    description="Issues of your repositories, with your GitHub account.",
+    color="#24292F",
+    icon="github",
+)
 
 
 def load(
