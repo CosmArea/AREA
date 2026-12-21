@@ -22,7 +22,8 @@
       "refused": "The GitHub login was cancelled or refused. Try again.",
       "no_email": "Your GitHub account has no verified primary email. Verify one on GitHub, then try again.",
       "unavailable": "GitHub didn't answer. Try again in a moment.",
-      "off": "Logging in with GitHub isn't set up on this server."
+      "off": "Logging in with GitHub isn't set up on this server.",
+      "email_taken": "An AREA account already uses your GitHub account's email. Log in with your password."
     }
   },
   "register": {
