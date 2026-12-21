@@ -1,9 +1,9 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Snackbar, Switch, Text } from 'react-native-paper';
+import { Button, Snackbar, Switch, Text } from 'react-native-paper';
 
 import { Empty, errorText, Failed, Loading, ServiceMark, StatusLabel } from '@/components/ui';
 import {
@@ -39,18 +39,23 @@ function useFullWorkflows(summaries: WorkflowSummary[] | undefined) {
   return [workflows, setWorkflows] as const;
 }
 
+// Workflows that start with this Action get a Run button on their card.
+const BUTTON = 'area_mobile.button_pressed';
+
 function WorkflowCard({
   workflow,
   about,
   last,
   unseen,
   onToggle,
+  onPress,
 }: {
   workflow: Workflow;
   about: About | undefined;
   last: UserRun | undefined;
   unseen: number;
   onToggle: (enabled: boolean) => void;
+  onPress: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const theme = useAreaTheme();
@@ -114,7 +119,19 @@ function WorkflowCard({
         </View>
       </Pressable>
       <View style={[styles.toggle, { borderTopColor: theme.area.line }]}>
-        <Text>{workflow.enabled ? t('workflows.on') : t('workflows.off')}</Text>
+        <Text style={styles.flex}>{workflow.enabled ? t('workflows.on') : t('workflows.off')}</Text>
+        {trigger === BUTTON && (
+          <Button
+            mode="contained-tonal"
+            icon="play"
+            compact
+            disabled={!workflow.enabled}
+            onPress={onPress}
+            accessibilityLabel={t('workflows.pressLabel', { name: workflow.name })}
+          >
+            {t('workflows.press')}
+          </Button>
+        )}
         <Switch
           value={workflow.enabled}
           onValueChange={onToggle}
@@ -133,7 +150,9 @@ export default function Workflows() {
   const recent = useApi<RecentRuns>('/runs?limit=50');
   const [workflows, setWorkflows] = useFullWorkflows(summaries.data);
   const { isSeen } = useSeenRuns();
-  const [problem, setProblem] = useState<string | undefined>();
+  const [notice, setNotice] = useState<string | undefined>();
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(later.current), []);
   const { reload: reloadSummaries } = summaries;
   const { reload: reloadRuns } = recent;
   const reloadAll = useCallback(() => {
@@ -156,7 +175,19 @@ export default function Workflows() {
       );
     } catch (caught) {
       swap(!enabled);
-      setProblem(errorText(caught, t));
+      setNotice(errorText(caught, t));
+    }
+  };
+
+  const press = async (workflow: Workflow) => {
+    try {
+      await api(`/mobile/workflows/${workflow.id}/press`, send('POST'));
+      setNotice(t('workflows.pressed', { name: workflow.name }));
+      // The runner starts it at its next tick, every 5 s by default.
+      clearTimeout(later.current);
+      later.current = setTimeout(reloadRuns, 6000);
+    } catch (caught) {
+      setNotice(errorText(caught, t));
     }
   };
 
@@ -188,12 +219,13 @@ export default function Workflows() {
               last={recent.data?.runs.find((run) => run.workflow_id === workflow.id)}
               unseen={unseenOf(workflow.id)}
               onToggle={(enabled) => void toggle(workflow, enabled)}
+              onPress={() => void press(workflow)}
             />
           ))
         )}
       </ScrollView>
-      <Snackbar visible={!!problem} onDismiss={() => setProblem(undefined)}>
-        {problem}
+      <Snackbar visible={!!notice} onDismiss={() => setNotice(undefined)}>
+        {notice}
       </Snackbar>
     </View>
   );
@@ -219,7 +251,7 @@ const styles = StyleSheet.create({
   toggle: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 8,

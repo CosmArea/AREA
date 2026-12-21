@@ -169,4 +169,41 @@ describe('workflows', () => {
     });
     expect(new Headers(put![1]!.headers).get('Authorization')).toBe('Bearer jwt');
   });
+
+  it('presses Run only on workflows started by the mobile button', async () => {
+    store.set('area.token', 'jwt');
+    const workflow = (id: string, name: string, trigger: string) => ({
+      id,
+      name,
+      enabled: true,
+      created_at: '2026-12-20T10:00:00Z',
+      updated_at: '2026-12-20T10:00:00Z',
+      definition: {
+        workflow: {},
+        nodes: [{ id: 'start', type: 'control', control: 'start', 'event-type': trigger }],
+      },
+    });
+    const button = workflow('w1', 'Ping me', 'area_mobile.button_pressed');
+    const github = workflow('w2', 'Bugs to Telegram', 'github.issue_opened');
+    const fetch = fakeServer({
+      'GET /workflows': { body: [button, github] },
+      'GET /workflows/w1': { body: button },
+      'GET /workflows/w2': { body: github },
+      'GET /about.json': { body: { version: 1, services: [] } },
+      'GET /runs': { body: { runs: [], last_24h: { success: 0, failed: 0 } } },
+      'POST /mobile/workflows/w1/press': { status: 202, body: { detail: 'Pressed' } },
+    });
+    await render(wrap(<Workflows />));
+
+    await fireEvent.press(await screen.findByLabelText('Run Ping me'));
+    expect(
+      await screen.findByText('Pressed: Ping me starts within a few seconds'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Run Bugs to Telegram')).toBeNull();
+    expect(
+      fetch.mock.calls.some(
+        ([url, init]) => init?.method === 'POST' && url.endsWith('/mobile/workflows/w1/press'),
+      ),
+    ).toBe(true);
+  });
 });

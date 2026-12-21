@@ -133,7 +133,10 @@
     "deleteText": "Le workflow et tous ses runs sont supprimés. C'est définitif.",
     "deleteConfirm": "Supprimer définitivement",
     "unseen_one": "{{count}} échec non vu",
-    "unseen_other": "{{count}} échecs non vus"
+    "unseen_other": "{{count}} échecs non vus",
+    "press": "Lancer",
+    "pressLabel": "Lancer {{name}}",
+    "pressed": "C'est parti : {{name}} démarre dans quelques secondes"
   },
   "services": {
     "title": "Services",
