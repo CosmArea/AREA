@@ -40,6 +40,27 @@ describe('authentication', () => {
     });
   });
 
+  it('logs in when GitHub sends the user back with a token', async () => {
+    fakeServer(dashboard);
+    renderApp('/login#token=jwt-from-github');
+
+    expect(await screen.findByRole('heading', { name: 'Latest runs' })).toBeInTheDocument();
+    expect(localStorage.getItem('area.token')).toBe('jwt-from-github');
+  });
+
+  it('explains why a login with GitHub failed, and when it is not set up', async () => {
+    fakeServer({ 'GET /auth/github': { status: 404, body: { detail: 'Unknown service' } } });
+    renderApp('/login#error=no_email');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Your GitHub account has no verified primary email.',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Logging in with GitHub isn't set up on this server.",
+    );
+  });
+
   it('explains a wrong password and an unconfirmed account', async () => {
     let status = 401;
     fakeServer({ 'POST /auth/login': () => ({ status, body: { detail: 'x' } }) });

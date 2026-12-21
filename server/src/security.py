@@ -81,3 +81,27 @@ def read_oauth_state(state: str, service: str) -> uuid.UUID | None:
         return uuid.UUID(claims["sub"])
     except jwt.InvalidTokenError, ValueError:
         return None
+
+
+def create_login_state(service: str) -> str:
+    """
+    The `state` of a login through a service: nobody is logged in yet, so it names no user. Its
+    audience tells the shared callback that it ends a login, not a service connection.
+    """
+    expires = datetime.now(UTC) + OAUTH_STATE_LIFETIME
+    claims = {"aud": f"login:{service}", "exp": expires, "jti": secrets.token_urlsafe(16)}
+    return jwt.encode(claims, JWT_SECRET, algorithm="HS256")
+
+
+def is_login_state(state: str, service: str) -> bool:
+    try:
+        jwt.decode(
+            state,
+            JWT_SECRET,
+            algorithms=["HS256"],
+            audience=f"login:{service}",
+            options={"require": ["exp", "aud"]},
+        )
+        return True
+    except jwt.InvalidTokenError:
+        return False

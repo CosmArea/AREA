@@ -20,7 +20,8 @@ MVP_ERRORS = {
     ("get", "/about.json"): {"200"},
     ("get", "/services"): {"200", "401"},
     ("get", "/services/{service}/connect"): {"200", "401", "404", "422"},
-    ("get", "/services/{service}/callback"): {"200", "400", "404", "422", "502"},
+    ("get", "/services/{service}/callback"): {"200", "303", "400", "404", "422", "502"},
+    ("get", "/auth/github"): {"200", "404"},
     ("delete", "/services/{service}"): {"204", "401", "404", "422"},
 }
 
@@ -41,7 +42,7 @@ async def test_mvp_endpoints_document_their_responses(client: AsyncClient) -> No
     for (method, path), statuses in MVP_ERRORS.items():
         responses = paths[path][method]["responses"]
         assert set(responses) == statuses, (method, path)
-        for status in statuses - {"204"}:  # 204 has no body to describe
+        for status in statuses - {"204", "303"}:  # no body to describe
             assert "schema" in responses[status]["content"]["application/json"], (path, status)
 
 

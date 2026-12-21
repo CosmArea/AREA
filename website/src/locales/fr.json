@@ -15,7 +15,16 @@
     "unconfirmed": "Ton compte n'est pas encore confirmé.",
     "confirmLink": "Le confirmer",
     "noAccount": "Pas encore de compte ?",
-    "register": "En créer un"
+    "register": "En créer un",
+    "or": "ou",
+    "github": "Continuer avec GitHub",
+    "githubErrors": {
+      "refused": "La connexion avec GitHub a été annulée ou refusée. Réessaie.",
+      "no_email": "Ton compte GitHub n'a pas d'e-mail principal vérifié. Vérifies-en un sur GitHub, puis réessaie.",
+      "unavailable": "GitHub n'a pas répondu. Réessaie dans un instant.",
+      "off": "La connexion avec GitHub n'est pas configurée sur ce serveur.",
+      "email_taken": "Un compte AREA utilise déjà l'e-mail de ton compte GitHub. Connecte-toi avec ton mot de passe."
+    }
   },
   "register": {
     "title": "Crée ton compte",
