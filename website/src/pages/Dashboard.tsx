@@ -58,9 +58,17 @@ export function Dashboard() {
             <Button
               component={Link}
               to="/services"
+              variant="default"
               leftSection={<Icon name="puzzle-plus-outline" size={18} />}
             >
               {t('dashboard.connect')}
+            </Button>
+            <Button
+              component={Link}
+              to="/workflows/new"
+              leftSection={<Icon name="plus" size={18} />}
+            >
+              {t('workflows.new')}
             </Button>
           </>
         }

@@ -113,6 +113,13 @@ function WorkflowCard({
           <Menu.Dropdown>
             <Menu.Item
               component={Link}
+              to={`/workflows/${workflow.id}/edit`}
+              leftSection={<Icon name="pencil-outline" size={18} />}
+            >
+              {t('workflows.edit')}
+            </Menu.Item>
+            <Menu.Item
+              component={Link}
               to={`/workflows/${workflow.id}/runs`}
               leftSection={<Icon name="history" size={18} />}
             >
@@ -224,6 +231,11 @@ export function Workflows() {
       <PageHeader
         title={t('workflows.title')}
         sub={workflows && t('workflows.count', { count: workflows.length, active })}
+        actions={
+          <Button component={Link} to="/workflows/new" leftSection={<Icon name="plus" size={18} />}>
+            {t('workflows.new')}
+          </Button>
+        }
       />
       {list.error ? (
         <Failed error={list.error} onRetry={list.reload} />
@@ -234,9 +246,14 @@ export function Workflows() {
           <Text c="dimmed" maw="36rem">
             {t('workflows.emptyText')}
           </Text>
-          <Button component={Link} to="/services" variant="light">
-            {t('dashboard.connect')}
-          </Button>
+          <Group justify="center">
+            <Button component={Link} to="/workflows/new">
+              {t('workflows.new')}
+            </Button>
+            <Button component={Link} to="/services" variant="default">
+              {t('dashboard.connect')}
+            </Button>
+          </Group>
         </Empty>
       ) : (
         <ul
