@@ -2,6 +2,11 @@
 # Apple Silicon build it under emulation.
 FROM reactnativecommunity/react-native-android:v22.0
 
+# react-native-android image may not come with ndk installed
+# depending on system (e.g. x86_64 Linux)
+RUN yes | sdkmanager --licenses && \
+    sdkmanager --install "ndk;28.2.13676358"
+
 # Android architectures to build: arm64-v8a for phones and emulators on Apple Silicon, x86_64 for
 # emulators on x86_64 machines. Each architecture compiles the native libraries once more.
 ARG ANDROID_ABIS=arm64-v8a,x86_64
