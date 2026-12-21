@@ -1,9 +1,19 @@
-import { Alert, Anchor, Button, PasswordInput, Stack, Text, TextInput } from '@mantine/core';
-import { useState, type FormEvent } from 'react';
+import {
+  Alert,
+  Anchor,
+  Button,
+  Divider,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { api, ApiError, send } from '../api';
 import { useAuth } from '../auth';
+import { Icon } from '../components/Icon';
 import { AuthLayout } from './AuthLayout';
 
 export function errorText(error: unknown, t: (key: string) => string): string {
@@ -15,13 +25,35 @@ export function Login() {
   const { t } = useTranslation();
   const { token, logIn } = useAuth();
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  // The server sends a login with GitHub back here, with #token=… or #error=….
+  const back = new URLSearchParams(location.hash.slice(1));
+  const returned = back.get('token');
+  const githubError = back.get('error');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<ApiError | undefined>();
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    if (returned) logIn(returned);
+  }, [returned, logIn]);
 
   if (token) return <Navigate to={from} replace />;
+
+  const withGitHub = async () => {
+    setLeaving(true);
+    setError(undefined);
+    try {
+      const { authorize_url } = await api<{ authorize_url: string }>('/auth/github');
+      window.location.assign(authorize_url);
+    } catch (caught) {
+      setError(caught as ApiError);
+      setLeaving(false);
+    }
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -46,7 +78,14 @@ export function Login() {
       ? t('login.wrong')
       : error?.status === 403
         ? t('login.unconfirmed')
-        : error && errorText(error, t);
+        : error?.status === 404
+          ? t('login.githubErrors.off')
+          : error
+            ? errorText(error, t)
+            : githubError &&
+              t(`login.githubErrors.${githubError}`, {
+                defaultValue: t('login.githubErrors.refused'),
+              });
 
   return (
     <AuthLayout title={t('login.title')}>
@@ -80,6 +119,16 @@ export function Login() {
           />
           <Button type="submit" loading={busy} size="md">
             {t('login.submit')}
+          </Button>
+          <Divider label={t('login.or')} />
+          <Button
+            variant="default"
+            size="md"
+            loading={leaving}
+            onClick={() => void withGitHub()}
+            leftSection={<Icon name="github" size={20} />}
+          >
+            {t('login.github')}
           </Button>
           <Text size="sm">
             {t('login.noAccount')}{' '}

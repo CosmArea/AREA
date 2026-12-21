@@ -15,7 +15,15 @@
     "unconfirmed": "Your account isn't confirmed yet.",
     "confirmLink": "Confirm it",
     "noAccount": "No account yet?",
-    "register": "Create one"
+    "register": "Create one",
+    "or": "or",
+    "github": "Continue with GitHub",
+    "githubErrors": {
+      "refused": "The GitHub login was cancelled or refused. Try again.",
+      "no_email": "Your GitHub account has no verified primary email. Verify one on GitHub, then try again.",
+      "unavailable": "GitHub didn't answer. Try again in a moment.",
+      "off": "Logging in with GitHub isn't set up on this server."
+    }
   },
   "register": {
     "title": "Create your account",
