@@ -10,11 +10,11 @@ from typing import Any
 from src.workflows.event import WORKFLOW_EVENTS, WorkflowEvent
 from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
 
-from . import builtin, github, open_meteo, telegram, timer
+from . import area_mobile, builtin, github, open_meteo, telegram, timer
 
 __all__ = ["SERVICES", "load_all"]
 
-PACKAGES = [builtin, telegram, timer, open_meteo, github]
+PACKAGES = [builtin, telegram, timer, open_meteo, github, area_mobile]
 
 # In the order the clients list them.
 SERVICES = [package.INFO for package in PACKAGES]
