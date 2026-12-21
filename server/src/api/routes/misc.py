@@ -1,20 +1,27 @@
 """Service discovery: the services, Actions and REActions the clients can offer, read from the
 registries that check workflows, so the clients never hard-code the catalogue."""
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
+from sqlalchemy import text
 
 from src.oauth import providers
 from src.services import SERVICES
 from src.workflows.event import WORKFLOW_EVENTS, WorkflowEvent
 from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
+from src.db.session import engine
 
-router = APIRouter(tags=["about"])
+
+router = APIRouter(tags=["misc"])
 
 # Raised when a field is removed or changes meaning; adding fields keeps the version.
 VERSION = 1
+
+
+class Health(BaseModel):
+    status: Literal["ok"]
 
 
 class NodeType(BaseModel):
@@ -63,6 +70,12 @@ def of_service(slug: str, registry: dict[str, Any]) -> list[NodeType]:
         if name.split(".")[0] == slug
     ]
 
+
+@router.get("/health")
+async def health() -> Health:
+    async with engine.connect() as conn:
+        await conn.execute(text("SELECT 1"))
+    return Health(status="ok")
 
 @router.get("/about.json")
 async def about() -> About:
