@@ -63,6 +63,7 @@ Trigger state lives in memory. After a restart, every workflow is loaded fresh:
 | `RUNNER_ENABLED` | `1` | `0` turns the runner off, and the Telegram polling that feeds it |
 | `RUNNER_TICK_SECONDS` | `5` | Seconds between two polls of every trigger |
 | `RUNNER_RUN_TIMEOUT_SECONDS` | `60` | A longer run is recorded as failed |
+| `LOG_LEVEL` | `INFO` | Level of the server's own messages (`DEBUG`, `INFO`, `WARNING`, `ERROR`): the runner's at INFO tell when it starts and which events it skips |
 
 ## Limits
 
