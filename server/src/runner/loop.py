@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Any
 
 from src.oauth import credentials
-from src.workflows import ParseError, Workflow
+from src.workflows import ParseError, Workflow, current
 
 from . import dedup, store
 
@@ -73,8 +73,11 @@ class Runner:
         for workflow_id, loaded in self.loaded.items():
             if loaded.workflow is None or workflow_id in self.running:
                 continue
-            # The poll and the run see the tokens of this workflow's owner only.
-            with credentials.owner_tokens(tokens.get(loaded.owner, {})):
+            # The poll and the run see the tokens of this workflow's owner only, and its own id.
+            with (
+                credentials.owner_tokens(tokens.get(loaded.owner, {})),
+                current.polling(workflow_id),
+            ):
                 await self.poll_and_start(workflow_id, loaded.workflow)
 
     async def poll_and_start(self, workflow_id: uuid.UUID, workflow: Workflow) -> None:
