@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
 import { api, ApiError, send, type About, type Connection, type Workflow } from '../api';
-import { serviceOf, ServiceMark } from '../catalog';
+import { serviceOf, ServiceMark, useAbout } from '../catalog';
 import {
   AddStep,
   Block,
@@ -305,7 +305,7 @@ function readable(workflow: Workflow): boolean {
 export function Builder() {
   const { id } = useParams();
   const { t } = useTranslation();
-  const about = useApi<About>('/about.json');
+  const about = useAbout();
   const [workflow, setWorkflow] = useState<Workflow | undefined>();
   const [error, setError] = useState<ApiError | undefined>();
 

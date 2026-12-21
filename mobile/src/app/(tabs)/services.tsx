@@ -6,14 +6,15 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Chip, Dialog, Portal, Snackbar, Text } from 'react-native-paper';
 
 import { errorText, Failed, Label, Loading, ServiceMark } from '@/components/ui';
-import { api, send, type About, type Connection, type Service } from '@/lib/api';
+import { api, send, type Connection, type Service } from '@/lib/api';
+import { useAbout } from '@/lib/catalog';
 import { useApi } from '@/lib/useApi';
 import { useAreaTheme } from '@/theme';
 
 export default function Services() {
   const { t } = useTranslation();
   const theme = useAreaTheme();
-  const about = useApi<About>('/about.json');
+  const about = useAbout();
   const connections = useApi<Connection[]>('/services');
   const [leaving, setLeaving] = useState<Service | undefined>();
   const [problem, setProblem] = useState<string | undefined>();

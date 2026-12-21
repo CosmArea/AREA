@@ -21,7 +21,7 @@ import {
   type Workflow,
   type WorkflowSummary,
 } from '../api';
-import { nodeName, route, serviceOf, ServiceMark } from '../catalog';
+import { nodeName, route, serviceOf, ServiceMark, useAbout } from '../catalog';
 import { Icon } from '../components/Icon';
 import { Empty, Failed, Loading, PageHeader } from '../components/PageHeader';
 import { StatusLabel, useSeenRuns } from '../components/RunBoard';
@@ -213,7 +213,7 @@ function WorkflowCard({
 export function Workflows() {
   const { t } = useTranslation();
   const list = useApi<WorkflowSummary[]>('/workflows');
-  const about = useApi<About>('/about.json');
+  const about = useAbout();
   // shortcut: the last run comes from the 50 most recent runs; a quiet workflow shows none.
   const recent = useApi<RecentRuns>('/runs?limit=50');
   const [workflows, setWorkflows] = useFullWorkflows(list.data);
