@@ -12,7 +12,7 @@ from src import security
 from src.api.deps import CurrentUser, Session
 from src.api.schemas import Message, error
 from src.oauth import identity, providers, store
-from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, TokenSet, exchange_code
+from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, exchange_code
 
 router = APIRouter(prefix="/services", tags=["services"])
 login_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -83,8 +83,8 @@ async def github_login() -> AuthorizeUrl:
     query = {
         "client_id": provider.client_id,
         "redirect_uri": provider.redirect_uri,
-        # user:email reads the verified email that opens the AREA account.
-        "scope": f"{provider.scopes} user:email",
+        # Only what identifies the account: its id (any token reads it) and its verified email.
+        "scope": "user:email",
         "state": security.create_login_state(provider.slug),
     }
     return AuthorizeUrl(authorize_url=f"{provider.authorize_url}?{urlencode(query)}")
@@ -105,17 +105,19 @@ async def finish_login(
     if refused is not None or not code:
         return back_to_login(error="refused")
     try:
-        tokens: TokenSet = await exchange_code(provider, code)
+        tokens = await exchange_code(provider, code)
         subject, email = await identity.github_identity(tokens.access_token)
+        user = await identity.account_for(session, provider.slug, subject, email)
     except OAuthRefusedError:
         return back_to_login(error="refused")
     except OAuthUnavailableError:
         return back_to_login(error="unavailable")
     except identity.NoVerifiedEmailError:
         return back_to_login(error="no_email")
-    user = await identity.account_for(session, provider.slug, subject, email)
-    # Logging in with GitHub also connects the GitHub service: its Actions work at once.
-    await store.save(session, user, provider.slug, tokens)
+    except identity.EmailTakenError:
+        return back_to_login(error="email_taken")
+    # The login token is not kept: login and service connections stay apart (#23). The user
+    # connects the GitHub service from Services, as any other service.
     return back_to_login(token=security.create_access_token(user))
 
 

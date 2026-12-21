@@ -92,11 +92,12 @@ async def test_a_new_github_account_opens_a_confirmed_account(
     first = await log_in(client)
     assert await user_of(first["token"]) == ("ada@example.com", True)
 
-    # The same GitHub account opens the same AREA account, and GitHub is connected as a service.
+    # The same GitHub account opens the same AREA account. The login token is not kept as the
+    # GitHub service connection: login and services stay apart.
     again = await log_in(client)
     assert security.read_access_token(again["token"]) == security.read_access_token(first["token"])
     services = await client.get("/services", headers={"Authorization": f"Bearer {again['token']}"})
-    assert {"slug": "github", "name": "GitHub", "available": True, "connected": True} in (
+    assert {"slug": "github", "name": "GitHub", "available": True, "connected": False} in (
         services.json()
     )
 
@@ -105,23 +106,20 @@ async def test_a_new_github_account_opens_a_confirmed_account(
     assert login.status_code in (401, 422)
 
 
-async def test_an_account_with_the_same_email_is_linked(
+async def test_an_account_is_never_linked_by_email_alone(
     client: AsyncClient, github: dict[str, Any]
 ) -> None:
     async with session.engine.begin() as conn:
-        existing: uuid.UUID = (
-            await conn.execute(
-                text(
-                    "INSERT INTO users (email, password_hash) "
-                    "VALUES ('Ada@Example.com', 'unused') RETURNING id"
-                )
-            )
-        ).scalar_one()
+        await conn.execute(
+            text("INSERT INTO users (email, password_hash) VALUES ('Ada@Example.com', 'unused')")
+        )
 
-    fragment = await log_in(client)
-    assert security.read_access_token(fragment["token"]) == existing
-    # Logging in through GitHub proved the email: the account is confirmed.
-    assert (await user_of(fragment["token"]))[1] is True
+    assert await log_in(client) == {"error": "email_taken"}
+    async with session.engine.connect() as conn:
+        linked = await conn.execute(text("SELECT count(*) FROM user_identities"))
+        confirmed = await conn.execute(text("SELECT confirmed_at FROM users"))
+    assert linked.scalar_one() == 0
+    assert confirmed.scalar_one() is None
 
 
 async def test_an_account_without_a_verified_email_is_refused(

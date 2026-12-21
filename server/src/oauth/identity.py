@@ -1,8 +1,9 @@
 """Logging in with GitHub: who the GitHub account is, and which AREA account it opens.
 
-A GitHub account opens, in this order: the AREA account already linked to it, the account whose
-email is the GitHub account's verified primary email (then linked), or a new account. GitHub
-verified that email, so a new account is confirmed at once. It has no password of its own.
+A GitHub account opens the AREA account linked to its numeric id, or a new account with its
+verified primary email: GitHub verified it, so the account is confirmed at once, with no password
+of its own. An account is never linked by email alone: when the email already has an AREA account,
+the login is refused and the user logs in with their password.
 """
 
 import uuid
@@ -24,6 +25,10 @@ HEADERS = {"Accept": "application/vnd.github+json", "User-Agent": "AREA-server"}
 
 class NoVerifiedEmailError(Exception):
     """The GitHub account has no verified primary email to open an AREA account with."""
+
+
+class EmailTakenError(Exception):
+    """Another AREA account already uses the GitHub account's email."""
 
 
 async def github_identity(access_token: str) -> tuple[str, str]:
@@ -53,7 +58,7 @@ async def github_identity(access_token: str) -> tuple[str, str]:
 
 
 async def account_for(session: AsyncSession, provider: str, subject: str, email: str) -> uuid.UUID:
-    """The AREA account this external account opens, linked or created on the way."""
+    """The AREA account linked to this external account, or a new one linked to it."""
     linked = await session.execute(
         text(
             "SELECT user_id FROM user_identities WHERE provider = :provider AND subject = :subject"
@@ -63,31 +68,25 @@ async def account_for(session: AsyncSession, provider: str, subject: str, email:
     user_id: uuid.UUID | None = linked.scalar_one_or_none()
     if user_id is not None:
         return user_id
-    # Same verified email: the account owner proved it, so the accounts are linked and confirmed.
-    found = await session.execute(
+    # No password of its own: an unguessable one keeps the password login closed. The unique index
+    # on lower(email) refuses an email another account uses.
+    created = await session.execute(
         text(
-            "UPDATE users SET confirmed_at = coalesce(confirmed_at, now()), "
-            "confirmation_token_hash = NULL WHERE lower(email) = lower(:email) RETURNING id"
+            "INSERT INTO users (email, password_hash, confirmed_at) "
+            "VALUES (:email, :hash, now()) ON CONFLICT DO NOTHING RETURNING id"
         ),
-        {"email": email},
+        {"email": email, "hash": security.hash_password(security.new_confirmation_token())},
     )
-    user_id = found.scalar_one_or_none()
-    if user_id is None:
-        # No password of its own: an unguessable one keeps the password login closed.
-        created = await session.execute(
-            text(
-                "INSERT INTO users (email, password_hash, confirmed_at) "
-                "VALUES (:email, :hash, now()) RETURNING id"
-            ),
-            {"email": email, "hash": security.hash_password(security.new_confirmation_token())},
-        )
-        user_id = created.scalar_one()
+    new_id: uuid.UUID | None = created.scalar_one_or_none()
+    if new_id is None:
+        await session.rollback()
+        raise EmailTakenError
     await session.execute(
         text(
             "INSERT INTO user_identities (provider, subject, user_id) "
             "VALUES (:provider, :subject, :user)"
         ),
-        {"provider": provider, "subject": subject, "user": user_id},
+        {"provider": provider, "subject": subject, "user": new_id},
     )
     await session.commit()
-    return user_id
+    return new_id

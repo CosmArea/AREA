@@ -44,20 +44,23 @@ sequenceDiagram
 The web client's login page has a **Continue with GitHub** button. It uses the GitHub OAuth app of the
 GitHub service, and the same callback, so nothing changes in the app's settings.
 
-1. `GET /auth/github` gives the GitHub authorization page, asking for the service's scopes plus
-   `user:email`. Its `state` is a JWT whose audience is `login:github`: it names no user, and the
-   callback tells it apart from a service connection (`oauth:github`) by that audience.
-2. `GET /services/github/callback` exchanges the code, then reads the account's id (`GET /user`) and
-   its verified primary email (`GET /user/emails`).
-3. The GitHub account opens, in this order: the AREA account already linked to it (table
-   `user_identities`), the account with the same email (then linked, and confirmed, since GitHub
-   verified the email), or a new confirmed account with no password of its own.
-4. The GitHub tokens are stored as the user's GitHub service connection, so GitHub Actions work at once.
+1. `GET /auth/github` gives the GitHub authorization page, asking only for `user:email`. Its `state` is
+   a JWT whose audience is `login:github`: it names no user, and the callback tells it apart from a
+   service connection (`oauth:github`) by that audience.
+2. `GET /services/github/callback` exchanges the code, then reads the account's numeric id
+   (`GET /user`) and its verified primary email (`GET /user/emails`).
+3. The GitHub account opens the AREA account linked to its id (table `user_identities`), or a new
+   account with its verified email, confirmed at once, with no password of its own. An account is
+   never linked by email alone: when the email already has an AREA account, the login is refused
+   (`email_taken`) and the user logs in with their password.
+4. The login token is not kept: login and service connections stay apart. The user connects the GitHub
+   service from Services, as any other service.
 5. The server redirects (`303`) to `FRONTEND_URL/login#token=<AREA token>`, or `#error=refused`,
-   `no_email` or `unavailable`. The fragment never reaches a server, so the token stays out of logs and
-   `Referer` headers. The redirect only ever goes to `FRONTEND_URL`.
+   `no_email`, `email_taken` or `unavailable`. The fragment never reaches a server, so the token stays
+   out of logs and `Referer` headers. The redirect only ever goes to `FRONTEND_URL`.
 
-The mobile client does not offer it yet: it needs a redirect to the app and PKCE (#14).
+Not done yet: linking GitHub to an existing account from its settings, PKCE, and the mobile client (it
+needs a redirect to the app, #14).
 
 ## What comes next
 
