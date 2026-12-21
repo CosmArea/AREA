@@ -30,19 +30,25 @@ export function ServiceMark({
   service,
   size = 32,
   label,
+  icon,
 }: {
   service: Service | undefined;
   size?: number;
   label?: string;
+  icon?: string; // for the builder's own steps (message, condition), which have no service
 }) {
   const mark = (
     <span
       className="service-mark"
-      style={{ width: size, height: size, background: service?.color ?? '#4E4B78' }}
+      style={{
+        width: size,
+        height: size,
+        background: service?.color ?? 'var(--mantine-color-cosmos-7)',
+      }}
       role={label ? 'img' : undefined}
       aria-label={label}
     >
-      <Icon name={service?.icon ?? 'puzzle-outline'} size={Math.round(size * 0.6)} />
+      <Icon name={icon ?? service?.icon ?? 'puzzle-outline'} size={Math.round(size * 0.6)} />
     </span>
   );
   return label ? (

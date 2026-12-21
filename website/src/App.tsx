@@ -2,6 +2,7 @@ import { MantineProvider } from '@mantine/core';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, RequireAuth } from './auth';
 import { Shell } from './components/Shell';
+import { Builder } from './pages/Builder';
 import { Confirm } from './pages/Confirm';
 import { Dashboard } from './pages/Dashboard';
 import { Login } from './pages/Login';
@@ -26,6 +27,8 @@ export function AppRoutes() {
       >
         <Route index element={<Dashboard />} />
         <Route path="workflows" element={<Workflows />} />
+        <Route path="workflows/new" element={<Builder />} />
+        <Route path="workflows/:id/edit" element={<Builder />} />
         <Route path="workflows/:id/runs" element={<WorkflowRuns />} />
         <Route path="services" element={<Services />} />
       </Route>
