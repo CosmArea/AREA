@@ -17,6 +17,12 @@ PASSWORD = "correct-horse-battery"  # noqa: S105 (test data)
 
 
 @pytest.fixture(autouse=True)
+def require_confirmation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests cover the confirmation step, which is off by default."""
+    monkeypatch.setenv("REQUIRE_EMAIL_CONFIRMATION", "true")
+
+
+@pytest.fixture(autouse=True)
 async def empty_users() -> AsyncIterator[None]:
     """Applies the migrations, then starts each test with no user."""
     async with session.engine.begin() as conn:
@@ -144,3 +150,16 @@ async def test_login_checks_a_password_even_for_an_unknown_email(
 
     assert response.status_code == 401
     assert len(calls) == 1
+
+
+async def test_without_confirmation_a_new_account_logs_in_at_once(
+    client: AsyncClient, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("REQUIRE_EMAIL_CONFIRMATION")
+    with caplog.at_level("WARNING", logger="src.api.routes.auth"):
+        response = await client.post("/auth/register", json={"email": EMAIL, "password": PASSWORD})
+    assert response.status_code == 201
+    assert not caplog.records  # no confirmation token to log
+
+    login = await client.post("/auth/login", json={"email": EMAIL, "password": PASSWORD})
+    assert login.status_code == 200
