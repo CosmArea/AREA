@@ -1,18 +1,21 @@
-"""OAuth2 service connections: start the authorization, receive the callback, list, disconnect."""
+"""OAuth2 service connections (start, callback, list, disconnect), and logging in with GitHub."""
 
+import os
 from typing import Any
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
 from src import security
 from src.api.deps import CurrentUser, Session
 from src.api.schemas import Message, error
-from src.oauth import providers, store
-from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, exchange_code
+from src.oauth import identity, providers, store
+from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, TokenSet, exchange_code
 
 router = APIRouter(prefix="/services", tags=["services"])
+login_router = APIRouter(prefix="/auth", tags=["auth"])
 
 type Responses = dict[int | str, dict[str, Any]]
 
@@ -70,10 +73,58 @@ async def connect(service: str, user: CurrentUser) -> AuthorizeUrl:
     return AuthorizeUrl(authorize_url=f"{provider.authorize_url}?{urlencode(query)}")
 
 
+@login_router.get("/github", responses=UNKNOWN)
+async def github_login() -> AuthorizeUrl:
+    """
+    Starts logging in with GitHub: open this page in the browser. GitHub sends the user back to the
+    web client's /login page, with `#token=<access token>` or `#error=<reason>`.
+    """
+    provider = configured("github")
+    query = {
+        "client_id": provider.client_id,
+        "redirect_uri": provider.redirect_uri,
+        # user:email reads the verified email that opens the AREA account.
+        "scope": f"{provider.scopes} user:email",
+        "state": security.create_login_state(provider.slug),
+    }
+    return AuthorizeUrl(authorize_url=f"{provider.authorize_url}?{urlencode(query)}")
+
+
+def back_to_login(**fragment: str) -> RedirectResponse:
+    """
+    Back to the web client's login page, only ever FRONTEND_URL. The token goes in the fragment,
+    which browsers never send to a server, so it stays out of logs and Referer headers.
+    """
+    frontend = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+    return RedirectResponse(f"{frontend}/login#{urlencode(fragment)}", status_code=303)
+
+
+async def finish_login(
+    provider: providers.Provider, session: Session, code: str | None, refused: str | None
+) -> RedirectResponse:
+    if refused is not None or not code:
+        return back_to_login(error="refused")
+    try:
+        tokens: TokenSet = await exchange_code(provider, code)
+        subject, email = await identity.github_identity(tokens.access_token)
+    except OAuthRefusedError:
+        return back_to_login(error="refused")
+    except OAuthUnavailableError:
+        return back_to_login(error="unavailable")
+    except identity.NoVerifiedEmailError:
+        return back_to_login(error="no_email")
+    user = await identity.account_for(session, provider.slug, subject, email)
+    # Logging in with GitHub also connects the GitHub service: its Actions work at once.
+    await store.save(session, user, provider.slug, tokens)
+    return back_to_login(token=security.create_access_token(user))
+
+
 @router.get(
     "/{service}/callback",
+    response_model=Message,
     responses=UNKNOWN
     | {
+        303: {"description": "A login with GitHub ends: back to the web client's /login page"},
         400: error("Authorization refused, expired or not started by AREA"),
         502: error("The service did not answer"),
     },
@@ -84,9 +135,14 @@ async def callback(
     code: str | None = None,
     state: str | None = None,
     refused: str | None = Query(None, alias="error"),
-) -> Message:
-    """Where the service sends the user back: stores the tokens for the user who started it."""
+) -> Message | Response:
+    """
+    Where the service sends the user back: stores the tokens for the user who started the
+    connection, or ends a login with GitHub.
+    """
     provider = configured(service)
+    if state and security.is_login_state(state, provider.slug):
+        return await finish_login(provider, session, code, refused)
     user = security.read_oauth_state(state, provider.slug) if state else None
     if user is None:
         raise HTTPException(400, "Invalid or expired authorization, start it again")
