@@ -1,8 +1,8 @@
 import { Badge, Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, send, type About, type Connection, type Service } from '../api';
-import { ServiceMark } from '../catalog';
+import { api, send, type Connection, type Service } from '../api';
+import { ServiceMark, useAbout } from '../catalog';
 import { Failed, Loading, PageHeader } from '../components/PageHeader';
 import { useApi } from '../useApi';
 import { errorText } from './Login';
@@ -104,7 +104,7 @@ function ServiceCard({
 
 export function Services() {
   const { t } = useTranslation();
-  const about = useApi<About>('/about.json');
+  const about = useAbout();
   const connections = useApi<Connection[]>('/services');
   const [leaving, setLeaving] = useState<Service | undefined>();
   const [busy, setBusy] = useState(false);
