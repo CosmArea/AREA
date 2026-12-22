@@ -28,6 +28,7 @@ class Connection(BaseModel):
     name: str
     available: bool
     connected: bool
+    needs_reconnect: bool
 
 
 class AuthorizeUrl(BaseModel):
@@ -43,8 +44,11 @@ def configured(slug: str) -> providers.Provider:
 
 @router.get("", responses=UNAUTHORIZED)
 async def list_connections(user: CurrentUser, session: Session) -> list[Connection]:
-    """The services connected with OAuth2, and whether this user connected each of them."""
-    connected = await store.connected(session, user)
+    """
+    The services connected with OAuth2, and whether this user connected each of them.
+    `needs_reconnect`: the service refused the access it gave, the user has to connect again.
+    """
+    connections = await store.connections(session, user)
     result = []
     for slug, factory in providers.KNOWN.items():
         provider = factory()
@@ -53,7 +57,8 @@ async def list_connections(user: CurrentUser, session: Session) -> list[Connecti
                 slug=slug,
                 name=provider.name if provider else slug,
                 available=provider is not None,
-                connected=slug in connected,
+                connected=connections.get(slug) is True,
+                needs_reconnect=connections.get(slug) is False,
             )
         )
     return result

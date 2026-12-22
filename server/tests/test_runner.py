@@ -15,6 +15,8 @@ from src.db import session
 from src.db.migrate import apply_migrations
 from src.oauth import credentials
 from src.runner import Runner, store
+from src.runner.loop import forget_refused_token
+from src.workflows import Workflow
 from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
 
 pytestmark = pytest.mark.anyio
@@ -50,6 +52,13 @@ class GitHubToken(WorkflowReaction):
         return {"token": credentials.token("github", "GitHub")}
 
 
+class RefusedToken(WorkflowReaction):
+    """Fails as a service does when it refuses the owner's token."""
+
+    def execute(self, data: Any | None) -> Any | None:
+        raise credentials.TokenRefusedError("github", "GitHub refused the token")
+
+
 class StuckThenFail(Stuck):
     def execute(self, data: Any | None) -> Any | None:
         super().execute(data)
@@ -83,6 +92,7 @@ async def empty_db(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[None]:
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.stuck", Stuck)
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.stuck_then_fail", StuckThenFail)
     monkeypatch.setitem(WORKFLOW_REACTIONS, "test.github_token", GitHubToken)
+    monkeypatch.setitem(WORKFLOW_REACTIONS, "test.refused_token", RefusedToken)
     async with session.engine.begin() as conn:
         await apply_migrations(conn)
         await conn.execute(text("TRUNCATE users CASCADE"))
@@ -123,6 +133,20 @@ async def connect_github(workflow_id: uuid.UUID, token: str) -> None:
             ),
             {"id": workflow_id, "token": token},
         )
+
+
+async def github_token(workflow_id: uuid.UUID) -> str | None:
+    """The GitHub token stored for the owner of this workflow. None: to connect again."""
+    async with session.engine.connect() as conn:
+        result = await conn.execute(
+            text(
+                "SELECT sub.access_token FROM subscriptions sub "
+                "JOIN workflows w ON w.user_id = sub.user_id WHERE w.id = :id"
+            ),
+            {"id": workflow_id},
+        )
+        token: str | None = result.scalar_one()
+        return token
 
 
 async def runs(workflow_id: uuid.UUID) -> list[Any]:
@@ -298,6 +322,50 @@ async def test_each_workflow_sees_the_tokens_of_its_owner_only() -> None:
     assert not_connected
     assert {run.status for run in not_connected} == {"failed"}
     assert all("GitHub is not connected" in run.error for run in not_connected)
+
+
+async def test_a_token_refused_during_a_run_has_to_be_connected_again() -> None:
+    refused = await save(awkfl("test.refused_token"))
+    other = await save(awkfl(interval=3600))
+    await connect_github(refused, "gho_revoked")
+    await connect_github(other, "gho_works")
+
+    await ticks(Runner(tick_seconds=0, run_timeout_seconds=5))
+
+    [run] = await runs(refused)
+    assert (run.status, run.error) == ("failed", "TokenRefusedError: GitHub refused the token")
+    assert await github_token(refused) is None
+    assert await github_token(other) == "gho_works"
+
+
+async def test_a_token_refused_during_a_poll_has_to_be_connected_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def refused(self: Workflow) -> None:
+        raise credentials.TokenRefusedError("github", "GitHub refused the token")
+
+    monkeypatch.setattr(Workflow, "poll_start_async", refused)
+    workflow_id = await save(awkfl())
+    await connect_github(workflow_id, "gho_revoked")
+
+    await ticks(Runner(tick_seconds=0, run_timeout_seconds=5), count=1)
+
+    assert await github_token(workflow_id) is None
+
+
+async def test_a_late_refusal_does_not_erase_a_new_connection() -> None:
+    workflow_id = await save(awkfl(interval=3600))
+    await connect_github(workflow_id, "gho_new")
+    async with session.engine.connect() as conn:
+        result = await conn.execute(
+            text("SELECT user_id FROM workflows WHERE id = :id"), {"id": workflow_id}
+        )
+        owner = result.scalar_one()
+
+    with credentials.owner_tokens({"github": "gho_old"}):
+        await forget_refused_token(owner, credentials.TokenRefusedError("github", "refused"))
+
+    assert await github_token(workflow_id) == "gho_new"
 
 
 async def test_no_tokens_outside_a_workflow() -> None:
