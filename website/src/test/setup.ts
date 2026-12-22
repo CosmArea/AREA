@@ -1,32 +1,13 @@
-// Adds the DOM matchers (toBeInTheDocument...) to expect, and unmounts each test's render.
 import '@testing-library/jest-dom/vitest';
+import { afterEach, expect } from 'vitest';
+import * as axeMatchers from 'vitest-axe/matchers';
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
-import '../i18n';
+import i18n from '../i18n';
 
-// Mantine reads these browser APIs, which jsdom lacks.
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }),
-});
-window.ResizeObserver = class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-};
-window.HTMLElement.prototype.scrollIntoView = () => {};
+expect.extend(axeMatchers);
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   localStorage.clear();
-  vi.unstubAllGlobals();
+  await i18n.changeLanguage('en');
 });

@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "AREA",
+    "skipToContent": "Skip to main content"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "fr": "Français"
+  },
+  "home": {
+    "title": "Automate your services",
+    "intro": "Connect your accounts and let AREA react to what happens in them."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the home page"
+  }
+}
