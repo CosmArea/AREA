@@ -15,6 +15,7 @@ nav:
       - Telegram: services/telegram.md
       - Open-Meteo: services/open-meteo.md
       - GitHub: services/github.md
+      - League of Legends: services/league-of-legends.md
       - AREA mobile: services/area-mobile.md
   - Architecture:
       - Core architecture: architecture/index.md
