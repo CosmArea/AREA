@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "AREA",
-    "skipToContent": "Aller au contenu principal"
+    "skipToContent": "Aller au contenu principal",
+    "owner": "/ COSMAREA"
   },
   "language": {
     "label": "Langue",
@@ -15,5 +16,11 @@
   "notFound": {
     "title": "Page introuvable",
     "back": "Retour à l'accueil"
+  },
+  "navigation": {
+    "workflows": "Workflows",
+    "connections": "Connexions",
+    "profil": "Profil"
   }
+
 }
