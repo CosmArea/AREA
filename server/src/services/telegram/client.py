@@ -51,6 +51,13 @@ class TelegramClient:
         # The long poll waits up to 30 s on Telegram's side, so the read timeout must be longer.
         self._http = http if http is not None else httpx.Client(timeout=httpx.Timeout(10, read=40))
         self._sleep = sleep
+        self._username: str | None = None
+
+    def username(self) -> str:
+        """The bot's own @name, asked once."""
+        if self._username is None:
+            self._username = str(self._call("getMe", {})["username"])
+        return self._username
 
     def get_updates(self, offset: int | None = None, timeout: int = 30) -> list[dict[str, Any]]:
         params: dict[str, Any] = {"timeout": timeout, "allowed_updates": ["message"]}

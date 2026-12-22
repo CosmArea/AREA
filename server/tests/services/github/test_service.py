@@ -45,7 +45,7 @@ def test_the_demo_workflow_sends_a_telegram_message_per_new_issue(
 
     workflow = Workflow.from_data(json.loads(DEMO.read_text()))
     github.issues = [issue(1)]
-    with credentials.owner_tokens({"github": TOKEN}):
+    with credentials.owner_tokens({"github": TOKEN, "telegram": "7"}):
         assert workflow.poll_start() is None  # issue 1 was already there
         github.issues += [issue(2, "Crash on login", ("bug",)), issue(3, "Dark mode")]
         assert workflow.poll_start() is workflow
@@ -53,6 +53,7 @@ def test_the_demo_workflow_sends_a_telegram_message_per_new_issue(
         assert workflow.poll_start() is workflow
         workflow.execute()
 
+    assert {params["chat_id"] for _, params in telegram.calls} == {7}  # the owner's linked chat
     sent = [params["text"] for _, params in telegram.calls]
     assert sent == [
         "Bug #2: Crash on login https://github.com/team/area/issues/2",

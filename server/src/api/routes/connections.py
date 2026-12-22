@@ -1,4 +1,7 @@
-"""OAuth2 service connections (start, callback, list, disconnect), and logging in with GitHub."""
+"""Service connections (start, callback, list, disconnect), and logging in with GitHub.
+
+GitHub is connected with OAuth2, Telegram with a link to its bot (src/services/telegram/link.py).
+"""
 
 import os
 from typing import Any
@@ -13,6 +16,10 @@ from src.api.deps import CurrentUser, Session
 from src.api.schemas import Message, error
 from src.oauth import identity, providers, store
 from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, exchange_code
+from src.services import telegram
+from src.services.telegram.client import TelegramError
+from src.services.telegram.link import new_link
+from src.services.telegram.reaction import shared_client
 
 router = APIRouter(prefix="/services", tags=["services"])
 login_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -45,28 +52,41 @@ def configured(slug: str) -> providers.Provider:
 @router.get("", responses=UNAUTHORIZED)
 async def list_connections(user: CurrentUser, session: Session) -> list[Connection]:
     """
-    The services connected with OAuth2, and whether this user connected each of them.
+    The services a user connects, and whether this user connected each of them.
     `needs_reconnect`: the service refused the access it gave, the user has to connect again.
     """
     connections = await store.connections(session, user)
-    result = []
+    services = []
     for slug, factory in providers.KNOWN.items():
         provider = factory()
-        result.append(
-            Connection(
-                slug=slug,
-                name=provider.name if provider else slug,
-                available=provider is not None,
-                connected=connections.get(slug) is True,
-                needs_reconnect=connections.get(slug) is False,
-            )
+        services.append((slug, provider.name if provider else slug, provider is not None))
+    services.append((telegram.INFO.slug, telegram.INFO.name, shared_client() is not None))
+    return [
+        Connection(
+            slug=slug,
+            name=name,
+            available=available,
+            connected=connections.get(slug) is True,
+            needs_reconnect=connections.get(slug) is False,
         )
-    return result
+        for slug, name, available in services
+    ]
 
 
-@router.get("/{service}/connect", responses=UNAUTHORIZED | UNKNOWN)
-async def connect(service: str, user: CurrentUser) -> AuthorizeUrl:
-    """The page where the user authorizes AREA on the service. Open it in a browser."""
+@router.get(
+    "/{service}/connect",
+    responses=UNAUTHORIZED | UNKNOWN | {502: error("The service did not answer")},
+)
+async def connect(service: str, user: CurrentUser, session: Session) -> AuthorizeUrl:
+    """
+    The page where the user authorizes AREA on the service. Open it in a browser. For Telegram, a
+    link to the bot that works once, for 10 minutes: a new link replaces the previous one.
+    """
+    if service == telegram.INFO.slug and (client := shared_client()) is not None:
+        try:
+            return AuthorizeUrl(authorize_url=await new_link(session, user, client))
+        except TelegramError:
+            raise HTTPException(502, "Telegram did not answer") from None
     provider = configured(service)
     query = {
         "client_id": provider.client_id,
@@ -174,6 +194,6 @@ async def callback(
 )
 async def disconnect(service: str, user: CurrentUser, session: Session) -> Response:
     """Forgets this user's tokens for the service. Revoke AREA on the service's side too."""
-    if service not in providers.KNOWN or not await store.delete(session, user, service):
+    if not await store.delete(session, user, service):
         raise HTTPException(404, "Service not connected")
     return Response(status_code=204)

@@ -64,30 +64,33 @@ class Runner:
         if interrupted:
             log.warning("%d interrupted run(s) recorded as failed", interrupted)
 
-    async def sync(self) -> None:
+    async def sync(self) -> dict[uuid.UUID, dict[str, str]]:
         """
         Mirrors the enabled workflows of the database. A workflow is loaded again only when
         it was saved since, so its trigger keeps its state (an interval timer, a last seen
-        message) from one tick to the next.
+        message) from one tick to the next. Each one is loaded with its owner's service tokens,
+        returned by user.
         """
         rows = await store.enabled_workflows()
+        tokens = await store.service_tokens() if rows else {}
         for row in rows:
             current = self.loaded.get(row.id)
             if current is not None and current.updated_at == row.updated_at:
                 continue
             try:
-                workflow: Workflow | None = Workflow.from_data(row.definition)
+                with credentials.owner_tokens(tokens.get(row.user_id, {})):
+                    workflow: Workflow | None = Workflow.from_data(row.definition)
             except ParseError as err:
                 log.warning("workflow %s does not load, skipped: %s", row.id, err.base)
                 workflow = None
             self.loaded[row.id] = Loaded(row.user_id, row.updated_at, workflow)
         for gone in self.loaded.keys() - {row.id for row in rows}:
             del self.loaded[gone]
+        return tokens
 
     async def tick(self) -> None:
         """Polls every loaded workflow that is not already running, and starts those due."""
-        await self.sync()
-        tokens = await store.service_tokens() if self.loaded else {}
+        tokens = await self.sync()
         for workflow_id, loaded in self.loaded.items():
             if loaded.workflow is None or workflow_id in self.running:
                 continue

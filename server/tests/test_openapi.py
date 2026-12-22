@@ -19,7 +19,7 @@ MVP_ERRORS = {
     ("get", "/runs"): {"200", "401", "422"},
     ("get", "/about.json"): {"200"},
     ("get", "/services"): {"200", "401"},
-    ("get", "/services/{service}/connect"): {"200", "401", "404", "422"},
+    ("get", "/services/{service}/connect"): {"200", "401", "404", "422", "502"},
     ("get", "/services/{service}/callback"): {"200", "303", "400", "404", "422", "502"},
     ("get", "/auth/github"): {"200", "404"},
     ("delete", "/services/{service}"): {"204", "401", "404", "422"},

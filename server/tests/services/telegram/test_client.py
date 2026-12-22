@@ -27,6 +27,14 @@ def test_get_updates_passes_the_offset() -> None:
     assert api.calls[0][1]["offset"] == 5
 
 
+def test_the_bot_name_is_asked_once() -> None:
+    api = FakeBotApi(lambda method, params: ok({"id": 1, "username": "AreaBot"}))
+    client = api.client()
+
+    assert (client.username(), client.username()) == ("AreaBot", "AreaBot")
+    assert [method for method, _ in api.calls] == ["getMe"]
+
+
 def test_429_waits_retry_after_then_succeeds() -> None:
     answers = [
         error(429, "Too Many Requests", parameters={"retry_after": 3}),
