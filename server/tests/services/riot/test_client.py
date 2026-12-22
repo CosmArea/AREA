@@ -58,6 +58,19 @@ def test_an_invalid_path_is_refused_without_a_request(riot: FakeRiot, path: str)
     assert riot.requests == []
 
 
+def test_a_riot_id_with_two_dots_is_not_refused(riot: FakeRiot) -> None:
+    """URL-quoting keeps dots: only a real ".." segment is refused, not "a..b"."""
+    riot.client().get_regional("europe", "/riot/account/v1/accounts/by-riot-id/a..b/tag")
+    assert len(riot.requests) == 1
+
+
+def test_a_control_character_is_a_clean_error(riot: FakeRiot) -> None:
+    """httpx.InvalidURL is not an HTTPError: it must not escape RiotError."""
+    with pytest.raises(api.RiotError, match="invalid Riot API path"):
+        riot.client().get_platform("euw1", "/lol/x\x00y")
+    assert riot.requests == []
+
+
 def test_a_short_429_waits_then_retries(riot: FakeRiot) -> None:
     riot.responses = [
         httpx.Response(429, headers={"Retry-After": "1"}),

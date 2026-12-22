@@ -124,7 +124,9 @@ class RiotClient:
     def _get(self, routing: str, path: str) -> Any:
         # The path is built by the service code, which URL-quotes the user data in it.
         # It is never echoed in an error: it can hold a Riot ID or a puuid.
-        if not path.startswith("/") or ".." in path:
+        # Only a real ".." segment is refused: URL-quoting keeps dots, so a Riot ID such
+        # as "a..b" stays valid.
+        if not path.startswith("/") or any(seg == ".." for seg in path.split("/")):
             raise RiotError("invalid Riot API path")
         retries = 0
         while True:
@@ -136,6 +138,10 @@ class RiotClient:
                     f"https://{routing}.api.riotgames.com{path}",
                     headers={"X-Riot-Token": self._key, "User-Agent": USER_AGENT},
                 )
+            except httpx.InvalidURL:
+                # Not an HTTPError: an unquoted control character is a caller bug, and it
+                # must not escape RiotError.
+                raise RiotError("invalid Riot API path") from None
             except httpx.HTTPError as err:
                 # The httpx error message holds the URL, so only keep its type.
                 raise RiotError(f"Riot did not answer: {type(err).__name__}") from None
