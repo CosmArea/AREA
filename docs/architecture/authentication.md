@@ -9,7 +9,7 @@ Two different questions, kept apart:
 - **Who is the user?** Local accounts (email and password) today; external login through OpenID
   Connect next (C6, [#23](https://github.com/CosmArea/AREA/issues/23)).
 - **What may AREA do on their behalf?** OAuth2 subscriptions to services, with tokens stored for the
-  hooks that run while the user is away (C3, [#6](https://github.com/CosmArea/AREA/issues/6)).
+  hooks that run while the user is away: see [OAuth2 tokens](oauth-tokens.md).
 
 ## Local accounts
 
@@ -71,7 +71,6 @@ needs a redirect to the app, #14).
 | Item | Where |
 |---|---|
 | Check the JWT on every protected route (no route needs it yet) | With the first workflow endpoints |
-| OAuth2 subscriptions, tokens refreshed before expiry | C3, [#6](https://github.com/CosmArea/AREA/issues/6) |
 | External login with Google (OIDC), GitHub login on mobile | C6, [#23](https://github.com/CosmArea/AREA/issues/23) |
 | PKCE for the mobile login, redirect allow list, rate limits | SEC-AUTH, [#14](https://github.com/CosmArea/AREA/issues/14) |
 | Third-party tokens encrypted at rest | SEC-CRYPTO, [#12](https://github.com/CosmArea/AREA/issues/12) |

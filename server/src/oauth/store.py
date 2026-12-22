@@ -1,6 +1,9 @@
 """The tokens of the services each user connected, in the subscriptions table.
 
 The tokens are stored as they are until encryption at rest (#12) lands.
+
+A row without an access token is a connection the service refused (access revoked, refresh token
+expired): the user has to connect again. A deleted row is a service the user disconnected.
 """
 
 import uuid
@@ -32,16 +35,34 @@ async def save(session: AsyncSession, user_id: uuid.UUID, slug: str, tokens: Tok
     await session.commit()
 
 
-async def connected(session: AsyncSession, user_id: uuid.UUID) -> set[str]:
-    """The slugs of the services this user connected."""
+async def connections(session: AsyncSession, user_id: uuid.UUID) -> dict[str, bool]:
+    """The services this user connected, by slug: False when they have to connect again."""
     result = await session.execute(
         text(
-            "SELECT s.slug FROM subscriptions sub JOIN services s ON s.id = sub.service_id "
-            "WHERE sub.user_id = :user"
+            "SELECT s.slug, sub.access_token IS NOT NULL FROM subscriptions sub "
+            "JOIN services s ON s.id = sub.service_id WHERE sub.user_id = :user"
         ),
         {"user": user_id},
     )
-    return {row[0] for row in result}
+    return {slug: active for slug, active in result}
+
+
+async def forget_refused(session: AsyncSession, user_id: uuid.UUID, slug: str, token: str) -> bool:
+    """
+    Forgets the tokens the service refused, so the user is asked to connect again. False when
+    `token` is no longer the stored one: a run that started before a reconnection or a refresh
+    must not erase the new tokens.
+    """
+    result = await session.execute(
+        text(
+            "UPDATE subscriptions SET access_token = NULL, refresh_token = NULL, expires_at = NULL "
+            "WHERE user_id = :user AND access_token = :token "
+            "AND service_id = (SELECT id FROM services WHERE slug = :slug) RETURNING id"
+        ),
+        {"user": user_id, "slug": slug, "token": token},
+    )
+    await session.commit()
+    return result.first() is not None
 
 
 async def delete(session: AsyncSession, user_id: uuid.UUID, slug: str) -> bool:

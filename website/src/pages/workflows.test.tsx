@@ -150,7 +150,15 @@ describe('dashboard', () => {
       'GET /runs': { body: { runs: [failedRun], last_24h: { success: 2, failed: 1 } } },
       'GET /workflows': { body: [summary] },
       'GET /services': {
-        body: [{ slug: 'github', name: 'GitHub', available: true, connected: true }],
+        body: [
+          {
+            slug: 'github',
+            name: 'GitHub',
+            available: true,
+            connected: true,
+            needs_reconnect: false,
+          },
+        ],
       },
     });
     renderApp('/');

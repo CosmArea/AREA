@@ -56,6 +56,14 @@ function ServiceCard({
                 {t('services.connected')}
               </Badge>
             )}
+            {connection?.needs_reconnect && (
+              <Badge
+                variant="light"
+                style={{ color: 'var(--area-failed)', background: 'var(--area-failed-bg)' }}
+              >
+                {t('services.needsReconnect')}
+              </Badge>
+            )}
           </Group>
           <Text size="sm" c="dimmed">
             {service.description}
@@ -86,9 +94,18 @@ function ServiceCard({
                 {t('services.unavailable')}
               </Text>
             ) : (
-              <Button loading={busy} onClick={() => void connect()}>
-                {t('services.connect', { name: service.name })}
-              </Button>
+              <>
+                <Button loading={busy} onClick={() => void connect()}>
+                  {t(connection?.needs_reconnect ? 'services.reconnect' : 'services.connect', {
+                    name: service.name,
+                  })}
+                </Button>
+                {connection?.needs_reconnect && (
+                  <Button variant="default" onClick={onDisconnect}>
+                    {t('services.disconnect')}
+                  </Button>
+                )}
+              </>
             )}
           </Group>
         )}
