@@ -24,6 +24,8 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # values). A routing value builds the request host name, so any other value is refused.
 # They are public so the clients can offer them as pre-filled choices and the future
 # action configs can declare them as a Literal.
+# shortcut: ph2 and th2 are still listed by the docs but have no DNS record (verified),
+# so they are left out; re-add them if Riot restores their hosts.
 PLATFORMS = frozenset(
     {
         "br1",
@@ -36,10 +38,8 @@ PLATFORMS = frozenset(
         "me1",
         "na1",
         "oc1",
-        "ph2",
         "ru",
         "sg2",
-        "th2",
         "tr1",
         "tw2",
         "vn2",
@@ -62,9 +62,7 @@ PLATFORM_REGIONS = {
     "ru": "europe",
     "tr1": "europe",
     "oc1": "sea",
-    "ph2": "sea",
     "sg2": "sea",
-    "th2": "sea",
     "tw2": "sea",
     "vn2": "sea",
 }

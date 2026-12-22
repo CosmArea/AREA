@@ -27,7 +27,7 @@ the list is refused before any request is sent.
 
 | Kind | Host | Used by | Values |
 | --- | --- | --- | --- |
-| Platform | `https://<platform>.api.riotgames.com` | SUMMONER-V4, SPECTATOR-V5, LEAGUE-V4… | `br1`, `eun1`, `euw1`, `jp1`, `kr`, `la1`, `la2`, `me1`, `na1`, `oc1`, `ph2`, `ru`, `sg2`, `th2`, `tr1`, `tw2`, `vn2` |
+| Platform | `https://<platform>.api.riotgames.com` | SUMMONER-V4, SPECTATOR-V5, LEAGUE-V4… | `br1`, `eun1`, `euw1`, `jp1`, `kr`, `la1`, `la2`, `me1`, `na1`, `oc1`, `ru`, `sg2`, `tr1`, `tw2`, `vn2` |
 | Region | `https://<region>.api.riotgames.com` | ACCOUNT-V1, MATCH-V5 | `americas`, `asia`, `europe`, `sea` |
 
 The region of a platform, for the endpoints that route by region:
@@ -37,7 +37,7 @@ The region of a platform, for the endpoints that route by region:
 | `americas` | `br1`, `la1`, `la2`, `na1` |
 | `asia` | `jp1`, `kr` |
 | `europe` | `eun1`, `euw1`, `me1`, `ru`, `tr1` |
-| `sea` | `oc1`, `ph2`, `sg2`, `th2`, `tw2`, `vn2` |
+| `sea` | `oc1`, `sg2`, `tw2`, `vn2` |
 
 These lists are public constants of the client module (`PLATFORMS`, `REGIONS`,
 `PLATFORM_REGIONS`), so the clients can offer them as pre-filled choices instead of a free text

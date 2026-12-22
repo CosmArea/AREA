@@ -30,7 +30,7 @@ def test_regional_routing(riot: FakeRiot) -> None:
     assert request.url.path == ACCOUNT_PATH
 
 
-@pytest.mark.parametrize("platform", ["euw", "EUW1", "europe", "evil.com", ""])
+@pytest.mark.parametrize("platform", ["euw", "EUW1", "europe", "evil.com", "ph2", "th2", ""])
 def test_an_unknown_platform_is_refused_without_a_request(riot: FakeRiot, platform: str) -> None:
     with pytest.raises(api.RiotError, match="unknown Riot platform"):
         riot.client().get_platform(platform, PATH)
