@@ -51,6 +51,17 @@ These lists are public constants of the client module (`PLATFORMS`, `REGIONS`,
 `PLATFORM_REGIONS`), so the clients can offer them as pre-filled choices instead of a free text
 field, and the action configs can declare them as a `Literal`.
 
+## Riot ID resolution
+
+A LoL action names a player by **Riot ID** (`Name#TAG`) and **platform**. When the workflow is
+**saved**, the server resolves the Riot ID to a stable **puuid** through ACCOUNT-V1 and stores it
+in the node config, so polls never resolve it again. An unknown Riot ID or platform is refused at
+save time with a clear error. The lookup uses one fixed region (`europe`): ACCOUNT-V1 returns the
+same account data on `americas`, `asia` and `europe`, and refuses `sea`.
+
+This relies on the engine's `resolve_config` hook: an action may transform its config at save
+time. Actions that do not override it store their definition exactly as submitted.
+
 ## Rate limits
 
 A development key allows **20 requests per second** and **100 requests per 2 minutes**. When a

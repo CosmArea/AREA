@@ -91,6 +91,10 @@ class RiotRateLimited(RiotError):  # noqa: N818
     """429: the rate limit is reached. No request is sent before the retry deadline."""
 
 
+class RiotNotFound(RiotError):  # noqa: N818
+    """404: the Riot ID, puuid or match does not exist."""
+
+
 class RiotClient:
     """Calls the Riot API with one key, on the platform or the regional routing hosts."""
 
@@ -166,6 +170,8 @@ class RiotClient:
                 "Riot refused the API key: it is invalid or expired"
                 " (development keys last 24 hours)"
             )
+        if response.status_code == 404:
+            raise RiotNotFound("Riot did not find this")
         if response.status_code != 200:
             raise RiotError(f"Riot answered {response.status_code}")
         try:
