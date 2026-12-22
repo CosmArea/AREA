@@ -48,7 +48,9 @@ PLATFORMS = frozenset(
 REGIONS = frozenset({"americas", "asia", "europe", "sea"})
 
 # The regional routing value of each platform, for the endpoints that route by region
-# (ACCOUNT-V1, MATCH-V5). Public, so a client can derive the region of a chosen platform.
+# (MATCH-V5). Public, so a client can derive the region of a chosen platform.
+# ACCOUNT-V1 is the exception: it refuses "sea" (verified: 403) and returns the same data
+# on "americas", "asia" and "europe", so a Riot ID lookup can use any of those three.
 PLATFORM_REGIONS = {
     "br1": "americas",
     "la1": "americas",
