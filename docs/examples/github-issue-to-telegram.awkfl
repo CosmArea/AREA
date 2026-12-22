@@ -30,10 +30,7 @@
             "id": "send_bug",
             "next": "end_bug",
             "type": "reaction",
-            "reaction-type": "telegram.send_message",
-            "config": {
-                "chat_id": 123456789
-            }
+            "reaction-type": "telegram.send_message"
         },
         {
             "id": "end_bug",
@@ -50,10 +47,7 @@
             "id": "send_issue",
             "next": "end_issue",
             "type": "reaction",
-            "reaction-type": "telegram.send_message",
-            "config": {
-                "chat_id": 123456789
-            }
+            "reaction-type": "telegram.send_message"
         },
         {
             "id": "end_issue",

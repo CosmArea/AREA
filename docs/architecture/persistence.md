@@ -65,6 +65,8 @@ erDiagram
   `SELECT` before the `INSERT` would let two simultaneous requests both pass.
 - **No secret stored in clear by the server itself:** passwords are Argon2 hashes, and the confirmation
   token is stored as a SHA-256 hash (a leaked database row cannot confirm an account).
+- **Telegram:** the connected chat is a row of `subscriptions`, with the chat id as its access token.
+  `telegram_link_tokens` holds the hash of the link a user is opening, at most one per user.
 - **Cascading deletes** from `users`: deleting an account removes its subscriptions, workflows and runs.
   This is the base for account deletion (SEC-GDPR, [#16](https://github.com/CosmArea/AREA/issues/16)).
 - **JSONB** for parameters and run payloads: their shape depends on the service, and the server

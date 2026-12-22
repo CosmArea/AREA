@@ -37,7 +37,7 @@ Press Run in the app to send a message on Telegram:
     {
       "id": "send", "type": "reaction", "next": "end",
       "reaction-type": "telegram.send_message",
-      "config": {"chat_id": 123456789, "text": "Run from my phone"}
+      "config": {"text": "Run from my phone"}
     },
     {"id": "end", "type": "control", "control": "end"}
   ]
