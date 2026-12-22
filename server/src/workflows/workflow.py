@@ -8,6 +8,7 @@
 import asyncio
 import json
 from collections.abc import Mapping
+from copy import deepcopy
 from typing import Any, Self, TextIO
 
 from .errors import *
@@ -19,7 +20,7 @@ from .references import *
 from .registered import *
 from .validation import *
 
-__all__ = ["Workflow"]
+__all__ = ["Workflow", "resolve_for_save"]
 
 
 class Workflow:
@@ -226,3 +227,22 @@ class Workflow:
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}()"
+
+
+async def resolve_for_save(workflow: Workflow, definition: dict[str, Any]) -> dict[str, Any]:
+    """Returns the definition to store, with the trigger's config resolved at save time.
+
+    Calls the event's resolve_config hook in a thread (it may do network I/O, like
+    poll_start_async). Returns the very same definition object when the event keeps its
+    config, so services that do not resolve anything store their definition exactly as
+    submitted. Only a trigger whose config actually changes gets a patched copy.
+    """
+    start = workflow.start_node
+    resolved = await asyncio.to_thread(workflow.event.resolve_config, start.config)
+    if resolved == start.config:
+        return definition
+    patched = deepcopy(definition)
+    for node in patched.get("nodes", []):
+        if node.get("id") == start.id:
+            node["config"] = resolved
+    return patched

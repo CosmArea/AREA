@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from src.api.deps import CurrentUser, Session
 from src.api.schemas import error
-from src.workflows import ParseError, Workflow
+from src.workflows import ParseError, Workflow, WorkflowValidationError, resolve_for_save
 
 router = APIRouter(prefix="/workflows", tags=["workflows"])
 
@@ -38,12 +38,20 @@ class WorkflowOut(WorkflowSummary):
     definition: dict[str, Any]
 
 
-def check(definition: dict[str, Any]) -> None:
+def load(definition: dict[str, Any]) -> Workflow:
     """Loads the definition in the engine, which refuses any invalid workflow."""
     try:
-        Workflow.from_data(definition)
+        return Workflow.from_data(definition)
     except ParseError as err:
         raise HTTPException(400, f"Invalid workflow: {err.base}") from None
+
+
+async def resolve(workflow: Workflow, definition: dict[str, Any]) -> dict[str, Any]:
+    """Resolves the trigger's config at save time; refuses the save on a resolution error."""
+    try:
+        return await resolve_for_save(workflow, definition)
+    except WorkflowValidationError as err:
+        raise HTTPException(400, f"Invalid workflow: {err}") from None
 
 
 def with_definition(sql: str) -> Any:
@@ -52,14 +60,15 @@ def with_definition(sql: str) -> Any:
 
 @router.post("", status_code=201, responses=UNAUTHORIZED | INVALID)
 async def create_workflow(body: WorkflowIn, user: CurrentUser, session: Session) -> WorkflowOut:
-    check(body.definition)
+    workflow = load(body.definition)
+    definition = await resolve(workflow, body.definition)
     result = await session.execute(
         with_definition(
             "INSERT INTO workflows (user_id, name, enabled, definition) "
             "VALUES (:user, :name, :enabled, :definition) "
             "RETURNING id, name, enabled, created_at, updated_at, definition"
         ),
-        {"user": user, **body.model_dump()},
+        {"user": user, **body.model_dump(), "definition": definition},
     )
     await session.commit()
     return WorkflowOut.model_validate(result.one()._asdict())
@@ -95,14 +104,15 @@ async def get_workflow(workflow_id: uuid.UUID, user: CurrentUser, session: Sessi
 async def replace_workflow(
     workflow_id: uuid.UUID, body: WorkflowIn, user: CurrentUser, session: Session
 ) -> WorkflowOut:
-    check(body.definition)
+    workflow = load(body.definition)
+    definition = await resolve(workflow, body.definition)
     result = await session.execute(
         with_definition(
             "UPDATE workflows SET name = :name, enabled = :enabled, definition = :definition, "
             "updated_at = now() WHERE id = :id AND user_id = :user "
             "RETURNING id, name, enabled, created_at, updated_at, definition"
         ),
-        {"id": workflow_id, "user": user, **body.model_dump()},
+        {"id": workflow_id, "user": user, **body.model_dump(), "definition": definition},
     )
     row = result.first()
     if row is None:
