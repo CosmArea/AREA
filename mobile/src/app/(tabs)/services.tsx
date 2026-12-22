@@ -82,6 +82,11 @@ export default function Services() {
                       {t('services.connected')}
                     </Chip>
                   )}
+                  {state?.needs_reconnect && (
+                    <Chip compact icon="alert" textStyle={{ color: theme.area.failed }}>
+                      {t('services.needsReconnect')}
+                    </Chip>
+                  )}
                 </View>
                 <View style={styles.body}>
                   <Text>{service.description}</Text>
@@ -111,14 +116,27 @@ export default function Services() {
                         {t('services.disconnect')}
                       </Button>
                     ) : (
-                      <Button
-                        mode="contained"
-                        icon="open-in-new"
-                        onPress={() => void connect(service)}
-                        style={styles.start}
-                      >
-                        {t('services.connect', { name: service.name })}
-                      </Button>
+                      <>
+                        <Button
+                          mode="contained"
+                          icon="open-in-new"
+                          onPress={() => void connect(service)}
+                          style={styles.start}
+                        >
+                          {t(state?.needs_reconnect ? 'services.reconnect' : 'services.connect', {
+                            name: service.name,
+                          })}
+                        </Button>
+                        {state?.needs_reconnect && (
+                          <Button
+                            mode="outlined"
+                            onPress={() => setLeaving(service)}
+                            style={styles.start}
+                          >
+                            {t('services.disconnect')}
+                          </Button>
+                        )}
+                      </>
                     ))}
                 </View>
               </View>

@@ -9,7 +9,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from src.db.session import SessionLocal
 from src.oauth import credentials
+from src.oauth import store as connections
 from src.workflows import ParseError, Workflow, current
 
 from . import dedup, store
@@ -30,6 +32,22 @@ def log_late_error(execution: asyncio.Task[Any]) -> None:
     """The run is already recorded as timed out: its late error only goes to the logs."""
     if not execution.cancelled() and (error := execution.exception()) is not None:
         log.warning("a run failed after its timeout: %r", error)
+
+
+async def forget_refused_token(owner: uuid.UUID, error: BaseException) -> None:
+    """
+    When a service refused the owner's token, asks the owner to connect again. Called where the
+    owner's tokens are still set: it reads which token was used.
+    """
+    if not isinstance(error, credentials.TokenRefusedError):
+        return
+    try:
+        used = credentials.token(error.service, error.service)
+        async with SessionLocal() as session:
+            if await connections.forget_refused(session, owner, error.service, used):
+                log.warning("%s refused the token of user %s: to reconnect", error.service, owner)
+    except Exception:
+        log.exception("could not mark %s of user %s as to reconnect", error.service, owner)
 
 
 class Runner:
@@ -78,18 +96,21 @@ class Runner:
                 credentials.owner_tokens(tokens.get(loaded.owner, {})),
                 current.polling(workflow_id),
             ):
-                await self.poll_and_start(workflow_id, loaded.workflow)
+                await self.poll_and_start(workflow_id, loaded.owner, loaded.workflow)
 
-    async def poll_and_start(self, workflow_id: uuid.UUID, workflow: Workflow) -> None:
+    async def poll_and_start(
+        self, workflow_id: uuid.UUID, owner: uuid.UUID, workflow: Workflow
+    ) -> None:
         try:
             due = await workflow.poll_start_async()
-        except Exception:
+        except Exception as err:
             log.exception("polling workflow %s failed", workflow_id)
+            await forget_refused_token(owner, err)
             return
         if due is None or not await self.first_time(workflow_id, workflow):
             return
         # The task copies the current context, the owner's tokens included.
-        task = asyncio.create_task(self.run(workflow_id, workflow))
+        task = asyncio.create_task(self.run(workflow_id, owner, workflow))
         self.running[workflow_id] = task
         task.add_done_callback(self.forget(workflow_id))
 
@@ -117,7 +138,7 @@ class Runner:
 
         return done
 
-    async def run(self, workflow_id: uuid.UUID, workflow: Workflow) -> None:
+    async def run(self, workflow_id: uuid.UUID, owner: uuid.UUID, workflow: Workflow) -> None:
         """Runs a workflow once and records the run, whatever happens."""
         try:
             run_id = await store.start_run(workflow_id)
@@ -131,6 +152,8 @@ class Runner:
             # A thread cannot be killed: after a timeout, the workflow stays in `running` until
             # its thread returns, so a second run never overlaps the first.
             await asyncio.wait({execution})
+        if not execution.cancelled() and (error := execution.exception()) is not None:
+            await forget_refused_token(owner, error)
 
     async def record(
         self, run_id: uuid.UUID, workflow_id: uuid.UUID, execution: asyncio.Task[Any]

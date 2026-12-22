@@ -15,7 +15,7 @@ from sqlalchemy import text
 from src import security
 from src.db import session
 from src.db.migrate import apply_migrations
-from src.oauth import tokens
+from src.oauth import store, tokens
 
 pytestmark = pytest.mark.anyio
 
@@ -119,7 +119,35 @@ async def test_callback_stores_the_token_for_the_user_who_started(
     assert github[0]["code"] == ["the-code"]
     assert github[0]["client_secret"] == ["fake-client-secret"]
     listed = (await client.get("/services", headers=alice)).json()
-    assert listed == [{"slug": "github", "name": "GitHub", "available": True, "connected": True}]
+    assert listed == [
+        {
+            "slug": "github",
+            "name": "GitHub",
+            "available": True,
+            "connected": True,
+            "needs_reconnect": False,
+        }
+    ]
+
+
+async def test_a_refused_connection_is_shown_until_the_user_connects_again(
+    client: AsyncClient, github: list[Any]
+) -> None:
+    alice_id, alice = await new_user("alice@example.com")
+    callback = {"code": "c", "state": security.create_oauth_state(alice_id, "github")}
+
+    async def state() -> tuple[bool, bool]:
+        [listed] = (await client.get("/services", headers=alice)).json()
+        return listed["connected"], listed["needs_reconnect"]
+
+    assert await state() == (False, False)  # never connected
+    await client.get("/services/github/callback", params=callback)
+    async with session.SessionLocal() as db:
+        assert await store.forget_refused(db, alice_id, "github", "gho_fake")
+    assert await state() == (False, True)
+
+    await client.get("/services/github/callback", params=callback)
+    assert await state() == (True, False)
 
 
 async def test_connecting_again_replaces_the_token(

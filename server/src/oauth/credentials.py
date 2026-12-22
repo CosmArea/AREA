@@ -10,13 +10,24 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from types import MappingProxyType
 
-__all__ = ["NotConnectedError", "owner_tokens", "token"]
+__all__ = ["NotConnectedError", "TokenRefusedError", "owner_tokens", "token"]
 
 _tokens: ContextVar[Mapping[str, str]] = ContextVar("service_tokens", default=MappingProxyType({}))
 
 
 class NotConnectedError(RuntimeError):
     """The owner of the workflow did not connect the service it uses."""
+
+
+class TokenRefusedError(RuntimeError):
+    """
+    The service refused the owner's token (a 401: access revoked). The runner then marks the
+    connection as to be made again. The message never holds the token.
+    """
+
+    def __init__(self, service: str, message: str) -> None:
+        super().__init__(message)
+        self.service = service
 
 
 def token(service: str, name: str) -> str:
