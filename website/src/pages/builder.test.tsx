@@ -59,7 +59,11 @@ const menuItem = (name: string) => screen.findByRole('menuitem', { name, hidden:
 
 const base = {
   'GET /about.json': { body: about },
-  'GET /services': { body: [{ slug: 'github', name: 'GitHub', available: true, connected: true }] },
+  'GET /services': {
+    body: [
+      { slug: 'github', name: 'GitHub', available: true, connected: true, needs_reconnect: false },
+    ],
+  },
   'GET /workflows': { body: [] },
   'GET /runs': { body: { runs: [], last_24h: { success: 0, failed: 0 } } },
 };

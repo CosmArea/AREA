@@ -106,6 +106,8 @@ export interface Connection {
   name: string;
   available: boolean;
   connected: boolean;
+  /** The service refused the access it gave (revoked, expired): connect again. */
+  needs_reconnect: boolean;
 }
 
 export interface NodeType {
