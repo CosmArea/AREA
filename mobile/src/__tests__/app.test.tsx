@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { PaperProvider, Text } from 'react-native-paper';
 
 import LoginScreen from '@/app/login';
+import Services from '@/app/(tabs)/services';
 import Workflows from '@/app/(tabs)/workflows';
 import { normalizeServer } from '@/lib/api';
 import { route } from '@/lib/catalog';
@@ -205,5 +206,31 @@ describe('workflows', () => {
         ([url, init]) => init?.method === 'POST' && url.endsWith('/mobile/workflows/w1/press'),
       ),
     ).toBe(true);
+  });
+});
+
+describe('services', () => {
+  it('asks to connect again when the service refused the access', async () => {
+    const github = {
+      slug: 'github',
+      name: 'GitHub',
+      color: '#24292F',
+      icon: 'github',
+      description: 'Issues and repositories',
+      oauth: true,
+      actions: [],
+      reactions: [],
+    };
+    const state = { slug: 'github', name: 'GitHub', available: true, connected: false };
+    fakeServer({
+      'GET /about.json': { body: { version: 1, services: [github] } },
+      'GET /services': { body: [{ ...state, needs_reconnect: true }] },
+    });
+    await render(wrap(<Services />));
+
+    expect(await screen.findByText('Reconnect needed')).toBeOnTheScreen();
+    expect(screen.getByText('Reconnect GitHub')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeOnTheScreen();
+    expect(screen.queryByText('Connected')).toBeNull();
   });
 });
