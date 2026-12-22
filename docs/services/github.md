@@ -30,7 +30,7 @@ which GitHub calls in the user's browser.
 
 | Call | Result |
 | --- | --- |
-| `GET /services` | Each OAuth2 service: `available` on this server, `connected` for this user |
+| `GET /services` | Each OAuth2 service: `available` on this server, `connected` for this user, or `needs_reconnect` |
 | `GET /services/github/connect` | `authorize_url`: open it in a browser and authorize AREA |
 | `GET /services/github/callback` | Called by GitHub: stores the token, answers "GitHub is connected" |
 | `DELETE /services/github` | Forgets the token (revoke AREA in the GitHub settings too) |
@@ -41,7 +41,9 @@ issue, an expired one, or one issued for another service is refused before the c
 GitHub. Connecting again replaces the stored token.
 
 AREA asks for the `public_repo` scope: read and write the user's public repositories, issues
-included. An OAuth App token does not expire, so there is nothing to refresh.
+included. An OAuth App token does not expire, so there is nothing to refresh. If the user revokes AREA on
+GitHub, the next call is refused (401) and the service shows as to be reconnected: see
+[OAuth2 tokens](../architecture/oauth-tokens.md).
 
 ## Action: Issue opened
 

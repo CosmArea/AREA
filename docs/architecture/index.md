@@ -10,6 +10,7 @@ travel through the system, and what is built today versus planned. Each part has
 - [Persistence model](persistence.md): tables, keys and what each one stores.
 - [Workflow execution](workflow-execution.md): the engine, triggers, data between nodes, failure semantics.
 - [Authentication](authentication.md): local accounts, tokens, and the external login to come.
+- [OAuth2 tokens](oauth-tokens.md): connecting a service, refreshing its tokens, reconnecting.
 
 The technology choices behind it are in the three selection pages (front-end, back-end, persistence).
 
@@ -107,5 +108,7 @@ No client needs to be open: the runner works inside the server process. Clients 
 | Workflow API: save, list, read, replace, delete | Merged ([#121](https://github.com/CosmArea/AREA/pull/121)) |
 | Runner and run history | Merged ([#122](https://github.com/CosmArea/AREA/pull/122)) |
 | Service discovery (`GET /about.json`) and recent runs (`GET /runs`) | In review |
-| OAuth2 subscriptions, event deduplication | Planned for the MVP |
+| Event deduplication | Merged ([#133](https://github.com/CosmArea/AREA/pull/133)) |
+| OAuth2 subscriptions: GitHub connection | Merged ([#131](https://github.com/CosmArea/AREA/pull/131)) |
+| OAuth2 subscriptions: tokens refreshed, reconnection | In review |
 | Web and mobile clients beyond the templates | Planned for the MVP |
