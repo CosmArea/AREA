@@ -30,6 +30,10 @@ the list is refused before any request is sent.
 | Platform | `https://<platform>.api.riotgames.com` | SUMMONER-V4, SPECTATOR-V5, LEAGUE-V4… | `br1`, `eun1`, `euw1`, `jp1`, `kr`, `la1`, `la2`, `me1`, `na1`, `oc1`, `ru`, `sg2`, `tr1`, `tw2`, `vn2` |
 | Region | `https://<region>.api.riotgames.com` | MATCH-V5 | `americas`, `asia`, `europe`, `sea` |
 
+A **platform** is one game server (`jp1` and `kr` are different servers, with different
+players); a **region** groups several platforms behind one host, so both are reached through
+`asia` for the endpoints that route by region.
+
 ACCOUNT-V1 (the Riot ID lookup) also routes by region, but it refuses `sea` (answered 403 in
 tests) and returns the same account data on `americas`, `asia` and `europe`: a lookup can use
 any of those three, whatever the player's platform.
