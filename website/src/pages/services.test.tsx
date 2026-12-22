@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeServer, renderApp } from '../test/render';
 
 const github = {
@@ -36,4 +37,21 @@ describe('services', () => {
       expect(screen.queryAllByText('Reconnect needed')).toHaveLength(state.needs_reconnect ? 1 : 0);
     },
   );
+
+  it('opens the link to the Telegram bot in a new tab', async () => {
+    const tab = { opener: window, location: { href: '' }, close: vi.fn() };
+    vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    const link = 'https://t.me/AreaBot?start=token';
+    const telegram = { slug: 'telegram', name: 'Telegram' };
+    const state = { available: true, connected: false, needs_reconnect: false };
+    fakeServer({
+      'GET /about.json': { body: { version: 1, services: [{ ...github, ...telegram }] } },
+      'GET /services': { body: [{ ...telegram, ...state }] },
+      'GET /services/telegram/connect': { body: { authorize_url: link } },
+    });
+    renderApp('/services');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Connect Telegram' }));
+    await waitFor(() => expect(tab.location.href).toBe(link));
+  });
 });
