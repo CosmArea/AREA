@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 
 from src import services
+from src.oauth import credentials
 from src.services import telegram
 from src.services.telegram import reaction
 from src.services.telegram.broker import broker
@@ -21,7 +22,7 @@ ECHO = {
             "type": "control",
             "control": "start",
             "event-type": telegram.EVENT_TYPE,
-            "config": {"chat_id": 7, "filter": "/echo"},
+            "config": {"filter": "/echo"},
             "next": "reply",
         },
         {
@@ -34,7 +35,6 @@ ECHO = {
             "id": "send",
             "type": "reaction",
             "reaction-type": telegram.REACTION_TYPE,
-            "config": {"chat_id": 7},
             "next": "end",
         },
         {"id": "end", "type": "control", "control": "end"},
@@ -71,12 +71,13 @@ def test_an_echo_workflow_replies_through_the_engine(monkeypatch: pytest.MonkeyP
     api = FakeBotApi(lambda method, params: ok({"message_id": 42}))
     monkeypatch.setattr(reaction, "shared_client", api.client)
 
-    workflow = Workflow.from_data(ECHO)
-    assert workflow.poll_start() is None
+    with credentials.owner_tokens({"telegram": "7"}):
+        workflow = Workflow.from_data(ECHO)
+        assert workflow.poll_start() is None
 
-    broker.publish(message(1, 7, "just chatting")["message"])
-    broker.publish(message(2, 7, "/echo hi")["message"])
-    assert workflow.poll_start() is workflow
+        broker.publish(message(1, 7, "just chatting")["message"])
+        broker.publish(message(2, 7, "/echo hi")["message"])
+        assert workflow.poll_start() is workflow
 
-    assert workflow.execute() == {"message_id": 42}
+        assert workflow.execute() == {"message_id": 42}
     assert api.calls == [("sendMessage", {"chat_id": 7, "text": "You said: /echo hi"})]

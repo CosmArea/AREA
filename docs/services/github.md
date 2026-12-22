@@ -88,7 +88,7 @@ recorded as failed.
 ## Example: the MVP demo
 
 A Telegram message for each new issue of a repository, with a different text for bugs. Set your
-repository and your Telegram `chat_id` (see [Telegram](telegram.md)):
+repository, and connect GitHub and [Telegram](telegram.md) on the Services page:
 
 ```awkfl
 --8<-- "examples/github-issue-to-telegram.awkfl"

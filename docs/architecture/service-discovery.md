@@ -16,7 +16,7 @@ Nothing is written twice. The answer is read, at each call, from:
 | Name and description of a type | `name` and `description` on its class |
 | Config form | JSON Schema of the type's `config_type()` |
 | Keys the next node can read | `published_keys()` of the type |
-| `oauth` | The slug is an OAuth2 provider (`server/src/oauth/providers.py`) |
+| `oauth` | The slug is an OAuth2 provider (`server/src/oauth/providers.py`), or Telegram, connected with a link to its bot |
 
 So a new service appears in both clients once its package is in `PACKAGES` with an `INFO`, and its
 types are registered with a name and a description. `server/tests/test_about.py` fails otherwise.

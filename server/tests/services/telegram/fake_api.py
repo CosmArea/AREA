@@ -41,13 +41,16 @@ def error(code: int, description: str, **extra: Any) -> tuple[int, dict[str, Any
     return code, {"ok": False, "error_code": code, "description": description, **extra}
 
 
-def message(update_id: int, chat_id: int, text: str) -> dict[str, Any]:
+def message(
+    update_id: int, chat_id: int, text: str, chat_type: str = "private", language: str = "en"
+) -> dict[str, Any]:
     return {
         "update_id": update_id,
         "message": {
             "message_id": update_id * 10,
             "date": 1_765_700_000 + update_id,
-            "chat": {"id": chat_id, "type": "private"},
+            "from": {"id": chat_id, "language_code": language},
+            "chat": {"id": chat_id, "type": chat_type},
             "text": text,
         },
     }

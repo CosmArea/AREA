@@ -126,7 +126,14 @@ async def test_callback_stores_the_token_for_the_user_who_started(
             "available": True,
             "connected": True,
             "needs_reconnect": False,
-        }
+        },
+        {
+            "slug": "telegram",
+            "name": "Telegram",
+            "available": False,  # no bot token on this server
+            "connected": False,
+            "needs_reconnect": False,
+        },
     ]
 
 
@@ -137,7 +144,7 @@ async def test_a_refused_connection_is_shown_until_the_user_connects_again(
     callback = {"code": "c", "state": security.create_oauth_state(alice_id, "github")}
 
     async def state() -> tuple[bool, bool]:
-        [listed] = (await client.get("/services", headers=alice)).json()
+        listed = (await client.get("/services", headers=alice)).json()[0]
         return listed["connected"], listed["needs_reconnect"]
 
     assert await state() == (False, False)  # never connected

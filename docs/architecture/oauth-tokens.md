@@ -44,6 +44,10 @@ stateDiagram-v2
 | Connected | With an `access_token` | `connected: true`, `needs_reconnect: false` |
 | To reconnect | With its tokens emptied | `connected: false`, `needs_reconnect: true` |
 
+Telegram has no OAuth2: its `access_token` is the id of the chat the user connected (see
+[Telegram](../services/telegram.md#connect-a-chat)). It has the same states, never expires, and has to be
+reconnected when the user blocks the bot.
+
 The runner reads the tokens from the database at every tick and hands each workflow those of its owner
 only, so a refreshed token is used at the next tick. A workflow whose service has to be reconnected
 fails until the user does it.

@@ -1,8 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Chip, Dialog, Portal, Snackbar, Text } from 'react-native-paper';
 
 import { errorText, Failed, Label, Loading, ServiceMark } from '@/components/ui';
@@ -18,7 +18,17 @@ export default function Services() {
   const connections = useApi<Connection[]>('/services');
   const [leaving, setLeaving] = useState<Service | undefined>();
   const [problem, setProblem] = useState<string | undefined>();
-  useFocusEffect(connections.reload);
+  const reloadConnections = connections.reload;
+  useFocusEffect(reloadConnections);
+
+  // Telegram opens as another app: refresh when the user comes back to this one.
+  useEffect(() => {
+    const listener = AppState.addEventListener(
+      'change',
+      (state) => state === 'active' && reloadConnections(),
+    );
+    return () => listener.remove();
+  }, [reloadConnections]);
 
   // The provider's page opens in the phone's browser; the list refreshes once it closes.
   const connect = async (service: Service) => {
@@ -26,7 +36,9 @@ export default function Services() {
       const { authorize_url } = await api<{ authorize_url: string }>(
         `/services/${service.slug}/connect`,
       );
-      await WebBrowser.openBrowserAsync(authorize_url);
+      // The in-app browser would show Telegram's web page instead of opening its app.
+      if (authorize_url.startsWith('https://t.me/')) await Linking.openURL(authorize_url);
+      else await WebBrowser.openBrowserAsync(authorize_url);
     } catch (caught) {
       setProblem(errorText(caught, t));
     }

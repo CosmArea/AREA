@@ -225,7 +225,6 @@
     "include_pull_requests": "Inclure les pull requests",
     "title": "Titre",
     "body": "Description",
-    "chat_id": "ID du chat",
     "text": "Texte fixe",
     "filter": "Seulement les messages contenant",
     "latitude": "Latitude",
