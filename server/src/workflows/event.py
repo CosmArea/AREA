@@ -80,16 +80,21 @@ class WorkflowEvent[T: BaseModel | dict[str, Any] = dict[str, Any]](ABC):
         """
         return
 
-    def resolve_config(self, config: dict[str, Any]) -> dict[str, Any]:
+    def resolve_config(
+        self, config: dict[str, Any], stored: dict[str, Any] | None
+    ) -> dict[str, Any]:
         """
-        Called at save time with the trigger's submitted config, and returns the
-        config to store in the definition. The default keeps it unchanged, so services
-        that do not override this store their definition exactly as submitted.
+        Called at save time with the trigger's submitted config and, on a replace, the
+        config currently stored (None on a create). Returns the config to store in the
+        definition. The default keeps the submitted one unchanged, so services that do
+        not override this store their definition exactly as submitted.
 
         Services that resolve something when the workflow is saved (a Riot ID to a
-        puuid) override this and may raise WorkflowValidationError to refuse the save
-        with a clear message. It may do network I/O: the save path runs it in a thread,
-        like poll_start_async. It is only called on save, never when the workflow runs.
+        puuid) override this: they compare with `stored` to avoid resolving again when
+        nothing changed (a toggle or a rename must not need the third-party API), and
+        may raise WorkflowValidationError to refuse the save with a clear message. It
+        may do network I/O: the save path runs it in a thread, like poll_start_async.
+        It is only called on save, never when the workflow runs.
         """
         return config
 

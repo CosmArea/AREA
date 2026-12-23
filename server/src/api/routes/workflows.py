@@ -46,10 +46,12 @@ def load(definition: dict[str, Any]) -> Workflow:
         raise HTTPException(400, f"Invalid workflow: {err.base}") from None
 
 
-async def resolve(workflow: Workflow, definition: dict[str, Any]) -> dict[str, Any]:
+async def resolve(
+    workflow: Workflow, definition: dict[str, Any], stored_definition: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Resolves the trigger's config at save time; refuses the save on a resolution error."""
     try:
-        return await resolve_for_save(workflow, definition)
+        return await resolve_for_save(workflow, definition, stored_definition)
     except WorkflowValidationError as err:
         raise HTTPException(400, f"Invalid workflow: {err}") from None
 
@@ -104,8 +106,18 @@ async def get_workflow(workflow_id: uuid.UUID, user: CurrentUser, session: Sessi
 async def replace_workflow(
     workflow_id: uuid.UUID, body: WorkflowIn, user: CurrentUser, session: Session
 ) -> WorkflowOut:
+    # Read the stored definition first: the trigger is only resolved again when it changed,
+    # so toggling or renaming a workflow never needs the third-party API to answer.
+    existing = await session.execute(
+        text("SELECT definition FROM workflows WHERE id = :id AND user_id = :user"),
+        {"id": workflow_id, "user": user},
+    )
+    row = existing.first()
+    if row is None:
+        raise HTTPException(404, "Workflow not found")
+    stored_definition = row._asdict()["definition"]
     workflow = load(body.definition)
-    definition = await resolve(workflow, body.definition)
+    definition = await resolve(workflow, body.definition, stored_definition)
     result = await session.execute(
         with_definition(
             "UPDATE workflows SET name = :name, enabled = :enabled, definition = :definition, "
