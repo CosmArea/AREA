@@ -20,6 +20,36 @@
   "navigation": {
     "workflows": "Workflows",
     "connections": "Connections",
-    "profil": "Profile"
+    "account": "Account"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Enter your email adress and password to continue.",
+    "email": "Email adress",
+    "password": "Password",
+    "submit": "Continue",
+    "noAccount": "New to AREA?",
+    "register": "Create an account",
+    "errors": {
+      "wrongCredentials": "Email adress or password incorrect",
+      "notConfirmed": "Your account hasn't been confirmed yet",
+      "invalid": "Invalid email or password (8 caracters minimum)",
+      "unknown": "Cannot reach the server, try again later"
+    }
+  },
+  "register": {
+    "title": "Register",
+    "subtitle": "Enter an email adress and a password to continue.",
+    "email": "Email adress",
+    "password": "Password",
+    "confirmPassword": "Confirm your password",
+    "submit": "Continue",
+    "hasAccount": "You already have an AREA account?",
+    "signIn": "Sign in",
+    "errors": {
+      "missingEmail": "Please enter an email adress",
+      "missingPassword": "Please enter a password",
+      "wrongPassword": "Passwords don't match"
+    }
   }
 }

@@ -20,7 +20,36 @@
   "navigation": {
     "workflows": "Workflows",
     "connections": "Connexions",
-    "profil": "Profil"
+    "account": "Compte"
+  },
+  "login": {
+    "title": "Se connecter",
+    "subtitle": "Entrez votre adresse e-mail et votre mot de passe pour continuer.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Continuer",
+    "noAccount": "Pas de compte AREA?",
+    "register": "Créer un compte",
+    "errors": {
+      "wrongCredentials": "Email ou mot de passe incorrect",
+      "notConfirmed": "Ton compte n'est pas encore confirmé",
+      "invalid": "Email invalide ou mot de passe trop court (8 caractères minimum)",
+      "unknown": "Impossible de contacter le serveur, réessayez plus tard"
+    }
+  },
+  "register": {
+    "title": "Créer un compte",
+    "subtitle": "Renseignez une adresse e-mail et un mot de passe pour continuer.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "submit": "Continuer",
+    "hasAccount": "Vous possédez déjà un compte AREA?",
+    "signIn": "Se connecter",
+    "errors": {
+      "missingEmail": "Veuillez renseigner une adresse e-mail",
+      "missingPassword": "Veuillez renseigner un mot de passe",
+      "wrongPassword": "Les mots de passe ne correspondent pas"
+    }
   }
-
 }

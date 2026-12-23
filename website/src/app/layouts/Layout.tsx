@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router';
 import { LanguageSwitcher } from '../../shared/ui/LanguageSwitcher';
-import { Workflow, Plug } from 'lucide-react';
+import { Workflow, Plug, User} from 'lucide-react';
 
 
 export function Layout() {
@@ -23,17 +23,22 @@ export function Layout() {
           </p>
 
           <div className="primary-navigation">
-            <Link to="/">
+            <Link to="/workflows">
               <Workflow size={20} aria-hidden="true" />
               {t('navigation.workflows')}
             </Link>
-            <Link to="/">
+            <Link to="/connections">
               <Plug size={20} aria-hidden="true" />
               {t('navigation.connections')}
             </Link>
           </div>
-
           <LanguageSwitcher />
+          <div className="profile">
+            <Link to="/profile">
+              <User size={20} aria-hidden="true" />
+              {t('navigation.account')}
+            </Link>
+          </div>
         </header>
 
       <div className="app-sidebar">
