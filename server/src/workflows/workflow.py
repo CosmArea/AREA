@@ -8,6 +8,7 @@
 import asyncio
 import json
 from collections.abc import Mapping
+from copy import deepcopy
 from typing import Any, Self, TextIO
 
 from .errors import *
@@ -19,7 +20,7 @@ from .references import *
 from .registered import *
 from .validation import *
 
-__all__ = ["Workflow"]
+__all__ = ["Workflow", "resolve_for_save"]
 
 
 class Workflow:
@@ -226,3 +227,44 @@ class Workflow:
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}()"
+
+
+def _trigger(definition: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
+    """The (event-type, config) of a definition's start node, None when there is none."""
+    for node in definition.get("nodes", []):
+        if node.get("control") == "start":
+            event_type = node.get("event-type")
+            config = node.get("config")
+            if isinstance(event_type, str) and isinstance(config, dict):
+                return event_type, config
+    return None
+
+
+async def resolve_for_save(
+    workflow: Workflow,
+    definition: dict[str, Any],
+    stored_definition: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Returns the definition to store, with the trigger's config resolved at save time.
+
+    Calls the event's resolve_config hook in a thread (it may do network I/O, like
+    poll_start_async), passing the config currently stored when the trigger is the same
+    event type, so the event can avoid resolving again when nothing changed. Returns
+    the very same definition object when the event keeps its config, so services that
+    do not resolve anything store their definition exactly as submitted. Only a trigger
+    whose config actually changes gets a patched copy.
+    """
+    start = workflow.start_node
+    stored_config: dict[str, Any] | None = None
+    if stored_definition is not None:
+        stored_trigger = _trigger(stored_definition)
+        if stored_trigger is not None and stored_trigger[0] == start.event_type:
+            stored_config = stored_trigger[1]
+    resolved = await asyncio.to_thread(workflow.event.resolve_config, start.config, stored_config)
+    if resolved == start.config:
+        return definition
+    patched = deepcopy(definition)
+    for node in patched.get("nodes", []):
+        if node.get("id") == start.id:
+            node["config"] = resolved
+    return patched

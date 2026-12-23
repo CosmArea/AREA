@@ -135,7 +135,6 @@ def test_a_refused_key_has_a_clear_error(riot: FakeRiot, status: int) -> None:
 @pytest.mark.parametrize(
     ("failure", "reason"),
     [
-        (httpx.Response(404), "answered 404"),
         (httpx.Response(500), "answered 500"),
         (httpx.Response(200, text="not json"), "unexpected answer"),
         (httpx.ConnectError("down"), "did not answer: ConnectError"),
@@ -147,6 +146,12 @@ def test_failures_are_explained(
     riot.failure = failure
 
     with pytest.raises(api.RiotError, match=reason):
+        riot.client().get_platform("euw1", PATH)
+
+
+def test_a_404_is_a_not_found(riot: FakeRiot) -> None:
+    riot.failure = httpx.Response(404)
+    with pytest.raises(api.RiotNotFound, match="did not find"):
         riot.client().get_platform("euw1", PATH)
 
 

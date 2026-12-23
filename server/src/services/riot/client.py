@@ -91,6 +91,10 @@ class RiotRateLimited(RiotError):  # noqa: N818
     """429: the rate limit is reached. No request is sent before the retry deadline."""
 
 
+class RiotNotFound(RiotError):  # noqa: N818
+    """404: the Riot ID, puuid or match does not exist."""
+
+
 class RiotClient:
     """Calls the Riot API with one key, on the platform or the regional routing hosts."""
 
@@ -166,6 +170,8 @@ class RiotClient:
                 "Riot refused the API key: it is invalid or expired"
                 " (development keys last 24 hours)"
             )
+        if response.status_code == 404:
+            raise RiotNotFound("Riot did not find this")
         if response.status_code != 200:
             raise RiotError(f"Riot answered {response.status_code}")
         try:
@@ -186,3 +192,18 @@ def client_from_env() -> RiotClient | None:
     """The client for RIOT_API_KEY, or None when it is not set (the service is then off)."""
     key = os.getenv("RIOT_API_KEY", "").strip()
     return RiotClient(key) if key else None
+
+
+_shared: RiotClient | None = None
+_shared_lock = threading.Lock()
+
+
+def shared_client() -> RiotClient | None:
+    """The process-wide client, so the rate-limit cooldown is shared by every caller
+    (saves and polls) instead of being reset by each new client. None when the key is
+    not set."""
+    global _shared
+    with _shared_lock:
+        if _shared is None:
+            _shared = client_from_env()
+        return _shared
