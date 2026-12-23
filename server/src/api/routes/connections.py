@@ -18,7 +18,7 @@ from src.oauth import identity, providers, store
 from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, exchange_code
 from src.services import telegram
 from src.services.telegram.client import TelegramError
-from src.services.telegram.link import new_link
+from src.services.telegram.link import disconnect_user, new_link
 from src.services.telegram.reaction import shared_client
 
 router = APIRouter(prefix="/services", tags=["services"])
@@ -194,6 +194,10 @@ async def callback(
 )
 async def disconnect(service: str, user: CurrentUser, session: Session) -> Response:
     """Forgets this user's tokens for the service. Revoke AREA on the service's side too."""
-    if not await store.delete(session, user, service):
+    if service == telegram.INFO.slug:
+        found = await disconnect_user(session, user)
+    else:
+        found = await store.delete(session, user, service)
+    if not found:
         raise HTTPException(404, "Service not connected")
     return Response(status_code=204)
