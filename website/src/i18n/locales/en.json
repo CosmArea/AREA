@@ -3,7 +3,8 @@
     "name": "AREA",
     "skipToContent": "Skip to main content",
     "owner": "/ COSMAREA",
-    "tagline": "Build and manage workflows with <brand>AREA</brand>"
+    "tagline": "Build and manage workflows with <brand>AREA</brand>",
+    "rights": "© AREA. All rights reserved."
   },
   "language": {
     "label": "Language",
@@ -18,9 +19,12 @@
     "back": "Back to the home page"
   },
   "navigation": {
+    "title": "Workspace index",
     "workflows": "Workflows",
     "connections": "Connections",
-    "account": "Account"
+    "account": "Account",
+    "console": "Automation console",
+    "main": "Main navigation"
   },
   "login": {
     "title": "Sign in",

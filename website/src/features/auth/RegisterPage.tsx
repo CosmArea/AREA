@@ -55,7 +55,7 @@ export function RegisterPage() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
-      <p className="text-center text-2xl font-semibold"><Trans i18nKey="app.tagline" components={{ brand: <span className="text-accent text-3xl" /> }} /></p>
+      <p className="text-center text-2xl font-semibold"><Trans i18nKey="app.tagline" components={{ brand: <span className="text-accent text-3xl tracking-[0.2rem]" /> }} /></p>
 
       <form
         className="flex flex-col gap-5 rounded border border-line bg-surface p-7"

@@ -3,9 +3,9 @@
 @theme {
   --font-sans: system-ui, sans-serif;
 
-  --color-surface: #f8f9fa; /* header, cards */
-  --color-canvas: #eef0f2; /* page background */
-  --color-sidebar: #e4e8ec;
+  --color-surface: #f2f3f4; /* header, cards */
+  --color-canvas: #f2f3f4; /* page background */
+  --color-sidebar: #f2f3f4;
   --color-line: #cfd4da; /* hairline borders */
   --color-line-strong: #7a8494; /* inputs, schematic links */
   --color-dot: #c3cad3;
