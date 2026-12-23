@@ -43,20 +43,24 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <div className="language-switcher" ref={rootRef}>
+    <div className="relative" ref={rootRef}>
       <button
         ref={triggerRef}
         type="button"
-        className="language-switcher__trigger"
+        className="flex cursor-pointer items-center"
         aria-label={`${t('language.label')} : ${t(`language.${current}`)}`}
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((value) => !value)}
       >
-        <CurrentFlag className="language-switcher__flag" aria-hidden="true" />
+        <CurrentFlag className="w-6 shrink-0" aria-hidden="true" />
       </button>
 
-      <ul id={listId} className="language-switcher__list" hidden={!open}>
+      <ul
+        id={listId}
+        className="absolute top-[calc(100%+0.5rem)] right-0 z-10 min-w-56 rounded-lg border border-line bg-surface p-2 shadow-lg"
+        hidden={!open}
+      >
         {languages.map((lng) => {
           const Flag = flags[lng];
           const selected = lng === current;
@@ -65,14 +69,18 @@ export function LanguageSwitcher() {
               <button
                 type="button"
                 lang={lng}
-                className="language-switcher__option"
+                className="flex w-full cursor-pointer items-center gap-4 rounded-md px-3 py-2.5 text-start font-semibold text-ink-muted uppercase hover:bg-accent-subtle"
                 aria-current={selected ? 'true' : undefined}
                 onClick={() => choose(lng)}
               >
-                <Flag className="language-switcher__flag" aria-hidden="true" />
+                <Flag className="w-6 shrink-0" aria-hidden="true" />
                 <span>{t(`language.${lng}`)}</span>
                 {selected && (
-                  <svg className="language-switcher__check" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg
+                    className="ms-auto w-5 fill-none stroke-success stroke-3 [stroke-linecap:round] [stroke-linejoin:round]"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
                     <path d="M4 12.5l5 5L20 6.5" />
                   </svg>
                 )}

@@ -2,7 +2,8 @@
   "app": {
     "name": "AREA",
     "skipToContent": "Aller au contenu principal",
-    "owner": "/ COSMAREA"
+    "owner": "/ COSMAREA",
+    "tagline": "Créez et gérez vos workflows avec <brand>AREA</brand>"
   },
   "language": {
     "label": "Langue",
@@ -10,8 +11,7 @@
     "fr": "Français"
   },
   "home": {
-    "title": "Automatisez vos services",
-    "intro": "Connectez vos comptes et laissez AREA réagir à ce qui s'y passe."
+    "title": "Automatisez vos services"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -27,7 +27,7 @@
     "subtitle": "Entrez votre adresse e-mail et votre mot de passe pour continuer.",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "submit": "Continuer",
+    "submit": "Se connecter",
     "noAccount": "Pas de compte AREA?",
     "register": "Créer un compte",
     "errors": {
@@ -35,7 +35,10 @@
       "notConfirmed": "Ton compte n'est pas encore confirmé",
       "invalid": "Email invalide ou mot de passe trop court (8 caractères minimum)",
       "unknown": "Impossible de contacter le serveur, réessayez plus tard"
-    }
+    },
+    "emailPlaceholder": "nom@exemple.fr",
+    "passwordPlaceholder": "Entrez votre mot de passe",
+    "showPassword": "Afficher"
   },
   "register": {
     "title": "Créer un compte",
@@ -44,12 +47,19 @@
     "password": "Mot de passe",
     "confirmPassword": "Confirmer le mot de passe",
     "submit": "Continuer",
-    "hasAccount": "Vous possédez déjà un compte AREA?",
+    "hasAccount": "Vous possédez déjà un compte?",
     "signIn": "Se connecter",
     "errors": {
       "missingEmail": "Veuillez renseigner une adresse e-mail",
       "missingPassword": "Veuillez renseigner un mot de passe",
-      "wrongPassword": "Les mots de passe ne correspondent pas"
-    }
+      "wrongPassword": "Les mots de passe ne correspondent pas",
+      "emailTaken": "Cette adresse e-mail est déjà utilisée",
+      "invalid": "Email invalide ou mot de passe trop court (8 caractères minimum)",
+      "unknown": "Impossible de contacter le serveur, réessayez plus tard"
+    },
+    "emailPlaceholder": "nom@exemple.fr",
+    "passwordPlaceholder": "8 caractères minimum",
+    "confirmPasswordPlaceholder": "Retapez votre mot de passe",
+    "showPassword": "Afficher"
   }
 }

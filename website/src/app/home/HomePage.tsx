@@ -7,7 +7,6 @@ export function HomePage() {
   return (
     <>
       <h1>{t('home.title')}</h1>
-      <p>{t('home.intro')}</p>
     </>
   );
 }

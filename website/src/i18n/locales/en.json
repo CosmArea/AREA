@@ -2,7 +2,8 @@
   "app": {
     "name": "AREA",
     "skipToContent": "Skip to main content",
-    "owner": "/ COSMAREA"
+    "owner": "/ COSMAREA",
+    "tagline": "Build and manage workflows with <brand>AREA</brand>"
   },
   "language": {
     "label": "Language",
@@ -10,8 +11,7 @@
     "fr": "Français"
   },
   "home": {
-    "title": "Automate your services",
-    "intro": "Connect your accounts and let AREA react to what happens in them."
+    "title": "Automate your services"
   },
   "notFound": {
     "title": "Page not found",
@@ -24,18 +24,21 @@
   },
   "login": {
     "title": "Sign in",
-    "subtitle": "Enter your email adress and password to continue.",
-    "email": "Email adress",
+    "subtitle": "Enter your email and password to continue.",
+    "email": "Email address",
     "password": "Password",
-    "submit": "Continue",
+    "submit": "Sign in",
     "noAccount": "New to AREA?",
     "register": "Create an account",
     "errors": {
-      "wrongCredentials": "Email adress or password incorrect",
+      "wrongCredentials": "Wrong email address or password",
       "notConfirmed": "Your account hasn't been confirmed yet",
-      "invalid": "Invalid email or password (8 caracters minimum)",
+      "invalid": "Invalid email or password (8 characters minimum)",
       "unknown": "Cannot reach the server, try again later"
-    }
+    },
+    "emailPlaceholder": "name@example.com",
+    "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show"
   },
   "register": {
     "title": "Register",
@@ -44,12 +47,19 @@
     "password": "Password",
     "confirmPassword": "Confirm your password",
     "submit": "Continue",
-    "hasAccount": "You already have an AREA account?",
+    "hasAccount": "You already have an account?",
     "signIn": "Sign in",
     "errors": {
-      "missingEmail": "Please enter an email adress",
+      "missingEmail": "Please enter an email address",
       "missingPassword": "Please enter a password",
-      "wrongPassword": "Passwords don't match"
-    }
+      "wrongPassword": "Passwords don't match",
+      "emailTaken": "This email address is already used",
+      "invalid": "Invalid email or password too short (8 characters minimum)",
+      "unknown": "Cannot reach the server, try again later"
+    },
+    "emailPlaceholder": "name@example.com",
+    "passwordPlaceholder": "8 characters minimum",
+    "confirmPasswordPlaceholder": "Enter your password again",
+    "showPassword": "Show"
   }
 }

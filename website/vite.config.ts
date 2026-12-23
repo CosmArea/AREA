@@ -8,6 +8,8 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react(), tailwindcss()],
+  // VITE_API_URL comes from the repository's single .env, next to docker-compose.yml.
+  envDir: '..',
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
