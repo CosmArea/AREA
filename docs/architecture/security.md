@@ -26,8 +26,8 @@ a separate clone, with the same `.env` and an empty database.
 
 Stop every other server that uses the same bot first: Telegram accepts only one per token.
 
-The results below were observed on 23 Dec 2026 by running each version of the server against a fake
-Telegram Bot API. The automated tests named in each section check the "now" half in CI.
+The results below were observed locally on 23 Dec 2026, on each version of the server, with a simulated
+Telegram API. The automated tests named in each section check the "now" half in CI.
 
 ## Naming someone else's Telegram chat
 
