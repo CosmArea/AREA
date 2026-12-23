@@ -90,9 +90,15 @@ The tokens and the client secrets never appear in the logs, the API answers or t
 
 1. Add its `Provider` to `KNOWN` in `server/src/oauth/providers.py`, and its row to `services` in a new
    migration.
-2. Check how the provider gives a refresh token: some only do it when the authorization asks for it.
-3. In the service's client, raise an error that inherits `credentials.TokenRefusedError` on a 401 and
+2. Set `connection=OAuth2Connection("<slug>")` in the `INFO` of its package: the routes and both clients
+   then offer to connect it.
+3. Check how the provider gives a refresh token: some only do it when the authorization asks for it.
+4. In the service's client, raise an error that inherits `credentials.TokenRefusedError` on a 401 and
    only then, as `GitHubTokenError` does. The runner does the rest.
+
+A service connected in another way declares its own `ServiceConnection`
+(`server/src/oauth/connection.py`), as `server/src/services/telegram/connection.py` does. The routes in
+`server/src/api/routes/connections.py` never name a service, except to log in with GitHub.
 
 ## Known limits
 

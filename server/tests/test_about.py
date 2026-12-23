@@ -6,6 +6,8 @@ import pytest
 from httpx import AsyncClient
 from jsonschema import Draft202012Validator
 
+from src.oauth import providers
+from src.services import SERVICES
 from src.workflows.event import WORKFLOW_EVENTS
 from src.workflows.reaction import WORKFLOW_REACTIONS
 
@@ -69,3 +71,9 @@ async def test_service_colors_are_readable_behind_white_text(about: dict[str, An
     for service in about["services"]:
         assert service["icon"], service["slug"]
         assert contrast_with_white(service["color"]) >= 4.5, service["slug"]
+
+
+def test_every_connection_is_declared_by_its_own_service() -> None:
+    connections = {info.slug: info.connection for info in SERVICES if info.connection}
+    assert all(connection.slug == slug for slug, connection in connections.items())
+    assert set(providers.KNOWN) <= set(connections)

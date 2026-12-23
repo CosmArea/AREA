@@ -1,6 +1,6 @@
 """Service connections (start, callback, list, disconnect), and logging in with GitHub.
 
-GitHub is connected with OAuth2, Telegram with a link to its bot (src/services/telegram/link.py).
+Each service says how it is connected in its INFO (src/oauth/connection.py).
 """
 
 import os
@@ -15,11 +15,9 @@ from src import security
 from src.api.deps import CurrentUser, Session
 from src.api.schemas import Message, error
 from src.oauth import identity, providers, store
+from src.oauth.connection import ServiceUnavailableError
 from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, exchange_code
-from src.services import telegram
-from src.services.telegram.client import TelegramError
-from src.services.telegram.link import new_link
-from src.services.telegram.reaction import shared_client
+from src.services import SERVICES
 
 router = APIRouter(prefix="/services", tags=["services"])
 login_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -28,6 +26,10 @@ type Responses = dict[int | str, dict[str, Any]]
 
 UNAUTHORIZED: Responses = {401: error("Missing, invalid or expired token")}
 UNKNOWN: Responses = {404: error("Unknown service, or not configured on this server")}
+
+
+# The services a user connects, by slug.
+CONNECTIONS = {info.slug: info.connection for info in SERVICES if info.connection}
 
 
 class Connection(BaseModel):
@@ -56,20 +58,16 @@ async def list_connections(user: CurrentUser, session: Session) -> list[Connecti
     `needs_reconnect`: the service refused the access it gave, the user has to connect again.
     """
     connections = await store.connections(session, user)
-    services = []
-    for slug, factory in providers.KNOWN.items():
-        provider = factory()
-        services.append((slug, provider.name if provider else slug, provider is not None))
-    services.append((telegram.INFO.slug, telegram.INFO.name, shared_client() is not None))
     return [
         Connection(
-            slug=slug,
-            name=name,
-            available=available,
-            connected=connections.get(slug) is True,
-            needs_reconnect=connections.get(slug) is False,
+            slug=info.slug,
+            name=info.name,
+            available=info.connection.available(),
+            connected=connections.get(info.slug) is True,
+            needs_reconnect=connections.get(info.slug) is False,
         )
-        for slug, name, available in services
+        for info in SERVICES
+        if info.connection
     ]
 
 
@@ -79,23 +77,17 @@ async def list_connections(user: CurrentUser, session: Session) -> list[Connecti
 )
 async def connect(service: str, user: CurrentUser, session: Session) -> AuthorizeUrl:
     """
-    The page where the user authorizes AREA on the service. Open it in a browser. For Telegram, a
-    link to the bot that works once, for 10 minutes: a new link replaces the previous one.
+    The page where the user connects the service: its authorization page, or a link to its bot that
+    works once. Open it in a browser.
     """
-    if service == telegram.INFO.slug and (client := shared_client()) is not None:
-        try:
-            return AuthorizeUrl(authorize_url=await new_link(session, user, client))
-        except TelegramError:
-            raise HTTPException(502, "Telegram did not answer") from None
-    provider = configured(service)
-    query = {
-        "client_id": provider.client_id,
-        "redirect_uri": provider.redirect_uri,
-        "scope": provider.scopes,
-        "state": security.create_oauth_state(user, provider.slug),
-        "allow_signup": "false",
-    }
-    return AuthorizeUrl(authorize_url=f"{provider.authorize_url}?{urlencode(query)}")
+    connection = CONNECTIONS.get(service)
+    try:
+        url = await connection.start(session, user) if connection else None
+    except ServiceUnavailableError as err:
+        raise HTTPException(502, str(err)) from None
+    if url is None:
+        raise HTTPException(404, "Unknown service")
+    return AuthorizeUrl(authorize_url=url)
 
 
 @login_router.get("/github", responses=UNKNOWN)
@@ -193,7 +185,8 @@ async def callback(
     responses=UNAUTHORIZED | {404: error("Unknown service, or not connected")},
 )
 async def disconnect(service: str, user: CurrentUser, session: Session) -> Response:
-    """Forgets this user's tokens for the service. Revoke AREA on the service's side too."""
-    if not await store.delete(session, user, service):
+    """Forgets this user's access to the service. Revoke AREA on the service's side too."""
+    connection = CONNECTIONS.get(service)
+    if connection is None or not await connection.disconnect(session, user):
         raise HTTPException(404, "Service not connected")
     return Response(status_code=204)

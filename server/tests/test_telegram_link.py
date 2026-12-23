@@ -12,14 +12,13 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
 
 from src import security
-from src.api.routes import connections
 from src.db import session
 from src.db.migrate import apply_migrations
 from src.runner import Runner
 from src.services.telegram import reaction
 from src.services.telegram.broker import broker
 from src.services.telegram.client import TelegramClient
-from src.services.telegram.link import use_link
+from src.services.telegram.link import disconnect_chat, masked, use_link
 from tests.services.telegram.fake_api import FakeBotApi, error, message, ok
 
 pytestmark = pytest.mark.anyio
@@ -61,7 +60,6 @@ async def empty_users() -> AsyncIterator[None]:
 def bot(monkeypatch: pytest.MonkeyPatch) -> Bot:
     bot = Bot()
     client: TelegramClient = bot.api.client()
-    monkeypatch.setattr(connections, "shared_client", lambda: client)
     monkeypatch.setattr(reaction, "shared_client", lambda: client)
     return bot
 
@@ -149,13 +147,49 @@ async def test_a_user_links_and_unlinks_a_chat(client: AsyncClient, bot: Bot) ->
     assert (await client.delete("/services/telegram", headers=alice)).status_code == 404
 
 
+async def test_disconnecting_cancels_the_link_not_opened_yet(client: AsyncClient, bot: Bot) -> None:
+    _, alice = await new_user()
+    await use_link(await link_of(client, alice), ALICE_CHAT)
+    pending = await link_of(client, alice)
+    assert (await client.delete("/services/telegram", headers=alice)).status_code == 204
+    assert await use_link(pending, ALICE_CHAT) is None
+
+    never_opened = await link_of(client, alice)  # no chat to disconnect, but the link goes too
+    assert (await client.delete("/services/telegram", headers=alice)).status_code == 404
+    assert await use_link(never_opened, ALICE_CHAT) is None
+    assert await chats() == {}
+
+
+async def test_a_chat_leaves_every_account_but_no_other_chat_does(
+    client: AsyncClient, bot: Bot
+) -> None:
+    users = [await new_user() for _ in range(3)]
+    for (_, user), chat in zip(users, (ALICE_CHAT, ALICE_CHAT, BOB_CHAT), strict=True):
+        await use_link(await link_of(client, user), chat)
+
+    await disconnect_chat(ALICE_CHAT)
+
+    assert await chats() == {users[2][0]: "8"}
+
+
+async def test_the_linked_account_is_named_without_giving_its_address(
+    client: AsyncClient, bot: Bot
+) -> None:
+    _, alice = await new_user()
+    account = await use_link(await link_of(client, alice), ALICE_CHAT)
+    assert account is not None
+    assert len(account) == len("x***@example.com")
+    assert account.endswith("***@example.com")
+    assert masked("mallory@example.com") == "m***@example.com"
+
+
 async def test_a_link_works_once_even_used_twice_at_once(client: AsyncClient, bot: Bot) -> None:
     alice_id, alice = await new_user()
     token = await link_of(client, alice)
 
     used = await asyncio.gather(use_link(token, ALICE_CHAT), use_link(token, BOB_CHAT))
 
-    assert sorted(used) == [False, True]
+    assert sorted(account is not None for account in used) == [False, True]
     assert len(await chats()) == 1
     assert not await use_link(token, BOB_CHAT)
 
@@ -207,7 +241,7 @@ async def test_no_link_without_a_bot_or_when_telegram_is_down(
     assert (await client.get("/services/telegram/connect", headers=alice)).status_code == 502
     assert (await client.get("/services/telegram/connect")).status_code == 401
 
-    monkeypatch.setattr(connections, "shared_client", lambda: None)
+    monkeypatch.setattr(reaction, "shared_client", lambda: None)
     assert (await client.get("/services/telegram/connect", headers=alice)).status_code == 404
     assert (await state(client, alice))["available"] is False
 

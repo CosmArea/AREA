@@ -24,10 +24,11 @@ that one.
 
 1. On the Services page (web or mobile), **Connect Telegram** opens `https://t.me/<bot>?start=<token>`.
 2. The user presses **Start** in Telegram, which sends `/start <token>` to the bot from their chat.
-3. The bot links the chat to the user the token was made for, and answers in French or in English.
-   The Services page shows Telegram as connected.
+3. The bot links the chat to the user the token was made for, and answers in French or in English
+   with that account's masked e-mail address. The Services page shows Telegram as connected.
 
-**Disconnect** deletes the chat id. The routes are those of the OAuth2 services: `GET /services`,
+**Disconnect** deletes the chat id, and the link if one was not opened yet. Sending `/disconnect` to the
+bot does it from Telegram, for every account the chat is connected to. The routes are those of the OAuth2 services: `GET /services`,
 `GET /services/telegram/connect` and `DELETE /services/telegram`.
 
 | Protection | How |
@@ -38,6 +39,12 @@ that one.
 | A database leak does not give usable links | Only the SHA-256 hash of the token is stored |
 | Response time tells nothing about the token | It is found by its hash, never compared character by character |
 | It stays out of workflows, runs and logs | The bot's worker handles `/start <token>` before any workflow sees it |
+
+!!! warning "Only open a link you asked for yourself"
+    The link proves who created it, not who opens it. If someone sends you theirs and you press
+    **Start**, your chat is connected to **their** account: their workflows read what you write to the bot,
+    and can write to you. This is why the bot names the account. If it is not yours, send `/disconnect`.
+    The attack can be replayed: see [Security evidence](../architecture/security.md).
 
 Only private chats can be connected: in a group, the messages of every member would reach the user's
 workflows. The same chat can be connected to several AREA accounts. The chat id is stored as the access
@@ -59,7 +66,7 @@ Each workflow gets its own subscription to its owner's chat when it is loaded. W
 saved again, disabled or deleted, the old subscription is dropped with it. When the owner connects
 another chat or disconnects Telegram, the workflow follows within seconds, without a restart.
 
-`/start <text>` is reserved for connecting a chat and never starts a workflow.
+`/start <text>` and `/disconnect` are reserved for connecting a chat and never start a workflow.
 
 ## REAction: Send message
 

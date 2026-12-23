@@ -93,14 +93,18 @@ async def test_unlinked_chats_are_logged_without_their_text(
 
 
 class Links:
-    """Knows one valid token, and the chats that used it."""
+    """Knows one valid token, the chats that used it, and those that disconnected."""
 
     def __init__(self) -> None:
         self.used: list[tuple[str, int]] = []
+        self.disconnected: list[int] = []
 
-    async def __call__(self, token: str, chat_id: int) -> bool:
+    async def disconnect(self, chat_id: int) -> None:
+        self.disconnected.append(chat_id)
+
+    async def __call__(self, token: str, chat_id: int) -> str | None:
         self.used.append((token, chat_id))
-        return token in {"good"}
+        return "m***@example.com" if token in {"good"} else None
 
 
 def sent(server: FakeTelegramServer) -> list[tuple[int, str]]:
@@ -129,11 +133,39 @@ async def test_a_link_is_answered_and_never_reaches_workflows_or_logs(
     ).run_once()
 
     assert links.used == [("good", 7), ("old-token", 7)]
-    assert sent(server) == [(7, ANSWERS["en"][0]), (7, ANSWERS["fr"][1])]
+    assert sent(server) == [
+        (7, ANSWERS["en"][0].format(account="m***@example.com")),
+        (7, ANSWERS["fr"][1]),
+    ]
     assert queue.get_nowait()["text"] == "/start"
     assert queue.empty()
     assert "good" not in caplog.text
     assert "old-token" not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_a_chat_disconnects_itself_and_no_workflow_sees_it() -> None:
+    server, broker, links = FakeTelegramServer(), Broker(), Links()
+    queue = broker.subscribe(7)
+    server.updates = [
+        message(1, 7, "/disconnect", language="fr"),
+        message(2, 7, "/disconnected?"),  # another word: a message as any other
+        message(3, -8, "/disconnect@AreaBot", chat_type="group"),
+    ]
+
+    await TelegramPoller(
+        server.api.client(),
+        broker,
+        MemoryOffsetStore(),
+        poll_timeout=0,
+        link=links,
+        disconnect=links.disconnect,
+    ).run_once()
+
+    assert links.disconnected == [7]
+    assert sent(server) == [(7, ANSWERS["fr"][2])]
+    assert queue.get_nowait()["text"] == "/disconnected?"
+    assert queue.empty()
 
 
 @pytest.mark.anyio

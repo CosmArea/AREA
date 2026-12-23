@@ -3,6 +3,7 @@ with that account's token."""
 
 from typing import Any
 
+from src.oauth.connection import OAuth2Connection
 from src.services.info import ServiceInfo
 from src.workflows.event import WorkflowEvent
 from src.workflows.reaction import WorkflowReaction
@@ -19,6 +20,7 @@ INFO = ServiceInfo(
     description="Issues of your repositories, with your GitHub account.",
     color="#24292F",
     icon="github",
+    connection=OAuth2Connection("github"),
 )
 
 
