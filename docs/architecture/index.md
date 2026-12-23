@@ -11,6 +11,7 @@ travel through the system, and what is built today versus planned. Each part has
 - [Workflow execution](workflow-execution.md): the engine, triggers, data between nodes, failure semantics.
 - [Authentication](authentication.md): local accounts, tokens, and the external login to come.
 - [OAuth2 tokens](oauth-tokens.md): connecting a service, refreshing its tokens, reconnecting.
+- [Security evidence](security.md): the attacks we replayed, the protections and their limits.
 
 The technology choices behind it are in the three selection pages (front-end, back-end, persistence).
 

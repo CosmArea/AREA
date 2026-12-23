@@ -44,6 +44,7 @@ bot does it from Telegram, for every account the chat is connected to. The route
     The link proves who created it, not who opens it. If someone sends you theirs and you press
     **Start**, your chat is connected to **their** account: their workflows read what you write to the bot,
     and can write to you. This is why the bot names the account. If it is not yours, send `/disconnect`.
+    The attack can be replayed: see [Security evidence](../architecture/security.md).
 
 Only private chats can be connected: in a group, the messages of every member would reach the user's
 workflows. The same chat can be connected to several AREA accounts. The chat id is stored as the access
