@@ -97,7 +97,7 @@ async def test_a_new_github_account_opens_a_confirmed_account(
     again = await log_in(client)
     assert security.read_access_token(again["token"]) == security.read_access_token(first["token"])
     services = await client.get("/services", headers={"Authorization": f"Bearer {again['token']}"})
-    github_service = services.json()[0]
+    github_service = next(item for item in services.json() if item["slug"] == "github")
     assert (github_service["connected"], github_service["needs_reconnect"]) == (False, False)
 
     # It has no password of its own: the password login stays closed.

@@ -1,6 +1,8 @@
-"""What the clients show of a service package, served by GET /about.json."""
+"""What a service package says of itself: what the clients show, and how a user connects it."""
 
 from dataclasses import dataclass
+
+from src.oauth.connection import ServiceConnection
 
 __all__ = ["ServiceInfo"]
 
@@ -15,3 +17,5 @@ class ServiceInfo:
     color: str
     # A Material Design Icons name (https://pictogrammers.com/library/mdi/), drawn by both clients.
     icon: str
+    # None when there is nothing to connect.
+    connection: ServiceConnection | None = None

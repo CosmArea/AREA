@@ -12,7 +12,6 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
 
 from src import security
-from src.api.routes import connections
 from src.db import session
 from src.db.migrate import apply_migrations
 from src.runner import Runner
@@ -61,7 +60,6 @@ async def empty_users() -> AsyncIterator[None]:
 def bot(monkeypatch: pytest.MonkeyPatch) -> Bot:
     bot = Bot()
     client: TelegramClient = bot.api.client()
-    monkeypatch.setattr(connections, "shared_client", lambda: client)
     monkeypatch.setattr(reaction, "shared_client", lambda: client)
     return bot
 
@@ -243,7 +241,7 @@ async def test_no_link_without_a_bot_or_when_telegram_is_down(
     assert (await client.get("/services/telegram/connect", headers=alice)).status_code == 502
     assert (await client.get("/services/telegram/connect")).status_code == 401
 
-    monkeypatch.setattr(connections, "shared_client", lambda: None)
+    monkeypatch.setattr(reaction, "shared_client", lambda: None)
     assert (await client.get("/services/telegram/connect", headers=alice)).status_code == 404
     assert (await state(client, alice))["available"] is False
 

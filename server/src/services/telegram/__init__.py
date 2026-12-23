@@ -10,6 +10,7 @@ from typing import Any
 from src.services.info import ServiceInfo
 from src.services.telegram.broker import broker
 from src.services.telegram.client import client_from_env
+from src.services.telegram.connection import TelegramConnection
 from src.services.telegram.event import MessageReceived
 from src.services.telegram.reaction import SendMessage
 from src.services.telegram.worker import PostgresOffsetStore, TelegramPoller
@@ -30,6 +31,7 @@ INFO = ServiceInfo(
     description="Talk with the AREA bot in a Telegram chat.",
     color="#1B6FA0",
     icon="send",
+    connection=TelegramConnection("telegram"),
 )
 
 
