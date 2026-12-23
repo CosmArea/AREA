@@ -10,12 +10,12 @@ puuid ever appears in an error message (personal data).
 from typing import Any
 from urllib.parse import quote
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from src.workflows.errors import WorkflowValidationError
 from src.workflows.event import WorkflowEvent
 
-from .client import PLATFORMS, RiotClient, RiotError, RiotNotFound, client_from_env
+from .client import PLATFORMS, RiotClient, RiotError, RiotNotFound, shared_client
 
 # ACCOUNT-V1 returns the same account data on americas, asia and europe, and refuses sea
 # (verified: 403). Resolving on one fixed region is therefore correct for every platform
@@ -53,7 +53,8 @@ class RiotPlayerConfig(BaseModel):
 def resolve_riot_id(client: RiotClient, riot_id: str) -> str:
     """Resolves a Riot ID (Name#TAG) to its puuid through ACCOUNT-V1."""
     name, _, tag = riot_id.partition("#")
-    path = f"/riot/account/v1/accounts/by-riot-id/{quote(name.strip())}/{quote(tag.strip())}"
+    # safe="": a '/' in the name or tag must stay inside its path segment.
+    path = f"/riot/account/v1/accounts/by-riot-id/{quote(name.strip(), safe='')}/{quote(tag.strip(), safe='')}"
     try:
         body = client.get_regional(ACCOUNT_REGION, path)
     except RiotNotFound:
@@ -73,9 +74,26 @@ class RiotEvent(WorkflowEvent[RiotPlayerConfig]):
     def config_type(cls) -> type[RiotPlayerConfig]:
         return RiotPlayerConfig
 
-    def resolve_config(self, config: dict[str, Any]) -> dict[str, Any]:
+    def resolve_config(
+        self, config: dict[str, Any], stored: dict[str, Any] | None
+    ) -> dict[str, Any]:
         cfg = RiotPlayerConfig(**config)
-        client = client_from_env()
+        if stored is not None:
+            try:
+                previous = RiotPlayerConfig(**stored)
+            except ValidationError:
+                previous = None
+            # The player is unchanged: keep the stored puuid and do not call Riot, so
+            # toggling or renaming the workflow works even when Riot does not answer.
+            # The submitted puuid is ignored: only the stored one is trusted.
+            if (
+                previous is not None
+                and previous.puuid
+                and previous.riot_id == cfg.riot_id
+                and previous.platform == cfg.platform
+            ):
+                return {**config, "puuid": previous.puuid}
+        client = shared_client()
         if client is None:
             raise WorkflowValidationError("the Riot service is off: RIOT_API_KEY is not set")
         return {**config, "puuid": resolve_riot_id(client, cfg.riot_id)}

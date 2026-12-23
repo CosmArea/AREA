@@ -192,3 +192,18 @@ def client_from_env() -> RiotClient | None:
     """The client for RIOT_API_KEY, or None when it is not set (the service is then off)."""
     key = os.getenv("RIOT_API_KEY", "").strip()
     return RiotClient(key) if key else None
+
+
+_shared: RiotClient | None = None
+_shared_lock = threading.Lock()
+
+
+def shared_client() -> RiotClient | None:
+    """The process-wide client, so the rate-limit cooldown is shared by every caller
+    (saves and polls) instead of being reset by each new client. None when the key is
+    not set."""
+    global _shared
+    with _shared_lock:
+        if _shared is None:
+            _shared = client_from_env()
+        return _shared

@@ -73,7 +73,7 @@ async def test_saving_stores_the_resolved_puuid(
     client: AsyncClient, riot: FakeRiot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setitem(WORKFLOW_EVENTS, "riot.test", _TestEvent)
-    monkeypatch.setattr("src.services.riot.player.client_from_env", lambda: riot.client())
+    monkeypatch.setattr("src.services.riot.player.shared_client", lambda: riot.client())
     riot.responses = [httpx.Response(200, json={"puuid": PUUID})]
     headers = await confirmed_user("lol-save@example.com")
 
@@ -91,7 +91,7 @@ async def test_saving_an_unknown_riot_id_is_refused(
     client: AsyncClient, riot: FakeRiot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setitem(WORKFLOW_EVENTS, "riot.test", _TestEvent)
-    monkeypatch.setattr("src.services.riot.player.client_from_env", lambda: riot.client())
+    monkeypatch.setattr("src.services.riot.player.shared_client", lambda: riot.client())
     riot.failure = httpx.Response(404)
     headers = await confirmed_user("lol-refused@example.com")
 
@@ -103,3 +103,34 @@ async def test_saving_an_unknown_riot_id_is_refused(
     assert "does not exist" in response.text
     # the Riot ID itself never appears in the error (personal data)
     assert "Ghost" not in response.text
+
+
+async def test_disabling_a_workflow_works_even_when_riot_is_down(
+    client: AsyncClient, riot: FakeRiot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A toggle or a rename sends the stored definition back: the trigger is unchanged,
+    so it must not be resolved again (Riot may be unreachable or the key expired)."""
+    monkeypatch.setitem(WORKFLOW_EVENTS, "riot.test", _TestEvent)
+    monkeypatch.setattr("src.services.riot.player.shared_client", lambda: riot.client())
+    riot.responses = [httpx.Response(200, json={"puuid": PUUID})]
+    headers = await confirmed_user("lol-toggle@example.com")
+
+    created = await client.post(
+        "/workflows", json={"name": "t", "definition": lol_workflow("Name#TAG")}, headers=headers
+    )
+    assert created.status_code == 201
+    body = created.json()
+    calls_after_save = len(riot.requests)
+
+    riot.failure = httpx.ConnectError("down")  # Riot does not answer any more
+    riot.responses = []
+    response = await client.put(
+        f"/workflows/{body['id']}",
+        json={"name": "renamed", "enabled": False, "definition": body["definition"]},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["enabled"] is False
+    assert response.json()["name"] == "renamed"
+    assert len(riot.requests) == calls_after_save  # Riot was not called again
