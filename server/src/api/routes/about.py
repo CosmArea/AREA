@@ -6,7 +6,6 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from src.oauth import providers
 from src.services import SERVICES
 from src.workflows.event import WORKFLOW_EVENTS, WorkflowEvent
 from src.workflows.reaction import WORKFLOW_REACTIONS, WorkflowReaction
@@ -76,7 +75,7 @@ async def about() -> About:
                 description=info.description,
                 color=info.color,
                 icon=info.icon,
-                oauth=info.slug in providers.KNOWN,
+                oauth=info.connection is not None,
                 actions=of_service(info.slug, WORKFLOW_EVENTS),
                 reactions=of_service(info.slug, WORKFLOW_REACTIONS),
             )

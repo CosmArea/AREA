@@ -32,14 +32,14 @@ const about = {
       description: '',
       color: '#1B6FA0',
       icon: 'send',
-      oauth: false,
+      oauth: true,
       actions: [],
       reactions: [
         {
           type: 'telegram.send_message',
           name: 'Send message',
           description: 'Sends a text.',
-          config: { properties: { chat_id: { type: 'integer' } }, required: ['chat_id'] },
+          config: { properties: { text } },
           published_keys: ['message_id'],
         },
       ],
@@ -59,7 +59,11 @@ const menuItem = (name: string) => screen.findByRole('menuitem', { name, hidden:
 
 const base = {
   'GET /about.json': { body: about },
-  'GET /services': { body: [{ slug: 'github', name: 'GitHub', available: true, connected: true }] },
+  'GET /services': {
+    body: [
+      { slug: 'github', name: 'GitHub', available: true, connected: true, needs_reconnect: false },
+    ],
+  },
   'GET /workflows': { body: [] },
   'GET /runs': { body: { runs: [], last_24h: { success: 0, failed: 0 } } },
 };
@@ -86,7 +90,6 @@ describe('workflow builder', () => {
     await userEvent.click(await menuItem('Reaction'));
     // Telegram is the only service with reactions: its list opens right away.
     await userEvent.click(screen.getByRole('button', { name: /Send message/ }));
-    await userEvent.type(screen.getByLabelText(/Chat ID/), '42');
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('heading', { name: 'My workflows' })).toBeInTheDocument();
@@ -115,7 +118,7 @@ describe('workflow builder', () => {
             id: 'step_2',
             type: 'reaction',
             'reaction-type': 'telegram.send_message',
-            config: { chat_id: 42 },
+            config: {},
             next: 'end',
           },
           { id: 'end', type: 'control', control: 'end' },

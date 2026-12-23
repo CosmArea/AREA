@@ -31,10 +31,7 @@ describe('builder model', () => {
     expect(model.condition?.then[0]).toMatchObject({
       template: 'Bug #{{number}}: {{title}} {{url}}',
     });
-    expect(model.condition?.otherwise[1]).toMatchObject({
-      type: 'telegram.send_message',
-      config: { chat_id: 123456789 },
-    });
+    expect(model.condition?.otherwise[1]).toMatchObject({ type: 'telegram.send_message' });
   });
 
   it('writes back what it reads, for every example', () => {

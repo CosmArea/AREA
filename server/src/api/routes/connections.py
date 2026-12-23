@@ -1,4 +1,7 @@
-"""OAuth2 service connections (start, callback, list, disconnect), and logging in with GitHub."""
+"""Service connections (start, callback, list, disconnect), and logging in with GitHub.
+
+Each service says how it is connected in its INFO (src/oauth/connection.py).
+"""
 
 import os
 from typing import Any
@@ -12,7 +15,9 @@ from src import security
 from src.api.deps import CurrentUser, Session
 from src.api.schemas import Message, error
 from src.oauth import identity, providers, store
+from src.oauth.connection import ServiceUnavailableError
 from src.oauth.tokens import OAuthRefusedError, OAuthUnavailableError, exchange_code
+from src.services import SERVICES
 
 router = APIRouter(prefix="/services", tags=["services"])
 login_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -23,11 +28,16 @@ UNAUTHORIZED: Responses = {401: error("Missing, invalid or expired token")}
 UNKNOWN: Responses = {404: error("Unknown service, or not configured on this server")}
 
 
+# The services a user connects, by slug.
+CONNECTIONS = {info.slug: info.connection for info in SERVICES if info.connection}
+
+
 class Connection(BaseModel):
     slug: str
     name: str
     available: bool
     connected: bool
+    needs_reconnect: bool
 
 
 class AuthorizeUrl(BaseModel):
@@ -43,34 +53,41 @@ def configured(slug: str) -> providers.Provider:
 
 @router.get("", responses=UNAUTHORIZED)
 async def list_connections(user: CurrentUser, session: Session) -> list[Connection]:
-    """The services connected with OAuth2, and whether this user connected each of them."""
-    connected = await store.connected(session, user)
-    result = []
-    for slug, factory in providers.KNOWN.items():
-        provider = factory()
-        result.append(
-            Connection(
-                slug=slug,
-                name=provider.name if provider else slug,
-                available=provider is not None,
-                connected=slug in connected,
-            )
+    """
+    The services a user connects, and whether this user connected each of them.
+    `needs_reconnect`: the service refused the access it gave, the user has to connect again.
+    """
+    connections = await store.connections(session, user)
+    return [
+        Connection(
+            slug=info.slug,
+            name=info.name,
+            available=info.connection.available(),
+            connected=connections.get(info.slug) is True,
+            needs_reconnect=connections.get(info.slug) is False,
         )
-    return result
+        for info in SERVICES
+        if info.connection
+    ]
 
 
-@router.get("/{service}/connect", responses=UNAUTHORIZED | UNKNOWN)
-async def connect(service: str, user: CurrentUser) -> AuthorizeUrl:
-    """The page where the user authorizes AREA on the service. Open it in a browser."""
-    provider = configured(service)
-    query = {
-        "client_id": provider.client_id,
-        "redirect_uri": provider.redirect_uri,
-        "scope": provider.scopes,
-        "state": security.create_oauth_state(user, provider.slug),
-        "allow_signup": "false",
-    }
-    return AuthorizeUrl(authorize_url=f"{provider.authorize_url}?{urlencode(query)}")
+@router.get(
+    "/{service}/connect",
+    responses=UNAUTHORIZED | UNKNOWN | {502: error("The service did not answer")},
+)
+async def connect(service: str, user: CurrentUser, session: Session) -> AuthorizeUrl:
+    """
+    The page where the user connects the service: its authorization page, or a link to its bot that
+    works once. Open it in a browser.
+    """
+    connection = CONNECTIONS.get(service)
+    try:
+        url = await connection.start(session, user) if connection else None
+    except ServiceUnavailableError as err:
+        raise HTTPException(502, str(err)) from None
+    if url is None:
+        raise HTTPException(404, "Unknown service")
+    return AuthorizeUrl(authorize_url=url)
 
 
 @login_router.get("/github", responses=UNKNOWN)
@@ -168,7 +185,8 @@ async def callback(
     responses=UNAUTHORIZED | {404: error("Unknown service, or not connected")},
 )
 async def disconnect(service: str, user: CurrentUser, session: Session) -> Response:
-    """Forgets this user's tokens for the service. Revoke AREA on the service's side too."""
-    if service not in providers.KNOWN or not await store.delete(session, user, service):
+    """Forgets this user's access to the service. Revoke AREA on the service's side too."""
+    connection = CONNECTIONS.get(service)
+    if connection is None or not await connection.disconnect(session, user):
         raise HTTPException(404, "Service not connected")
     return Response(status_code=204)

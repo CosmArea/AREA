@@ -1,8 +1,9 @@
 """Action "Message received": starts a workflow when the linked chat sends a message to the bot.
 
+The chat is the one the workflow's owner linked to their account (link.py), never a chat named in
+the workflow: a user cannot read someone else's messages.
+
 Node config:
-- chat_id (required): the chat to listen to. Until chats are linked to accounts (#54), it is set
-  in the workflow itself.
 - filter (optional): a "/command" the message must start with, or a keyword it must contain
   (case ignored).
 
@@ -18,6 +19,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from src.oauth import credentials
 from src.services.telegram.broker import Broker, Message
 from src.services.telegram.broker import broker as default_broker
 from src.workflows.event import WorkflowEvent
@@ -34,28 +36,42 @@ def matches(text: str, filter_: str) -> bool:
 
 
 class MessageReceivedConfig(BaseModel):
-    chat_id: int
     filter: str = ""
 
 
 class MessageReceived(WorkflowEvent[MessageReceivedConfig]):
-    """One instance per workflow: it holds that workflow's subscription to its chat."""
+    """One instance per workflow: it holds that workflow's subscription to its owner's chat."""
 
     name = "Message received"
-    description = "Starts the workflow when a Telegram chat sends a message to the AREA bot."
+    description = "Starts the workflow when you send a message to the AREA bot on Telegram."
 
     def __init__(self, broker: Broker = default_broker) -> None:
         super().__init__()
         self._broker = broker
         self._filter = ""
+        self._chat_id: int | None = None
         self._queue: queue.Queue[Message] | None = None
         self._pending: Message | None = None
 
     def set_config(self, config: MessageReceivedConfig) -> None:
         self._filter = config.filter
-        self._queue = self._broker.subscribe(config.chat_id)
+        # The runner loads the workflows before the worker starts, so this first subscription
+        # gets the messages sent while the server was stopped.
+        self._follow_linked_chat()
+
+    def _follow_linked_chat(self) -> None:
+        """Listens to the chat linked now: the owner may link another one, or disconnect."""
+        try:
+            chat_id = int(credentials.token("telegram", "Telegram"))
+        except credentials.NotConnectedError:
+            self._chat_id = self._queue = None
+            return
+        if chat_id != self._chat_id:
+            self._chat_id = chat_id
+            self._queue = self._broker.subscribe(chat_id)
 
     def poll(self) -> bool:
+        self._follow_linked_chat()
         if self._queue is None:
             return False
         while True:

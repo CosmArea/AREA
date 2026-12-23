@@ -1,4 +1,4 @@
-"""Exchanges an authorization code for tokens at the provider.
+"""Asks the provider for tokens: with an authorization code, then with the refresh token.
 
 The client secret and the tokens are never logged, and errors only carry the provider's error
 code, never the request.
@@ -22,7 +22,11 @@ class TokenSet(BaseModel):
 
 
 class OAuthRefusedError(Exception):
-    """The provider refused the code (expired, already used, wrong redirect...)."""
+    """The provider refused the code or the refresh token. `code` is its OAuth2 error code."""
+
+    def __init__(self, provider: Provider, what: str, code: str) -> None:
+        super().__init__(f"{provider.name} refused the {what}: {code}")
+        self.code = code
 
 
 class OAuthUnavailableError(Exception):
@@ -36,12 +40,21 @@ def http_client() -> httpx.AsyncClient:
 
 async def exchange_code(provider: Provider, code: str) -> TokenSet:
     form = {
-        "client_id": provider.client_id,
-        "client_secret": provider.client_secret,
         "code": code,
         "redirect_uri": provider.redirect_uri,
         "grant_type": "authorization_code",
     }
+    return await _request_tokens(provider, form, "code")
+
+
+async def refresh(provider: Provider, refresh_token: str) -> TokenSet:
+    """New tokens. Without a new refresh token in the answer, the current one stays valid."""
+    form = {"refresh_token": refresh_token, "grant_type": "refresh_token"}
+    return await _request_tokens(provider, form, "refresh token")
+
+
+async def _request_tokens(provider: Provider, form: dict[str, str], what: str) -> TokenSet:
+    form = form | {"client_id": provider.client_id, "client_secret": provider.client_secret}
     try:
         async with http_client() as http:
             response = await http.post(
@@ -56,8 +69,8 @@ async def exchange_code(provider: Provider, code: str) -> TokenSet:
     if not isinstance(body, dict):
         raise OAuthUnavailableError(f"{provider.name} answered {response.status_code}")
     if "error" in body:
-        # GitHub answers 200 with an error field, others answer 400: both mean a refused code.
-        raise OAuthRefusedError(f"{provider.name} refused the code: {body['error']}")
+        # GitHub answers 200 with an error field, others answer 400: both mean a refusal.
+        raise OAuthRefusedError(provider, what, str(body["error"]))
     if response.status_code != 200 or not isinstance(body.get("access_token"), str):
         raise OAuthUnavailableError(f"{provider.name} answered {response.status_code}")
 

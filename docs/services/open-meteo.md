@@ -62,8 +62,7 @@ Every morning at 07:30, send the forecast of the day on Telegram:
     },
     {
       "id": "send", "type": "reaction", "next": "end",
-      "reaction-type": "telegram.send_message",
-      "config": {"chat_id": 123456789}
+      "reaction-type": "telegram.send_message"
     },
     {"id": "end", "type": "control", "control": "end"}
   ]

@@ -2,6 +2,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from src.oauth import credentials
 from src.services.github import client as api
 
 from .conftest import TOKEN, FakeGitHub, issue
@@ -44,6 +45,20 @@ def test_errors_name_the_repository_never_the_token(
     with pytest.raises(api.GitHubError, match=message) as error:
         api.client.recent_issues(TOKEN, REPO)
     assert TOKEN not in str(error.value)
+
+
+def test_only_a_401_means_the_token_was_refused(github: FakeGitHub) -> None:
+    """The runner then asks the owner to connect again: a 403 or a 404 must not do that."""
+    github.failure = httpx.Response(401)
+    with pytest.raises(credentials.TokenRefusedError) as refused:
+        api.client.recent_issues(TOKEN, REPO)
+    assert refused.value.service == "github"
+
+    for status in (403, 404, 500):
+        github.failure = httpx.Response(status)
+        with pytest.raises(api.GitHubError) as error:
+            api.client.recent_issues(TOKEN, REPO)
+        assert not isinstance(error.value, credentials.TokenRefusedError)
 
 
 @pytest.mark.parametrize(

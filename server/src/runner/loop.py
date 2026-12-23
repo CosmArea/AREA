@@ -9,7 +9,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from src.db.session import SessionLocal
 from src.oauth import credentials
+from src.oauth import store as connections
 from src.workflows import ParseError, Workflow, current
 
 from . import dedup, store
@@ -32,6 +34,22 @@ def log_late_error(execution: asyncio.Task[Any]) -> None:
         log.warning("a run failed after its timeout: %r", error)
 
 
+async def forget_refused_token(owner: uuid.UUID, error: BaseException) -> None:
+    """
+    When a service refused the owner's token, asks the owner to connect again. Called where the
+    owner's tokens are still set: it reads which token was used.
+    """
+    if not isinstance(error, credentials.TokenRefusedError):
+        return
+    try:
+        used = credentials.token(error.service, error.service)
+        async with SessionLocal() as session:
+            if await connections.forget_refused(session, owner, error.service, used):
+                log.warning("%s refused the token of user %s: to reconnect", error.service, owner)
+    except Exception:
+        log.exception("could not mark %s of user %s as to reconnect", error.service, owner)
+
+
 class Runner:
     def __init__(self, tick_seconds: float, run_timeout_seconds: float) -> None:
         self.tick_seconds = tick_seconds
@@ -46,30 +64,33 @@ class Runner:
         if interrupted:
             log.warning("%d interrupted run(s) recorded as failed", interrupted)
 
-    async def sync(self) -> None:
+    async def sync(self) -> dict[uuid.UUID, dict[str, str]]:
         """
         Mirrors the enabled workflows of the database. A workflow is loaded again only when
         it was saved since, so its trigger keeps its state (an interval timer, a last seen
-        message) from one tick to the next.
+        message) from one tick to the next. Each one is loaded with its owner's service tokens,
+        returned by user.
         """
         rows = await store.enabled_workflows()
+        tokens = await store.service_tokens() if rows else {}
         for row in rows:
             current = self.loaded.get(row.id)
             if current is not None and current.updated_at == row.updated_at:
                 continue
             try:
-                workflow: Workflow | None = Workflow.from_data(row.definition)
+                with credentials.owner_tokens(tokens.get(row.user_id, {})):
+                    workflow: Workflow | None = Workflow.from_data(row.definition)
             except ParseError as err:
                 log.warning("workflow %s does not load, skipped: %s", row.id, err.base)
                 workflow = None
             self.loaded[row.id] = Loaded(row.user_id, row.updated_at, workflow)
         for gone in self.loaded.keys() - {row.id for row in rows}:
             del self.loaded[gone]
+        return tokens
 
     async def tick(self) -> None:
         """Polls every loaded workflow that is not already running, and starts those due."""
-        await self.sync()
-        tokens = await store.service_tokens() if self.loaded else {}
+        tokens = await self.sync()
         for workflow_id, loaded in self.loaded.items():
             if loaded.workflow is None or workflow_id in self.running:
                 continue
@@ -78,18 +99,21 @@ class Runner:
                 credentials.owner_tokens(tokens.get(loaded.owner, {})),
                 current.polling(workflow_id),
             ):
-                await self.poll_and_start(workflow_id, loaded.workflow)
+                await self.poll_and_start(workflow_id, loaded.owner, loaded.workflow)
 
-    async def poll_and_start(self, workflow_id: uuid.UUID, workflow: Workflow) -> None:
+    async def poll_and_start(
+        self, workflow_id: uuid.UUID, owner: uuid.UUID, workflow: Workflow
+    ) -> None:
         try:
             due = await workflow.poll_start_async()
-        except Exception:
+        except Exception as err:
             log.exception("polling workflow %s failed", workflow_id)
+            await forget_refused_token(owner, err)
             return
         if due is None or not await self.first_time(workflow_id, workflow):
             return
         # The task copies the current context, the owner's tokens included.
-        task = asyncio.create_task(self.run(workflow_id, workflow))
+        task = asyncio.create_task(self.run(workflow_id, owner, workflow))
         self.running[workflow_id] = task
         task.add_done_callback(self.forget(workflow_id))
 
@@ -117,7 +141,7 @@ class Runner:
 
         return done
 
-    async def run(self, workflow_id: uuid.UUID, workflow: Workflow) -> None:
+    async def run(self, workflow_id: uuid.UUID, owner: uuid.UUID, workflow: Workflow) -> None:
         """Runs a workflow once and records the run, whatever happens."""
         try:
             run_id = await store.start_run(workflow_id)
@@ -131,6 +155,8 @@ class Runner:
             # A thread cannot be killed: after a timeout, the workflow stays in `running` until
             # its thread returns, so a second run never overlaps the first.
             await asyncio.wait({execution})
+        if not execution.cancelled() and (error := execution.exception()) is not None:
+            await forget_refused_token(owner, error)
 
     async def record(
         self, run_id: uuid.UUID, workflow_id: uuid.UUID, execution: asyncio.Task[Any]

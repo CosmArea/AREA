@@ -9,6 +9,8 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
+from src.oauth import credentials
+
 API_URL = "https://api.github.com"
 TIMEOUT_SECONDS = 10
 # GitHub refuses requests without a User-Agent. A generic name: no personal data in it.
@@ -23,6 +25,10 @@ REPO_PATTERN = r"^[A-Za-z0-9._-]{1,100}$"
 
 class GitHubError(Exception):
     """A GitHub call failed. The message never holds the token."""
+
+
+class GitHubTokenError(GitHubError, credentials.TokenRefusedError):
+    """GitHub refused the token: the user revoked AREA, or the token was deleted."""
 
 
 class Repository(BaseModel):
@@ -116,7 +122,7 @@ class GitHubClient:
         if status < 400:
             return response
         if status == 401:
-            raise GitHubError("GitHub refused the token: connect GitHub again")
+            raise GitHubTokenError("github", "GitHub refused the token: connect GitHub again")
         if status in (403, 429) and response.headers.get("x-ratelimit-remaining") == "0":
             raise GitHubError("GitHub rate limit reached, retrying later")
         if status == 403:

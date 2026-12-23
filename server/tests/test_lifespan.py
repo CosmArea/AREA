@@ -1,9 +1,12 @@
 """What starts with the server, and in which order."""
 
+import asyncio
+
 import pytest
 
 from src import runner
 from src.api.main import app
+from src.oauth import refresh
 from src.services import telegram
 
 pytestmark = pytest.mark.anyio
@@ -32,6 +35,12 @@ def steps(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     steps: list[str] = []
     monkeypatch.setattr(runner, "from_env", lambda: FakeRunner(steps))
     monkeypatch.setattr(telegram, "start_poller", lambda: steps.append("telegram polled"))
+
+    async def refresh_forever() -> None:
+        steps.append("tokens refreshed")
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(refresh, "forever", refresh_forever)
     return steps
 
 
@@ -48,3 +57,9 @@ async def test_telegram_is_not_polled_without_a_runner(
     async with app.router.lifespan_context(app):
         pass
     assert steps == []
+
+
+async def test_tokens_are_refreshed_while_the_runner_works(steps: list[str]) -> None:
+    async with app.router.lifespan_context(app):
+        await asyncio.sleep(0)
+        assert "tokens refreshed" in steps

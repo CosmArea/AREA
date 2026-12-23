@@ -1,11 +1,13 @@
 // Tests live outside src/app: expo-router would turn every file there into a route.
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import type { ReactNode } from 'react';
+import { Linking } from 'react-native';
 import { PaperProvider, Text } from 'react-native-paper';
 
 import LoginScreen from '@/app/login';
+import Services from '@/app/(tabs)/services';
 import Workflows from '@/app/(tabs)/workflows';
 import { normalizeServer } from '@/lib/api';
 import { route } from '@/lib/catalog';
@@ -205,5 +207,56 @@ describe('workflows', () => {
         ([url, init]) => init?.method === 'POST' && url.endsWith('/mobile/workflows/w1/press'),
       ),
     ).toBe(true);
+  });
+});
+
+describe('services', () => {
+  it('asks to connect again when the service refused the access', async () => {
+    const github = {
+      slug: 'github',
+      name: 'GitHub',
+      color: '#24292F',
+      icon: 'github',
+      description: 'Issues and repositories',
+      oauth: true,
+      actions: [],
+      reactions: [],
+    };
+    const state = { slug: 'github', name: 'GitHub', available: true, connected: false };
+    fakeServer({
+      'GET /about.json': { body: { version: 1, services: [github] } },
+      'GET /services': { body: [{ ...state, needs_reconnect: true }] },
+    });
+    await render(wrap(<Services />));
+
+    expect(await screen.findByText('Reconnect needed')).toBeOnTheScreen();
+    expect(screen.getByText('Reconnect GitHub')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeOnTheScreen();
+    expect(screen.queryByText('Connected')).toBeNull();
+  });
+
+  it('opens the Telegram app to connect Telegram', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const telegram = {
+      slug: 'telegram',
+      name: 'Telegram',
+      color: '#1B6FA0',
+      icon: 'send',
+      description: 'Talk with the AREA bot',
+      oauth: true,
+      actions: [],
+      reactions: [],
+    };
+    const state = { slug: 'telegram', name: 'Telegram', available: true, connected: false };
+    const link = 'https://t.me/AreaBot?start=token';
+    fakeServer({
+      'GET /about.json': { body: { version: 1, services: [telegram] } },
+      'GET /services': { body: [{ ...state, needs_reconnect: false }] },
+      'GET /services/telegram/connect': { body: { authorize_url: link } },
+    });
+    await render(wrap(<Services />));
+
+    await fireEvent.press(await screen.findByText('Connect Telegram'));
+    await waitFor(() => expect(openURL).toHaveBeenCalledWith(link));
   });
 });

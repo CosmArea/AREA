@@ -1,8 +1,8 @@
-"""REAction "Send message": sends text to a Telegram chat.
+"""REAction "Send message": sends text to the Telegram chat of the workflow's owner.
+
+The chat is the one they linked to their account (link.py), never a chat named in the workflow.
 
 Node config:
-- chat_id (required): the chat to write to. Until chats are linked to accounts (#54), it is set
-  in the workflow itself.
 - text (optional): the text to send. Without it, the node's input is sent: a string, or the
   "text" key of an object (e.g. the output of "Message received"). An empty text is refused, since
   Telegram rejects it.
@@ -14,16 +14,14 @@ Published key: message_id.
 """
 
 import functools
-import logging
 from collections.abc import Callable
 from typing import Any
 
 from pydantic import BaseModel, Field
 
+from src.oauth import credentials
 from src.services.telegram.client import BotBlocked, TelegramClient, client_from_env
 from src.workflows.reaction import WorkflowReaction
-
-logger = logging.getLogger(__name__)
 
 MAX_LENGTH = 4096
 
@@ -35,7 +33,6 @@ def shared_client() -> TelegramClient | None:
 
 
 class SendMessageConfig(BaseModel):
-    chat_id: int
     text: str | None = Field(default=None, min_length=1)
 
 
@@ -55,7 +52,7 @@ def text_to_send(data: Any | None, text: str | None) -> str:
 
 class SendMessage(WorkflowReaction[SendMessageConfig]):
     name = "Send message"
-    description = "Sends a text to a Telegram chat through the AREA bot."
+    description = "Sends you a text on Telegram, from the AREA bot."
 
     def __init__(self, client_factory: Callable[[], TelegramClient | None] | None = None) -> None:
         super().__init__()
@@ -69,21 +66,21 @@ class SendMessage(WorkflowReaction[SendMessageConfig]):
     def execute(self, data: Any | None) -> Any | None:
         if self._config is None:
             raise RuntimeError("telegram.send_message runs without a config")
-        chat_id = self._config.chat_id
         text = text_to_send(data, self._config.text)
         client = self._client_factory()
         if client is None:
             raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
+        chat_id = int(credentials.token("telegram", "Telegram"))
 
         message_id = 0
         try:
             for part in split_text(text):
                 message_id = client.send_message(chat_id, part)
         except BotBlocked:
-            # No retry: the user has to unblock the bot. Marking the link inactive and telling
-            # the user in AREA comes with chat linking (#54).
-            logger.warning("Telegram chat %s blocked the bot", chat_id)
-            raise
+            # No retry: the runner asks the user to connect Telegram again, which unblocks the bot.
+            raise credentials.TokenRefusedError(
+                "telegram", "the AREA bot is blocked on Telegram: connect Telegram again"
+            ) from None
         return {"message_id": message_id}
 
     @classmethod

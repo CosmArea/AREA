@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src import logs, runner, services
 from src.api.routes import about, auth, connections, health, mobile, runs, workflows
 from src.db import session
+from src.oauth import refresh
 from src.services import telegram
 
 logs.configure()
@@ -27,11 +28,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # The workflows listen first: Telegram hands over the messages that were waiting at once.
         await background.sync()
     task = asyncio.create_task(background.forever()) if background else None
+    # Only the runner uses the tokens while nobody is connected: it runs along with it.
+    refresher = asyncio.create_task(refresh.forever()) if background else None
     # Without a runner nothing listens, so polling would consume the messages and drop them.
     poller = telegram.start_poller() if background else None
     yield
     if poller is not None:
         await poller.stop()
+    if refresher is not None:
+        refresher.cancel()
+        with suppress(asyncio.CancelledError):
+            await refresher
     if task is not None and background is not None:
         task.cancel()
         with suppress(asyncio.CancelledError):

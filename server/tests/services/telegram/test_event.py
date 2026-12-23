@@ -1,9 +1,11 @@
 import gc
+from collections.abc import Iterator
+from contextlib import AbstractContextManager
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
 
+from src.oauth import credentials
 from src.services.telegram.broker import Broker
 from src.services.telegram.event import MessageReceived, MessageReceivedConfig, matches
 from tests.services.telegram.fake_api import message
@@ -15,10 +17,22 @@ def msg(update_id: int, chat_id: int, text: str) -> dict[str, Any]:
 
 
 def listening(broker: Broker, chat_id: int, filter_: str = "") -> MessageReceived:
-    """The event of one workflow, configured as the engine does when it loads the workflow."""
+    """The event of one workflow, loaded as the runner does for an owner who linked this chat."""
     event = MessageReceived(broker)
-    event.set_config(MessageReceivedConfig(chat_id=chat_id, filter=filter_))
+    with linked(chat_id):
+        event.set_config(MessageReceivedConfig(filter=filter_))
     return event
+
+
+def linked(chat_id: int) -> AbstractContextManager[None]:
+    return credentials.owner_tokens({"telegram": str(chat_id)})
+
+
+@pytest.fixture(autouse=True)
+def owner() -> Iterator[None]:
+    """The workflow's owner linked chat 7, unless a test says otherwise."""
+    with linked(7):
+        yield
 
 
 def test_each_message_triggers_once_with_its_published_keys() -> None:
@@ -84,9 +98,32 @@ def test_matches(text: str, filter_: str, expected: bool) -> None:
     assert matches(text, filter_) is expected
 
 
-def test_chat_id_is_required() -> None:
-    with pytest.raises(ValidationError, match="chat_id"):
-        MessageReceivedConfig.model_validate({})
+def test_a_chat_named_in_the_workflow_is_ignored() -> None:
+    """Workflows saved before chats were linked still load, but only follow their owner's chat."""
+    broker = Broker()
+    event = MessageReceived(broker)
+    event.set_config(MessageReceivedConfig.model_validate({"chat_id": 8}))
+
+    broker.publish(msg(1, 8, "someone else's message"))
+    assert event.poll() is False
+    with credentials.owner_tokens({}):
+        assert event.poll() is False  # the owner linked no chat
+
+
+def test_the_event_follows_the_chat_linked_now() -> None:
+    broker = Broker()
+    event = listening(broker, 7)
+
+    with linked(9):  # the owner linked another chat
+        assert event.poll() is False
+        broker.publish(msg(1, 7, "old chat"))
+        broker.publish(msg(2, 9, "new chat"))
+        assert event.poll() is True
+        assert event.fetch_content()["text"] == "new chat"  # type: ignore[index]
+
+    with credentials.owner_tokens({}):  # then disconnected Telegram
+        assert event.poll() is False
+        assert broker.publish(msg(3, 9, "too late")) is False
 
 
 def test_a_dropped_event_stops_listening() -> None:

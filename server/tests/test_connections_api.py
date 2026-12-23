@@ -15,7 +15,7 @@ from sqlalchemy import text
 from src import security
 from src.db import session
 from src.db.migrate import apply_migrations
-from src.oauth import tokens
+from src.oauth import store, tokens
 
 pytestmark = pytest.mark.anyio
 
@@ -104,6 +104,12 @@ async def test_connect_gives_the_authorization_page(client: AsyncClient, github:
     assert security.read_oauth_state(query["state"], "github") == alice_id
 
 
+async def github_state(client: AsyncClient, user: dict[str, str]) -> dict[str, Any]:
+    listed = (await client.get("/services", headers=user)).json()
+    found: dict[str, Any] = next(item for item in listed if item["slug"] == "github")
+    return found
+
+
 async def test_callback_stores_the_token_for_the_user_who_started(
     client: AsyncClient, github: list[dict[str, list[str]]]
 ) -> None:
@@ -119,7 +125,42 @@ async def test_callback_stores_the_token_for_the_user_who_started(
     assert github[0]["code"] == ["the-code"]
     assert github[0]["client_secret"] == ["fake-client-secret"]
     listed = (await client.get("/services", headers=alice)).json()
-    assert listed == [{"slug": "github", "name": "GitHub", "available": True, "connected": True}]
+    assert listed == [
+        {
+            "slug": "telegram",
+            "name": "Telegram",
+            "available": False,  # no bot token on this server
+            "connected": False,
+            "needs_reconnect": False,
+        },
+        {
+            "slug": "github",
+            "name": "GitHub",
+            "available": True,
+            "connected": True,
+            "needs_reconnect": False,
+        },
+    ]
+
+
+async def test_a_refused_connection_is_shown_until_the_user_connects_again(
+    client: AsyncClient, github: list[Any]
+) -> None:
+    alice_id, alice = await new_user("alice@example.com")
+    callback = {"code": "c", "state": security.create_oauth_state(alice_id, "github")}
+
+    async def state() -> tuple[bool, bool]:
+        listed = await github_state(client, alice)
+        return listed["connected"], listed["needs_reconnect"]
+
+    assert await state() == (False, False)  # never connected
+    await client.get("/services/github/callback", params=callback)
+    async with session.SessionLocal() as db:
+        assert await store.forget_refused(db, alice_id, "github", "gho_fake")
+    assert await state() == (False, True)
+
+    await client.get("/services/github/callback", params=callback)
+    assert await state() == (True, False)
 
 
 async def test_connecting_again_replaces_the_token(
@@ -224,4 +265,4 @@ async def test_disconnect_forgets_only_this_users_token(
     assert (await client.delete("/services/github", headers=alice)).status_code == 404
     assert await stored_token(alice_id) is None
     assert await stored_token(bob_id) == "gho_fake"
-    assert (await client.get("/services", headers=bob)).json()[0]["connected"] is True
+    assert (await github_state(client, bob))["connected"] is True
